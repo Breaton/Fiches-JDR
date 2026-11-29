@@ -4216,6 +4216,67 @@
             border-radius: 6px; padding: 3px 6px; cursor: pointer; max-width: 100%; }
         .send-mode-select option:disabled { color: #888; }
         .send-mode-select.warn { border-color: #e0a04a; color: #e0a04a; }
+        /* ── Magie en combat ── */
+        .mc-root { --mc-a: #8b7ae0; font-size: 0.86rem; line-height: 1.4; }
+        .mc-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+        .mc-foc { font-size: 0.78em; opacity: 0.8; }
+        .mc-btn { font: inherit; font-size: 0.8em; font-weight: 600; color: inherit; background: color-mix(in srgb, var(--mc-a) 14%, transparent);
+            border: 1px solid color-mix(in srgb, var(--mc-a) 45%, transparent); border-radius: 6px; padding: 4px 9px; cursor: pointer; line-height: 1.3; }
+        .mc-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--mc-a) 28%, transparent); }
+        .mc-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .mc-btn.go { background: var(--mc-a); color: #fff; border-color: var(--mc-a); margin-left: auto; }
+        .mc-canal { padding: 7px 9px; border-radius: 8px; background: color-mix(in srgb, var(--mc-a) 9%, transparent);
+            border: 1px solid color-mix(in srgb, var(--mc-a) 25%, transparent); margin-bottom: 8px; font-size: 0.92em; }
+        .mc-cn { font-weight: 700; color: var(--mc-a); }
+        .mc-sec { font-size: 0.7em; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.75; margin: 10px 0 5px; font-weight: 700; }
+        .mc-list { display: flex; flex-direction: column; gap: 6px; }
+        .mc-eff { border: 1px solid color-mix(in srgb, var(--mc-a) 28%, transparent); border-left: 3px solid var(--mc-a); border-radius: 7px; padding: 6px 8px; }
+        .mc-eff.mc-k-recu { border-left-color: color-mix(in srgb, var(--mc-a) 50%, transparent); }
+        .mc-eff-top { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; }
+        .mc-eff-name { font-weight: 700; flex: 1; min-width: 90px; overflow-wrap: anywhere; }
+        .mc-eff-kind { font-size: 0.74em; opacity: 0.75; }
+        .mc-eff-val { font-weight: 700; color: var(--mc-a); white-space: nowrap; }
+        .mc-eff-sub { font-size: 0.78em; opacity: 0.82; margin-top: 3px; }
+        .mc-eff-acts { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 5px; align-items: center; }
+        .mc-eff-acts:empty { display: none; }
+        .mc-num, .mc-txt { font: inherit; font-size: 0.82em; padding: 3px 6px; border-radius: 5px; color: inherit; background: transparent;
+            border: 1px solid color-mix(in srgb, currentColor 30%, transparent); min-width: 0; }
+        .mc-num { width: 54px; }
+        .mc-txt { flex: 1 1 120px; }
+        .mc-txt option, .mc-num option { color: #222; background: #fff; }
+        .mc-bar { display: block; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--mc-a) 18%, transparent); overflow: hidden; margin-top: 4px; }
+        .mc-bar i { display: block; height: 100%; background: var(--mc-a); }
+        .mc-chips { display: flex; gap: 5px; flex-wrap: wrap; }
+        .mc-chip { font: inherit; font-size: 0.78em; font-weight: 600; color: inherit; cursor: pointer; border-radius: 999px; padding: 3px 10px;
+            background: transparent; border: 1px solid color-mix(in srgb, var(--mc-a) 50%, transparent); }
+        .mc-chip small { font-weight: 400; opacity: 0.75; }
+        .mc-chip.on { background: var(--mc-a); color: #fff; border-color: var(--mc-a); }
+        .mc-empty { font-size: 0.8em; opacity: 0.65; font-style: italic; }
+        .mc-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
+        .mc-link { display: inline-block; cursor: pointer; color: var(--mc-a); font-size: 0.78em; font-weight: 600; user-select: none; margin-top: 6px; }
+        .mc-help { display: none; font-size: 0.78em; line-height: 1.5; opacity: 0.88; margin-top: 4px; }
+        .mc-help.open { display: block; }
+        .mc-help p { margin: 0 0 5px; }
+        .mc-rp { font-style: italic; }
+        .mc-help p.mc-tenu { margin: -2px 0 8px 12px; opacity: 0.85; }
+        .mc-conc-out { font-size: 0.8em; margin-top: 4px; }
+        .mc-offer { margin-top: 12px; padding: 10px; border-radius: 9px; border: 1px dashed color-mix(in srgb, var(--mc-a) 55%, transparent);
+            background: color-mix(in srgb, var(--mc-a) 7%, transparent); text-align: left; font-size: 0.86rem; line-height: 1.4; }
+        .mc-o-head { font-weight: 700; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        .mc-o-head span { font-weight: 400; }
+        .mc-o-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 6px; margin-top: 6px; }
+        .mc-o-btns .mc-btn { text-align: left; padding: 6px 8px; }
+        .mc-o-btns small { display: block; font-weight: 400; opacity: 0.78; font-size: 0.9em; margin-top: 2px; }
+        .mc-o-note { font-size: 0.78em; opacity: 0.85; margin-top: 6px; }
+        .mc-o-done { font-weight: 700; color: var(--mc-a); margin: 4px 0; }
+        .mc-wave { padding-top: 6px; border-top: 1px dashed color-mix(in srgb, var(--mc-a) 35%, transparent); }
+        .mc-zone { display: inline-flex; align-items: center; gap: 5px; font-size: 0.78em; font-weight: 600; cursor: pointer; margin-top: 4px; white-space: nowrap; }
+        .mc-reuse-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; font-size: 0.86rem; }
+        .mc-reuse-row:empty { display: none; }
+        .mc-reuse-row .mc-sel { flex: 1 1 200px; padding: 5px 7px; border-color: color-mix(in srgb, var(--mc-a) 55%, transparent); }
+        .mc-btn.mc-apply.on { background: var(--mc-a); color: #fff; border-color: var(--mc-a); }
+        .mc-btn.mc-keep { background: var(--mc-a); color: #fff; border-color: var(--mc-a); padding: 6px 12px; }
+        .mc-k-brouillon { border-style: dashed; }
     </style>
 </head>
 
@@ -4560,6 +4621,21 @@
                     l'envoi</button>
             </div>
 
+            <div class="card magic-span">
+                <div class="card-title">
+                    <span class="icon" style="background: rgba(107,76,154,0.15); color: var(--ombre-purple);">✦</span>
+                    Canal
+                </div>
+                <div class="canal-row">
+                    <div class="canal-pick">
+                        <span class="canal-label">Attribut de canal</span>
+                        <select id="mc-canal-select" onchange="mcSetCanal(this.value)"></select>
+                    </div>
+                    <div class="mc-root" id="mc-canal-info" style="flex:1;min-width:220px;"></div>
+                </div>
+                <div class="magic-note" style="margin-top:10px;">Le canal ne change pas les dés : il donne une manière de se servir de la magie en combat.</div>
+            </div>
+
             <div class="card">
                 <div class="card-title">
                     <span class="icon" style="background: rgba(107,76,154,0.15); color: var(--ombre-purple);">◈</span>
@@ -4654,6 +4730,7 @@
                                 <label class="form-label">Bonus / Malus</label>
                                 <input id="simple-bonus" class="bonus-input" type="number" value="0"
                                     oninput="renderRollStats('simple')">
+                                <div class="mc-reuse-row"></div>
                             </div>
                         </div>
                         <button id="perform-simple-roll-btn" class="perform-roll-btn"
@@ -4717,6 +4794,7 @@
                                         style="opacity:.6;font-weight:400"></span></label>
                                 <input id="hybrid-magic-dice" class="bonus-input" type="number" value="1" min="0"
                                     oninput="updateHybridMagicInfo()">
+                                <label class="mc-zone" title="Zone ou plusieurs cibles : coût doublé (×1,5 avec le canal de Force)"><input type="checkbox" id="hybrid-zone"> Zone / plusieurs cibles</label>
                             </div>
                             <div class="form-group">
                                 <label class="form-label"
@@ -4729,6 +4807,7 @@
                                 <label class="form-label">Bonus / Malus</label>
                                 <input id="hybrid-bonus" class="bonus-input" type="number" value="0"
                                     oninput="renderRollStats('hybrid')">
+                                <div class="mc-reuse-row"></div>
                             </div>
                         </div>
                         <div id="hybrid-magic-info"
@@ -4866,34 +4945,11 @@
                     </div>
                 </div>
 
-                <!-- Sorts de durée -->
-                <div class="ctx-panel" id="active-spells-section">
-                    <div class="ctx-panel-title"
-                        style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                        <span>⏳ Sorts de durée</span>
-                        <button onclick="addActiveSpell()" class="foc-btn">＋</button>
-                    </div>
+                <!-- Magie en combat -->
+                <div class="ctx-panel" id="mc-panel">
+                    <div class="ctx-panel-title">✦ Magie en combat</div>
                     <div class="ctx-panel-body">
-                        <div id="active-spells-list"></div>
-                        <button id="apply-all-turn-costs-btn" onclick="applyAllTurnCosts()"
-                            style="display:none;margin-top:8px;width:100%;padding:7px;background:linear-gradient(135deg,var(--ombre-purple),#9b7cd4);border:none;border-radius:7px;color:white;font-weight:700;font-size:0.8em;cursor:pointer;">▶
-                            Nouveau tour · <span id="total-turn-cost">0</span> dés</button>
-                    </div>
-                </div>
-
-                <!-- Buffs reçus -->
-                <div class="ctx-panel">
-                    <div class="ctx-panel-title">🤝 Buffs reçus</div>
-                    <div class="ctx-panel-body">
-                        <div id="received-buffs-list"></div>
-                        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
-                            <input type="text" id="rb-name" placeholder="Nom (ex. Soin de Shuhui)"
-                                style="flex:1;min-width:110px;font-size:0.78em;padding:5px 8px;border:1px solid var(--moonlight);border-radius:5px;">
-                            <input type="number" id="rb-puissance" placeholder="P" min="1"
-                                title="Puissance du sort reçu"
-                                style="width:52px;font-size:0.78em;padding:5px 8px;border:1px solid var(--moonlight);border-radius:5px;text-align:center;">
-                            <button class="foc-btn" onclick="addReceivedBuff()">＋</button>
-                        </div>
+                        <div class="mc-root" id="mc-root"></div>
                     </div>
                 </div>
 
@@ -6590,7 +6646,7 @@
         function performSimpleRoll() {
             const attrName = document.getElementById('simple-attr-select').value;
             const skillId = document.getElementById('simple-skill-select').value;
-            const bonus = parseInt(document.getElementById('simple-bonus').value) || 0;
+            const bonus = (parseInt(document.getElementById('simple-bonus').value) || 0) + mcTake().bonus;
             const mode = circMode('simple');
             const dc = dcValue('simple');
 
@@ -7160,6 +7216,741 @@
 
         }
 
+
+        /* ===================== MAGIE EN COMBAT =====================
+           Règles communes de novembre 2026 (doc « magie-en-combat ») : garde, buff ou débilitation lancé,
+           sort tenu (buff, débilitation, emprise, création, pulsation), création laissée,
+           concentration, nouveau tour, bonus d'effet au prochain jet et particularités de canal.
+           Tout est écrit en fonctions déclarées : le module sert dès le premier rendu de la fiche.
+           La fiche fournit mcCfg() (ressource, canal, focalisation). */
+        function mcCanalInfo() {
+            return {
+                puissance: {
+                    n: 'Déferlement', e: 'Zones de 10 ft par point de Puissance. Sorts de zone ou à plusieurs cibles à ×1,5 au lieu du double.',
+                    rp: 'Le personnage utilise sa magie comme on porte un coup : il prend appui, se tend et la projette de tout son poids. Elle naît de sa force physique, de ses muscles et de son souffle, et plus il pousse, plus elle déferle loin.'
+                },
+                presence: {
+                    n: 'Ascendant', e: 'Buffs et débilitations à ¾ de la Puissance au lieu de la moitié.',
+                    rp: "Le personnage utilise sa magie en s'adressant au monde : une parole, un regard, un geste qui ordonne. Elle naît de sa présence, de cette assurance qui fait que personne, allié comme ennemi, ne peut l'ignorer."
+                },
+                endurance: {
+                    n: 'Endurci', e: "Une fois par tour, lancer un pouvoir donne ⌊P÷2⌋ points d'armure (minimum 1). Chaque point absorbe 1 de gravité ; ils s'estompent au début de ton prochain tour.",
+                    rp: "Le personnage utilise sa magie en encaissant : il ne la projette pas, il la laisse remplir son corps et se durcir sous les coups. Elle naît de sa résistance physique, de cette capacité à tenir debout quand d'autres plieraient."
+                },
+                volonte: {
+                    n: 'Persister', e: 'Concentration : DC = Élan perdu au lieu du double. Réapplication à ⌈Magnitude ÷ 3⌉.',
+                    rp: "Le personnage utilise sa magie comme on tient une promesse : il la pose, puis refuse de la lâcher, quoi qu'il en coûte. Elle naît de sa détermination, d'un esprit qui ne cède ni à la douleur ni à la peur."
+                },
+                vivacite: {
+                    n: 'Enchaîner', e: "La Puissance engagée dans une défense resservira pour tes défenses jusqu'à ton prochain tour, en perdant 1 à chaque nouvelle défense.",
+                    rp: "Le personnage utilise sa magie en mouvement : elle accompagne chaque pas et chaque esquive, et se relance d'elle-même au rythme de ses gestes. Elle naît de ses réflexes et de sa rapidité, d'un corps qui réagit avant que l'esprit ne décide."
+                },
+                intuition: {
+                    n: 'Instinct', e: "Tu engages ta magie en deux temps : tu vois ton jet, puis tu décides d'en ajouter.",
+                    rp: "Le personnage utilise sa magie au moment juste, sans calcul : il sent son geste s'engager et la laisse venir là où elle manque. Elle naît de son instinct, d'une perception sourde qui lui souffle quand frapper et quand retenir."
+                },
+                precision: {
+                    n: 'Précision', e: 'Portée doublée. Une zone se découpe en 3 formes au plus et épargne qui tu veux.',
+                    rp: "Le personnage utilise sa magie comme un instrument de précision : il la dessine, l'ajuste et la place exactement où il faut. Elle naît de son adresse, de mains et de gestes qui maîtrisent le moindre détail."
+                },
+                intelligence: {
+                    n: 'Esprit multiple', e: "Un point de focalisation de plus, réservé aux actions magiques : tenir un sort, ou riposter et protéger avec un sort.",
+                    rp: "Le personnage utilise sa magie comme un problème à résoudre : il la décompose, la planifie et tient plusieurs fils à la fois. Elle naît de son intellect, d'un esprit capable de penser à plusieurs choses en même temps."
+                }
+            };
+        }
+        function mcAttrs() { return ['puissance', 'presence', 'endurance', 'volonte', 'vivacite', 'intuition', 'precision', 'intelligence']; }
+        function mcForms() {
+            return {
+                buff: ['✨', 'Buff tenu'], debuff: ['☠', 'Débilitation tenue'], emprise: ['⛓', 'Emprise tenue'],
+                creation: ['🧱', 'Création tenue'], auto: ['🔥', 'Pulsation tenue']
+            };
+        }
+
+        // ── État ──
+        function mcState() {
+            if (!appState.mc || typeof appState.mc !== 'object') appState.mc = { turn: 1, effects: [], received: [], pick: {} };
+            const s = appState.mc;
+            if (!Array.isArray(s.effects)) s.effects = [];
+            if (!Array.isArray(s.received)) s.received = [];
+            // Les effets d'une ancienne sauvegarde (anciens sorts maintenus, buffs reçus) passent ici une seule fois
+            try { const c = mcCfg(); if (c.legacy) c.legacy(s); } catch (e) { console.warn('Magie en combat : reprise des anciens effets', e); }
+            if (!s.pick || typeof s.pick !== 'object') s.pick = {};
+            if (!s.turn) s.turn = 1;
+            return s;
+        }
+        function mcId() { return 'mc' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+        function mcEsc(v) { return String(v == null ? '' : v).replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c])); }
+        function mcSave() { try { const c = mcCfg(); if (c.save) c.save(); } catch (e) { } }
+        function mcSay(msg) { try { const c = mcCfg(); (c.toast || (m => console.log(m)))(msg); } catch (e) { } }
+        function mcAnnounce(txt) { try { const c = mcCfg(); if (c.announce) c.announce(txt); } catch (e) { } }
+
+        // ── Canal et particularités ──
+        function mcCanal() { const c = mcCfg(); return c.canal ? c.canal() : null; }
+        function mcHas(id) { return mcCanal() === id; }
+        function mcRatio() { return mcHas('presence') ? 0.75 : 0.5; }
+        function mcValue(P) { return Math.floor(Math.max(0, P || 0) * mcRatio()); }
+        function mcReapCost(M) { return Math.ceil(Math.max(0, M || 0) / (mcHas('volonte') ? 3 : 2)); }
+        function mcZoneFactor() { return mcHas('puissance') ? 1.5 : 2; }
+        // Coût d'un sort de zone ou à plusieurs cibles : le double (×1,5 avec le canal de Force)
+        function mcZoneCost(base, checkboxId) {
+            const el = checkboxId && document.getElementById(checkboxId);
+            return el && el.checked ? Math.ceil(base * mcZoneFactor()) : base;
+        }
+        function mcConcDC(loss) { return mcHas('volonte') ? loss : 2 * loss; }
+        function mcMagicPts() { return mcHas('intelligence') ? 1 : 0; }
+
+        // ── Focalisation ──
+        function mcHeld() { return mcState().effects.filter(e => e.kind === 'tenu'); }
+        function mcFocLocked() { return Math.max(0, mcHeld().length - mcMagicPts()); }
+        function mcFocFree() {
+            const f = mcCfg().focGet();
+            return (f.max || 1) + mcMagicPts() - mcHeld().length;
+        }
+        function mcFocSync() {
+            const c = mcCfg(), f = c.focGet();
+            f.current = Math.max(0, Math.min(f.current, Math.max(0, (f.max || 1) - mcFocLocked())));
+            c.focRender();
+        }
+
+        // ── Bonus au prochain jet : un bonus (garde comprise) et un malus au plus ──
+        // « full » : la Puissance entière tient lieu de magie (garde, Enchaîner, emprise tenue réappliquée).
+        // Avec de la magie fraîche sur le même jet, on garde la meilleure des deux Puissances.
+        function mcBonusItems() {
+            const s = mcState(), out = { buff: [], debuff: [] };
+            s.effects.forEach(e => {
+                if (e.kind === 'brouillon' || e.target) return;   // sur un allié ou un ennemi : ne compte pas sur mes jets
+                if (e.kind === 'garde') out.buff.push({ id: e.id, l: `${e.src === 'vivacite' ? '↺' : '🛡'} ${e.name}`, v: e.P, full: true });
+                else if (e.kind === 'lance' && e.sign > 0) out.buff.push({ id: e.id, l: `✨ ${e.name}`, v: e.value });
+                else if (e.kind === 'tenu' && e.form === 'buff') out.buff.push({ id: e.id, l: `✨ ${e.name}`, v: e.value });
+            });
+            s.effects.forEach(e => {
+                if (e.kind === 'tenu' && e.form === 'emprise') out.buff.push({ id: e.id, l: `♻ ${e.name}`, v: e.P, full: true, cost: mcReapCost(e.M) });
+            });
+            s.received.forEach(r => (r.sign < 0 ? out.debuff : out.buff).push({ id: r.id, l: `${r.sign < 0 ? '☠' : '🤝'} ${r.name}`, v: mcRecValue(r) }));
+            return out;
+        }
+        function mcItemLabel(x, slot) {
+            return `${x.l} ${slot === 'debuff' ? '−' : '+'}${x.v}${x.full ? ' (Puissance)' : ''}${x.cost ? ` · réappliqué −${x.cost} ${mcCfg().res}` : ''}`;
+        }
+        function mcPick(slot, id) { const s = mcState(); s.pick[slot] = s.pick[slot] === id ? null : (id || null); mcRender(); }
+        function mcPickSet(slot, id) { const s = mcState(); s.pick[slot] = id || null; mcRender(); }
+        // Appelé par les jets, une fois la magie fraîche connue : renvoie le bonus choisi, puis vide la sélection
+        function mcTake(freshP) {
+            const s = mcState(), c = mcBonusItems(), cfg = mcCfg();
+            const b = c.buff.find(x => x.id === s.pick.buff);
+            const d = c.debuff.find(x => x.id === s.pick.debuff);
+            s.pick = {};
+            setTimeout(mcRender, 0);
+            if (!b && !d) return { bonus: 0, label: '' };
+            let bonus = 0;
+            const parts = [];
+            if (b) {
+                let v = b.full ? Math.max(0, b.v - (freshP || 0)) : b.v;
+                if (b.cost) {
+                    const e = mcFind(b.id);
+                    if (cfg.available(e) < b.cost) { mcSay(`⚠ ${cfg.res} insuffisante pour réappliquer ${e.name}`); v = 0; }
+                    else cfg.spend(b.cost, e);
+                }
+                bonus += v;
+                const src = mcFind(b.id);
+                if (src && src.kind === 'garde' && src.src === 'vivacite') {
+                    src.P = Math.max(0, src.P - 1);
+                    if (!src.P) mcState().effects = mcState().effects.filter(x => x.id !== src.id);
+                }
+                parts.push(b.full && freshP ? `${b.l} P${b.v}, meilleure Puissance +${v}` : `${b.l} +${v}`);
+            }
+            if (d) { bonus -= d.v; parts.push(`${d.l} −${d.v}`); }
+            return { bonus, label: ' | ' + parts.join(', ') };
+        }
+        // Menus des formulaires de jet
+        function mcSelectsHtml() {
+            const s = mcState(), c = mcBonusItems();
+            if (!c.buff.length && !c.debuff.length) return '';
+            const opt = (slot, x) => `<option value="${x.id}"${s.pick[slot] === x.id ? ' selected' : ''}>${mcEsc(mcItemLabel(x, slot))}</option>`;
+            let h = '';
+            if (c.buff.length) h += `<select class="mc-txt mc-sel" onchange="mcPickSet('buff', this.value)" title="Un bonus au plus par jet, garde comprise"><option value="">♻ Pouvoir réutilisé / bonus : aucun</option>${c.buff.map(x => opt('buff', x)).join('')}</select>`;
+            if (c.debuff.length) h += `<select class="mc-txt mc-sel" onchange="mcPickSet('debuff', this.value)" title="Un malus au plus par jet"><option value="">☠ Malus subi : aucun</option>${c.debuff.map(x => opt('debuff', x)).join('')}</select>`;
+            return h;
+        }
+
+        // ── Proposition sous un jet de magie ──
+        var _mcLast;
+        function mcGrantArmor(P) {
+            if (!mcHas('endurance')) return 0;
+            const s = mcState();
+            if (s.armorTurn === s.turn) return 0;
+            s.armorTurn = s.turn;
+            s.armor = Math.max(1, Math.floor(Math.max(0, P || 0) / 2));
+            setTimeout(() => { mcRender(); mcSave(); }, 0);
+            return s.armor;
+        }
+        function mcAbsorb() {
+            const s = mcState();
+            const g = Math.max(0, parseInt((document.getElementById('mc-ar-g') || {}).value) || 0);
+            if (!g || !s.armor) return;
+            const a = Math.min(g, s.armor);
+            s.armor -= a;
+            mcSay(`🛡 Armure d'Endurance : ${a} absorbé${a > 1 ? 's' : ''}, ${g - a} de gravité passe${s.armor ? ` · reste ${s.armor}` : ''}`);
+            mcRender(); mcSave();
+        }
+        function mcOfferHtml(last) {
+            if (last && last.P != null && !last.regrant) {
+                const got = mcGrantArmor(last.P);
+                if (got) last = Object.assign({}, last, { armorGot: got });
+            }
+            _mcLast = (last && last.P > 0) ? Object.assign({ waved: 0 }, last) : null;
+            if (!_mcLast) return '';
+            const acc = (mcCfg().accent || '#8b7ae0');
+            return `<div class="mc-offer" id="mc-offer-box" style="--mc-a:${acc}">${mcOfferInner()}</div>`;
+        }
+        function mcOffer(last) {
+            const el = document.getElementById('mc-offer');
+            if (el) el.innerHTML = mcOfferHtml(last);
+        }
+        function mcOfferInner(banner) {
+            const L = _mcLast;
+            if (!L) return '';
+            const c = mcCfg();
+            let h = `<div class="mc-o-head">✦ Ce sort <span>Puissance <b>${L.P}</b>${L.total != null ? ` · total <b>${L.total}</b>` : ''}</span></div>`;
+            if (banner) h += `<div class="mc-o-done">${banner}</div>`;
+            h += `<div class="mc-row"><button class="mc-btn mc-keep" onclick="mcKeep()">♻ Ce pouvoir sera-t-il réutilisé ?</button>
+                <span class="mc-o-note" style="margin:0">Il passe dans « ${mcEsc(c.title || 'Magie en combat')} », où tu choisis son type et s'il est tenu.</span></div>`;
+            // Lectures liées au canal
+            const notes = [];
+            const step = (c.zoneStep ? c.zoneStep() : 5) * (mcHas('puissance') ? 2 : 1);
+            notes.push(`Zone max : ${Math.round(step * L.P)} ft (rayon, longueur de cône, côté de carré). Zone ou plusieurs cibles : coût ×${String(mcZoneFactor()).replace('.', ',')}.`);
+            if (mcHas('precision')) notes.push('Précision : portée doublée, zone découpable en 3 formes, créatures épargnées au choix.');
+            if (mcHas('endurance')) notes.push(L.armorGot ? `Endurci : +${L.armorGot} point${L.armorGot > 1 ? 's' : ''} d'armure jusqu'à ton prochain tour.` : `Endurci : armure déjà gagnée ce tour (${mcState().armor || 0} restant${(mcState().armor || 0) > 1 ? 's' : ''}).`);
+            h += `<div class="mc-o-note">${notes.join('<br>')}</div>`;
+            // Instinct : deuxième vague
+            if (mcHas('intuition')) {
+                if (c.waveHtml) h += c.waveHtml(L);
+                else if (c.wave && !L.waved) {
+                    const room = Math.max(0, (L.cap || 0) - (L.M || 0));
+                    h += room > 0 ? `<div class="mc-row mc-wave"><span>🌊 Instinct · deuxième vague</span>
+                        <input class="mc-num" type="number" id="mc-wave-n" min="1" max="${room}" value="1">
+                        <button class="mc-btn" onclick="mcWave()">Ajouter des dés</button>
+                        <span class="mc-o-note" style="margin:0">jusqu'à ${room} · 1 ${c.res} par dé</span></div>`
+                        : `<div class="mc-o-note">🌊 Instinct : Magnitude max déjà atteinte.</div>`;
+                }
+            }
+            return h;
+        }
+        function mcWave() {
+            const L = _mcLast, c = mcCfg();
+            if (!L || !c.wave) return;
+            const room = Math.max(0, (L.cap || 0) - (L.M || 0));
+            const n = Math.max(0, Math.min(room, parseInt((document.getElementById('mc-wave-n') || {}).value) || 0));
+            if (!n) return;
+            if (c.available(L) < n) { mcSay(`⚠ ${c.res} insuffisante pour ${n} dé${n > 1 ? 's' : ''}`); return; }
+            c.spend(n, L);
+            const r = c.wave(L, n);
+            const before = L.P;
+            L.P = Math.max(0, L.P + r.dP);
+            L.M = (L.M || 0) + n;
+            if (L.total != null) L.total += (L.P - before);
+            L.waved = 1;
+            if (c.onWave) c.onWave(L);
+            const msg = `🌊 Deuxième vague : ${n} dé${n > 1 ? 's' : ''} (${r.txt}) → Puissance ${L.P}${L.total != null ? ` · total ${L.total}` : ''}`;
+            const box = document.getElementById('mc-offer-box');
+            if (box) box.innerHTML = mcOfferInner(msg);
+            mcAnnounce(`🌊 **Instinct** · deuxième vague de ${n} dé${n > 1 ? 's' : ''} : Puissance **${L.P}**${L.total != null ? ` · total **${L.total}**` : ''}`);
+            mcSave();
+        }
+
+        function mcKeep() {
+            const L = _mcLast;
+            if (!L) return;
+            const s = mcState(), c = mcCfg();
+            s.effects.unshift({
+                id: mcId(), kind: 'brouillon', name: L.name || 'Sort', P: L.P, M: L.M || 0, cap: Math.max(L.cap || 0, L.M || 0),
+                attr: L.attr || (c.defaultAttr ? c.defaultAttr() : 'volonte'), total: L.total != null ? L.total : null,
+                target: '', born: s.turn, ctx: L.ctx || null, fuel: L.fuel || null
+            });
+            const box = document.getElementById('mc-offer-box');
+            if (box) box.innerHTML = `<div class="mc-o-done">✓ ${mcEsc(L.name || 'Sort')} (P${L.P}) ajouté à « ${mcEsc(c.title || 'Magie en combat')} »</div><div class="mc-o-note">Choisis-y son type et s'il est tenu.</div>`;
+            _mcLast = null;
+            mcRender();
+            mcSave();
+        }
+        // Types proposés pour un sort gardé
+        function mcKindOptions() {
+            const v = '½ P';
+            return [
+                ['garde', '🛡 Garde · Puissance sur les défenses jusqu\'à ton prochain tour'],
+                ['buff', '✨ Buff lancé · ' + v + ' jusqu\'à ton prochain tour'],
+                ['debuff', '☠ Débilitation lancée · ' + v + ' jusqu\'à ce qu\'elle soit retirée'],
+                ['mur', '🧱 Création laissée · cède d\'un coup'],
+                ...(mcHas('vivacite') ? [['enchaine', '↺ Enchaîner · Puissance sur les défenses jusqu\'à ton prochain tour, −1 par défense']] : []),
+                ['tenu:buff', '⏳ Tenu · ✨ Buff'],
+                ['tenu:debuff', '⏳ Tenu · ☠ Débilitation'],
+                ['tenu:emprise', '⏳ Tenu · ⛓ Emprise'],
+                ['tenu:creation', '⏳ Tenu · 🧱 Création'],
+                ['tenu:auto', '⏳ Tenu · 🔥 Pulsation (agit à chaque début de tour)']
+            ];
+        }
+        function mcConfigure(id) {
+            const s = mcState();
+            const i = s.effects.findIndex(e => e.id === id);
+            if (i < 0) return;
+            let L = s.effects[i];
+            const kindSel = ((document.getElementById('mc-bk-' + id) || {}).value) || 'garde';
+            const name = (((document.getElementById('mc-bn-' + id) || {}).value) || '').trim() || L.name || 'Sort';
+            const target = (((document.getElementById('mc-bt-' + id) || {}).value) || '').trim();
+            const [kind, form] = kindSel.split(':');
+            const pIn = parseInt((document.getElementById('mc-bp-' + id) || {}).value);
+            const mIn = parseInt((document.getElementById('mc-bm-' + id) || {}).value);
+            const P = isNaN(pIn) ? L.P : Math.max(0, pIn);
+            const M = isNaN(mIn) ? (L.M || 0) : Math.max(0, mIn);
+            const keepRes = L.prev === kindSel && L.prevRes != null && P === L.P;
+            const e = Object.assign({}, L, { id: L.id, name, target, P, M, cap: Math.max(L.cap || 0, M) });
+            if (e.total != null && P !== L.P) e.total += P - L.P;
+            ['kind', 'prev', 'prevRes', 'prevUntil', 'sign', 'value', 'res', 'resMax', 'form', 'until', 'src', 'log'].forEach(k => delete e[k]);
+            L = Object.assign({}, L, { P });
+            if (kind === 'garde') Object.assign(e, { kind: 'garde', until: s.turn + 1 });
+            else if (kind === 'enchaine') Object.assign(e, { kind: 'garde', src: 'vivacite', target: '', until: s.turn + 1 });
+            else if (kind === 'buff' || kind === 'debuff') {
+                Object.assign(e, { kind: 'lance', sign: kind === 'buff' ? 1 : -1, value: mcValue(L.P) });
+                if (kind === 'buff') e.until = s.turn + 1;   // la débilitation reste jusqu'à ce qu'on la retire
+            }
+            else if (kind === 'mur') Object.assign(e, { kind: 'inflige', form: 'creation', res: 5 + L.P, resMax: 5 + L.P });
+            else if (kind === 'tenu') {
+                if (mcFocFree() <= 0) { mcSay('⚠ Plus de point de focalisation libre pour tenir un sort'); return; }
+                Object.assign(e, { kind: 'tenu', form });
+                if (form === 'buff') { e.sign = 1; e.value = mcValue(L.P); }
+                if (form === 'debuff' || form === 'emprise') { e.sign = -1; e.value = mcValue(L.P); }
+                if (form === 'creation') { e.res = e.resMax = 5 + L.P; }
+            }
+            if (keepRes) e.res = Math.min(e.resMax, L.prevRes);
+            if (L.prevUntil && e.until) e.until = L.prevUntil;   // modifier ne relance pas la durée
+            s.effects[i] = e;
+            if (e.kind === 'tenu') mcFocSync();
+            mcRender();
+            mcSave();
+        }
+
+        function mcKindKey(e) {
+            if (e.kind === 'garde') return e.src === 'vivacite' ? 'enchaine' : 'garde';
+            if (e.kind === 'lance') return e.sign > 0 ? 'buff' : 'debuff';
+            if (e.kind === 'inflige') return 'mur';
+            if (e.kind === 'tenu') return 'tenu:' + e.form;
+            return 'garde';
+        }
+        function mcEdit(id) {
+            const s = mcState();
+            const i = s.effects.findIndex(e => e.id === id);
+            if (i < 0) return;
+            const e = s.effects[i];
+            const wasHeld = e.kind === 'tenu';
+            s.effects[i] = Object.assign({}, e, { kind: 'brouillon', prev: mcKindKey(e), prevRes: e.res != null ? e.res : null, prevUntil: e.until || null });
+            ['sign', 'value', 'res', 'resMax', 'form', 'until', 'src'].forEach(k => delete s.effects[i][k]);
+            if (s.pick.buff === id) s.pick.buff = null;
+            if (s.pick.debuff === id) s.pick.debuff = null;
+            if (wasHeld) mcFocSync();
+            mcRender(); mcSave();
+        }
+        // Remet le compteur à 1 sans raccourcir les durées en cours
+        function mcResetTurn() {
+            const s = mcState();
+            const d = s.turn - 1;
+            s.effects.forEach(e => { if (e.until) e.until -= d; if (e.prevUntil) e.prevUntil -= d; });
+            s.turn = 1;
+            mcRender(); mcSave();
+        }
+
+        // ── Actions sur les effets ──
+        function mcFind(id) { return mcState().effects.find(e => e.id === id); }
+        function mcEnd(id) {
+            const s = mcState();
+            const e = mcFind(id);
+            s.effects = s.effects.filter(x => x.id !== id);
+            if (s.pick.buff === id) s.pick.buff = null;
+            if (e && e.kind === 'tenu') mcFocSync();
+            mcRender(); mcSave();
+        }
+        function mcReapply(id) {
+            const e = mcFind(id), c = mcCfg();
+            if (!e) return;
+            const cost = mcReapCost(e.M);
+            if (c.available(e) < cost) { mcSay(`⚠ ${c.res} insuffisante : ${cost} requis`); return; }
+            c.spend(cost, e);
+            let msg;
+            if (e.form === 'creation') { e.res = e.resMax; msg = `🧱 ${e.name} restaurée : Résistance ${e.res} (−${cost} ${c.res})`; }
+            else msg = `↻ ${e.name} réappliqué à Puissance ${e.P}${e.total != null ? ` (jet figé ${e.total})` : ''} · −${cost} ${c.res}`;
+            mcSay(msg);
+            mcAnnounce(`↻ **${e.name}** réappliqué · Puissance **${e.P}**${e.total != null ? ` · jet **${e.total}**` : ''}`);
+            mcRender(); mcSave();
+        }
+        function mcHit(id) {
+            const e = mcFind(id);
+            if (!e) return;
+            const atk = parseInt((document.getElementById('mc-hit-' + id) || {}).value);
+            if (isNaN(atk)) return;
+            if (atk <= e.res) { e.log = `Attaque ${atk} arrêtée`; mcSay(`🧱 ${e.name} : attaque ${atk} arrêtée`); mcRender(); mcSave(); return; }
+            const ecart = atk - e.res;
+            if (e.kind === 'inflige') {
+                mcState().effects = mcState().effects.filter(x => x.id !== id);
+                mcSay(`🧱 ${e.name} brisée · ${ecart} passe${ecart > 1 ? 'nt' : ''}`);
+            } else {
+                e.res = Math.max(0, e.res - ecart);
+                if (e.res <= 0) { mcState().effects = mcState().effects.filter(x => x.id !== id); mcFocSync(); mcSay(`🧱 ${e.name} brisée · ${ecart} passe · focalisation libérée`); }
+                else { e.log = `Attaque ${atk} : ${ecart} passe, Résistance ${e.res}`; mcSay(`🧱 ${e.name} : ${ecart} passe, Résistance ${e.res}`); }
+            }
+            mcRender(); mcSave();
+        }
+
+        // ── Concentration : jet de Résilience avec l'attribut de lancement ──
+        function mcConcentration() {
+            const loss = Math.max(0, parseInt((document.getElementById('mc-conc-loss') || {}).value) || 0);
+            if (!loss) return;
+            const held = mcHeld();
+            if (!held.length) return;
+            const dc = mcConcDC(loss);
+            const c = mcCfg();
+            const lines = [], lost = [];
+            // Résilience si le personnage l'a, avec l'attribut qui a lancé le sort
+            const sk = (appState.skills || []).find(x => /r[ée]silience/i.test((x && (x.baseName || x.name)) || ''));
+            const skB = sk ? skillMod(sk.level) : 0;
+            const sg = v => `${v >= 0 ? '+' : '−'} ${Math.abs(v)}`;
+            held.forEach(e => {
+                const av = appState.attributes[e.attr] || 4;
+                const f = rollFortune('normal');
+                const tot = f.nat + attrMod(av) + skB;
+                const ok = tot >= dc;
+                lines.push(`${ok ? '✓' : '✕'} ${mcEsc(e.name)} : 2d4 ${f.nat} ${sg(attrMod(av))} (${mcEsc(c.attrName ? c.attrName(e.attr) : e.attr)})${sk ? ` ${sg(skB)} (Résilience)` : ''} = <b>${tot}</b>`);
+                if (!ok) lost.push(e);
+            });
+            if (lost.length) { const ids = lost.map(e => e.id); mcState().effects = mcState().effects.filter(e => !ids.includes(e.id)); mcFocSync(); }
+            mcRender();
+            const out = document.getElementById('mc-conc-out');
+            if (out) out.innerHTML = `Élan −${loss} · DC ${dc}${mcHas('volonte') ? ' (Persister)' : ''}<br>` + lines.join('<br>');
+            mcSay(lost.length ? `✕ Concentration ratée : ${lost.map(e => e.name).join(', ')} tombe` : '✓ Concentration tenue');
+            mcAnnounce(`🧠 **Concentration** (Élan −${loss}, DC ${dc}) : ` + held.map(e => `${e.name} ${lost.includes(e) ? '✕ tombe' : '✓ tient'}`).join(' · '));
+            mcSave();
+        }
+
+        // ── Nouveau tour du lanceur ──
+        function mcNewTurn() {
+            const s = mcState(), c = mcCfg();
+            s.turn++;
+            const msgs = [];
+            const expired = s.effects.filter(e => e.until && e.until <= s.turn);
+            if (expired.length) msgs.push(`fin de ${expired.map(e => e.name).join(', ')}`);
+            s.effects = s.effects.filter(e => !(e.until && e.until <= s.turn));
+            // Les effets qui agissent seuls se réappliquent et paient leur coût
+            const autos = s.effects.filter(e => e.kind === 'tenu' && e.form === 'auto');
+            const dropped = [];
+            autos.forEach(e => {
+                const cost = mcReapCost(e.M);
+                if (c.available(e) < cost) { dropped.push(e); return; }
+                c.spend(cost, e);
+                msgs.push(`🔥 ${e.name} agit (jet ${e.total != null ? e.total : 5 + e.P}, P${e.P}, −${cost} ${c.res})`);
+            });
+            if (dropped.length) {
+                const ids = dropped.map(e => e.id);
+                s.effects = s.effects.filter(e => !ids.includes(e.id));
+                msgs.push(`⚠ ${dropped.map(e => e.name).join(', ')} se dissipe faute de ${c.res}`);
+            }
+            const f = c.focGet();
+            f.current = Math.max(0, (f.max || 1) - mcFocLocked());
+            if (s.armor) msgs.push(`armure d'Endurance estompée (${s.armor})`);
+            s.armor = 0;
+            c.focRender();
+            mcRender(); mcSave();
+            mcSay(`▶ Tour ${s.turn}` + (msgs.length ? ' · ' + msgs.join(' · ') : ''));
+            const autoLines = autos.filter(e => !dropped.includes(e));
+            if (autoLines.length) mcAnnounce(autoLines.map(e => `🔥 **${e.name}** agit · jet **${e.total != null ? e.total : 5 + e.P}** · Puissance **${e.P}**`).join('\n'));
+        }
+
+        // ── Effets reçus des alliés ou des ennemis ──
+        function mcRecValue(r) { return r.P != null ? Math.floor(Math.max(0, r.P) * (r.asc ? 0.75 : 0.5)) : (r.value || 0); }
+        function mcAddReceived() {
+            const n = document.getElementById('mc-rc-name'), v = document.getElementById('mc-rc-val'), sg = document.getElementById('mc-rc-sign');
+            const name = ((n && n.value) || '').trim();
+            const value = Math.max(0, parseInt(v && v.value) || 0);
+            if (!name || !value) return;
+            mcState().received.push({ id: mcId(), name, value, sign: sg && sg.value === '-' ? -1 : 1 });
+            n.value = ''; v.value = '';
+            mcRender(); mcSave();
+        }
+        function mcDelReceived(id) {
+            const s = mcState();
+            s.received = s.received.filter(r => r.id !== id);
+            if (s.pick.buff === id) s.pick.buff = null;
+            if (s.pick.debuff === id) s.pick.debuff = null;
+            mcRender(); mcSave();
+        }
+        function mcSetCanal(id) {
+            const c = mcCfg();
+            if (c.setCanal) c.setCanal(id);
+            mcFocSync();
+            mcRender(); mcSave();
+        }
+        function mcToggle(id, el) {
+            const b = document.getElementById(id);
+            if (!b) return;
+            b.classList.toggle('open');
+            if (el) el.textContent = (b.classList.contains('open') ? '▾' : '▸') + el.textContent.slice(1);
+        }
+
+        // ── Rendu du panneau ──
+        function mcEffectHtml(e) {
+            const s = mcState(), c = mcCfg();
+            const who = e.target ? ` → ${mcEsc(e.target)}` : '';
+            const left = e.until ? e.until - s.turn : 0;
+            let icon = '', kind = '', val = '', sub = '', acts = '';
+            // Appliquer au prochain jet (un bonus et un malus au plus)
+            const items = mcBonusItems();
+            const slot = items.buff.some(x => x.id === e.id) ? 'buff' : items.debuff.some(x => x.id === e.id) ? 'debuff' : null;
+            const apply = slot ? `<button class="mc-btn mc-apply${s.pick[slot] === e.id ? ' on' : ''}" onclick="mcPick('${slot}','${e.id}')" title="Ajoute cet effet à ton prochain jet">${s.pick[slot] === e.id ? '● Appliqué au prochain jet' : '◎ Appliquer'}</button>` : '';
+            const end = `<button class="mc-btn" onclick="mcEnd('${e.id}')">✕ ${e.kind === 'tenu' ? 'Relâcher' : 'Retirer'}</button>`;
+            if (e.kind === 'brouillon') {
+                icon = '♻'; kind = e.prev ? 'En modification' : 'À configurer';
+                val = `P${e.P}${e.total != null ? ` · jet ${e.total}` : ''}`;
+                const free = mcFocFree();
+                sub = `<div class="mc-row" style="margin-top:2px">
+                        <input class="mc-txt" id="mc-bn-${e.id}" value="${mcEsc(e.name)}" placeholder="Nom">
+                        <input class="mc-txt" id="mc-bt-${e.id}" value="${mcEsc(e.target || '')}" placeholder="Cible (vide = toi)">
+                    </div>
+                    <div class="mc-row"><label>Puissance <input class="mc-num" type="number" min="0" id="mc-bp-${e.id}" value="${e.P}"></label>
+                        <label>Magnitude <input class="mc-num" type="number" min="0" id="mc-bm-${e.id}" value="${e.M || 0}"></label></div>
+                    <div class="mc-row"><select class="mc-txt" id="mc-bk-${e.id}">${mcKindOptions().map(([k, l]) => `<option value="${k}"${k === e.prev ? ' selected' : ''}${k.startsWith('tenu') && free <= 0 ? ' disabled' : ''}>${mcEsc(l)}</option>`).join('')}</select></div>`
+                    + (free <= 0 ? `<div class="mc-o-note">Plus de point de focalisation libre : les versions tenues sont indisponibles.</div>` : '');
+                acts = `<button class="mc-btn go" style="margin-left:0" onclick="mcConfigure('${e.id}')">✓ Valider</button>${end}`;
+            } else if (e.kind === 'garde') {
+                icon = e.src === 'vivacite' ? '↺' : '🛡'; kind = e.src === 'vivacite' ? 'Enchaîner' : 'Garde';
+                val = `+${e.P} en défense`;
+                sub = `jusqu'à ton prochain tour${e.src === 'vivacite' ? ' · perd 1 à chaque défense' : ''}`;
+                acts = end;
+            } else if (e.kind === 'lance') {
+                icon = e.sign > 0 ? '✨' : '☠'; kind = e.sign > 0 ? 'Buff lancé' : 'Débilitation lancée';
+                val = `${e.sign > 0 ? '+' : '−'}${e.value}`;
+                sub = e.sign > 0 ? `jusqu'au début de ton prochain tour${left > 1 ? '' : ' (finit au prochain ▶)'}`
+                    : `jusqu'à ce qu'elle soit retirée (dissipation) · PJ : affliction de gravité fixée comme une blessure`;
+                acts = end;
+            } else if (e.kind === 'inflige') {
+                icon = '🧱'; kind = 'Création laissée';
+                val = `Résistance ${e.res}`;
+                sub = `cède d'un coup si une attaque dépasse ${e.res}` + (e.log ? ` · ${mcEsc(e.log)}` : '');
+                acts = `<input class="mc-num" type="number" id="mc-hit-${e.id}" placeholder="att." title="Total de l'attaque">
+                    <button class="mc-btn" onclick="mcHit('${e.id}')">Encaisser</button>${end}`;
+            } else if (e.kind === 'tenu') {
+                const F = mcForms()[e.form] || mcForms().buff;
+                icon = F[0]; kind = F[1];
+                const cost = mcReapCost(e.M);
+                if (e.form === 'buff') { val = `+${e.value}`; sub = 'tant que tu le tiens · ne change pas de cible'; acts = end; }
+                else if (e.form === 'debuff') { val = `−${e.value}`; sub = 'PNJ : malus · PJ : affliction'; acts = end; }
+                else if (e.form === 'emprise') {
+                    val = `P${e.P}${e.total != null ? ` · jet ${e.total}` : ''}`;
+                    sub = `malus PNJ −${e.value} · chaque réapplication fait agir l'emprise (une action)`;
+                    acts = `<button class="mc-btn" onclick="mcReapply('${e.id}')">↻ Réappliquer · −${cost}</button>` + end;
+                } else if (e.form === 'creation') {
+                    const pct = Math.max(0, Math.min(100, (e.res / Math.max(1, e.resMax)) * 100));
+                    val = `Résistance ${e.res} / ${e.resMax}`;
+                    sub = `une attaque qui dépasse la Résistance passe de l'écart et l'use` + (e.log ? ` · ${mcEsc(e.log)}` : '') + `<span class="mc-bar"><i style="width:${pct}%"></i></span>`;
+                    acts = `<input class="mc-num" type="number" id="mc-hit-${e.id}" placeholder="att." title="Total de l'attaque">
+                        <button class="mc-btn" onclick="mcHit('${e.id}')">Encaisser</button>
+                        <button class="mc-btn" onclick="mcReapply('${e.id}')" ${e.res < e.resMax ? '' : 'disabled'}>↻ Réparer · −${cost}</button>` + end;
+                } else {
+                    val = `P${e.P}${e.total != null ? ` · jet ${e.total}` : ''}`;
+                    sub = `se déclenche au début de ton tour · −${cost} ${c.res} à chaque fois`;
+                    acts = end;
+                }
+            }
+            if (e.kind !== 'brouillon') acts += `<button class="mc-btn" onclick="mcEdit('${e.id}')" title="Changer le nom, la cible, la Puissance ou le type">✎ Modifier</button>`;
+            if (apply) acts = apply + acts;
+            return `<div class="mc-eff mc-k-${e.kind}${e.form ? ' mc-f-' + e.form : ''}">
+                <div class="mc-eff-top"><span class="mc-eff-name">${icon} ${mcEsc(e.name)}${who}</span><span class="mc-eff-kind">${kind}</span><span class="mc-eff-val">${val}</span></div>
+                <div class="mc-eff-sub">${sub}</div>
+                <div class="mc-eff-acts">${acts}</div>
+            </div>`;
+        }
+        function mcRender() {
+            const root = document.getElementById('mc-root');
+            if (!root) return;
+            const s = mcState(), c = mcCfg();
+            root.style.setProperty('--mc-a', c.accent || '#8b7ae0');
+            const info = mcCanalInfo();
+            const canal = mcCanal();
+            let h = `<div class="mc-top"><span class="mc-turn">Tour <b>${s.turn}</b></span>${s.turn > 1 ? `<button class="mc-btn" onclick="mcResetTurn()" title="Remet le compteur à 1 (nouveau combat) sans raccourcir les effets en cours">↺</button>` : ''}
+                <span class="mc-foc">${mcHeld().length ? `⏳ ${mcHeld().length} tenu${mcHeld().length > 1 ? 's' : ''} · ${mcFocLocked()} point${mcFocLocked() > 1 ? 's' : ''} de focalisation immobilisé${mcFocLocked() > 1 ? 's' : ''}` : 'Aucun sort tenu'}${mcMagicPts() ? ` · ✦ point magique ${mcHeld().length ? 'occupé' : 'libre'}` : ''}</span>
+                <button class="mc-btn go" onclick="mcNewTurn()" title="Début de ton tour : fin des gardes, effets qui agissent seuls, focalisation rendue">▶ Nouveau tour</button></div>`;
+            if (c.canal) {
+                const ci = info[canal];
+                h += `<div class="mc-canal"><div>Canal <b>${mcEsc(c.attrName(canal))}</b>${ci ? ` <span class="mc-cn">· ${ci.n}</span>` : ''}</div>${ci ? `<div>${ci.e}</div>` : ''}</div>`;
+            }
+            if (mcHas('endurance') && s.armor > 0 && s.armorTurn === s.turn) {
+                h += `<div class="mc-eff mc-k-armor"><div class="mc-eff-top"><span class="mc-eff-name">🛡 Armure d'Endurance</span><span class="mc-eff-kind">s'estompe au prochain ▶</span><span class="mc-eff-val">${s.armor}</span></div>
+                    <div class="mc-eff-acts"><input class="mc-num" type="number" id="mc-ar-g" min="1" placeholder="grav." title="Gravité du coup reçu">
+                    <button class="mc-btn" onclick="mcAbsorb()">Absorber</button><span class="mc-o-note" style="margin:0">chaque point absorbe 1 de gravité</span></div></div>`;
+            }
+            h += `<div class="mc-sec">Effets en cours</div>`;
+            h += s.effects.length ? `<div class="mc-list">${s.effects.map(mcEffectHtml).join('')}</div>`
+                : `<div class="mc-empty">Rien en cours. Sous un jet de magie, « ♻ Ce pouvoir sera-t-il réutilisé ? » l'ajoute ici.</div>`;
+            if (mcHeld().length) {
+                h += `<div class="mc-row mc-conc"><span>🧠 Perte d'Élan</span>
+                    <input class="mc-num" type="number" id="mc-conc-loss" min="1" placeholder="Élan">
+                    <button class="mc-btn" onclick="mcConcentration()">Jet de concentration</button>
+                    <span class="mc-o-note" style="margin:0">DC ${mcHas('volonte') ? '= Élan perdu' : '= 2 × Élan perdu'}</span></div>
+                    <div class="mc-conc-out" id="mc-conc-out"></div>`;
+            }
+            const items = mcBonusItems();
+            const pb = items.buff.find(x => x.id === s.pick.buff), pd = items.debuff.find(x => x.id === s.pick.debuff);
+            if (pb || pd) h += `<div class="mc-o-note"><b>Au prochain jet :</b> ${[pb && mcEsc(mcItemLabel(pb, 'buff')), pd && mcEsc(mcItemLabel(pd, 'debuff'))].filter(Boolean).join(' · ')}</div>`;
+            if (s.received.length) {
+                h += `<div class="mc-sec">Reçus</div><div class="mc-list">` + s.received.map(r => `<div class="mc-eff mc-k-recu">
+                    <div class="mc-eff-top"><span class="mc-eff-name">${r.sign < 0 ? '☠' : '🤝'} ${mcEsc(r.name)}</span><button class="mc-btn mc-apply${s.pick[r.sign < 0 ? 'debuff' : 'buff'] === r.id ? ' on' : ''}" onclick="mcPick('${r.sign < 0 ? 'debuff' : 'buff'}','${r.id}')">${s.pick[r.sign < 0 ? 'debuff' : 'buff'] === r.id ? '● Appliqué' : '◎ Appliquer'}</button><span class="mc-eff-kind">${r.P != null ? `Puissance ${r.P}${r.asc ? ' · Ascendant ¾' : ''}` : ''}</span><span class="mc-eff-val">${r.sign < 0 ? '−' : '+'}${mcRecValue(r)}</span>
+                    <button class="mc-btn" onclick="mcDelReceived('${r.id}')">✕</button></div></div>`).join('') + `</div>`;
+            }
+            h += `<div class="mc-row">
+                    <input class="mc-txt" id="mc-rc-name" placeholder="Effet reçu">
+                    <select class="mc-txt" id="mc-rc-sign" style="flex:0 0 auto"><option value="+">+ buff</option><option value="-">− malus</option></select>
+                    <input class="mc-num" type="number" id="mc-rc-val" min="1" placeholder="val." title="Valeur annoncée par le lanceur (affichée sous son jet)">
+                    <button class="mc-btn" onclick="mcAddReceived()">＋</button>
+                </div>
+                <span class="mc-link" onclick="mcToggle('mc-rules', this)">▸ Règles</span>
+                <div class="mc-help" id="mc-rules">
+                    <p><b>Garde</b> : utiliser une action pour se concentrer sur sa défense, permet d'utiliser la Puissance du sort sur chacune des confrontations défensives jusqu'au début du prochain tour.</p>
+                    <p><b>Buff ou débilitation</b> : applique la moitié de la Puissance, jusqu'au début du prochain tour du personnage pour un buff, mais jusqu'à ce qu'elle soit retirée pour une débilitation.</p>
+                    <p class="mc-tenu">* Version tenue : immobilise un point de focalisation. ⌊P÷2⌋ s'applique en continu tant que le sort est maintenu, sans coût par tour ; la cible ne change pas. Jet de concentration à chaque perte d'Élan (Résilience avec l'attribut de lancement, DC = 2 × Élan perdu).</p>
+                    <p><b>Création</b> : Résistance = 5 + Puissance. Laissée, elle arrête toute attaque qui ne la dépasse pas et cède à la première qui la dépasse.</p>
+                    <p class="mc-tenu">* Version tenue : immobilise un point de focalisation. Une attaque qui dépasse la Résistance la réduit de l'écart, et cet écart passe ; à 0, la création est brisée. Réappliquer (action, ⌈Magnitude ÷ 2⌉) la remet au maximum.</p>
+                    <p><b>Emprise</b> : infligée, malus de ⌊P÷2⌋ sur un PNJ, affliction sur un PJ, jusqu'à dissipation.</p>
+                    <p class="mc-tenu">* Version tenue : immobilise un point de focalisation. Chaque réapplication (action, ⌈Magnitude ÷ 2⌉, Puissance figée) fait agir l'emprise à nouveau : projeter, serrer, fouiller un souvenir.</p>
+                    <p><b>Pulsation</b> (mur de feu, zone de soin, tempête) : infligée, elle se produit une fois et reste dans le décor.</p>
+                    <p class="mc-tenu">* Version tenue : immobilise un point de focalisation. Se réapplique au début de chaque tour du lanceur avec le jet d'origine, sans action, pour ⌈Magnitude ÷ 2⌉.</p>
+                    <p><b>Dissipation</b> : couple adapté de Puissance au moins égale, ou compétence qui atteint la Valeur d'effet.</p>
+                </div>`;
+            root.innerHTML = h;
+            mcRenderCanalPick();
+            const sel = mcSelectsHtml();
+            document.querySelectorAll('.mc-reuse-row').forEach(el => { el.style.setProperty('--mc-a', c.accent || '#8b7ae0'); el.innerHTML = sel; });
+        }
+        // Bloc de la page des pouvoirs : choix du canal (si la fiche le délègue) et sa particularité
+        function mcRenderCanalPick() {
+            const c = mcCfg();
+            if (!c.canal) return;
+            const canal = mcCanal(), ci = mcCanalInfo()[canal];
+            const sel = document.getElementById('mc-canal-select');
+            if (sel) {
+                sel.innerHTML = mcAttrs().map(a => `<option value="${a}">${mcEsc(c.attrName(a))}</option>`).join('');
+                sel.value = canal;
+            }
+            const info = document.getElementById('mc-canal-info');
+            if (info) {
+                info.style.setProperty('--mc-a', c.accent || '#8b7ae0');
+                info.innerHTML = ci ? `<div class="mc-canal" style="margin:0"><div><span class="mc-cn">${ci.n}</span> · ${ci.e}</div></div>` : '';
+            }
+        }
+
+
+        function mcCfg() {
+            const qi = e => !!(e && e.fuel === 'qi');
+            return {
+                sheet: 'aequor', title: 'Magie en combat', res: 'énergie', accent: '#6b4c9a',
+                available: e => qi(e) ? qiAvailable() : getReserveLeft(),
+                spend: (n, e) => {
+                    if (qi(e)) { const q = Math.min(n, qiAvailable()); qiSpend(q); return q; }
+                    const q = Math.min(n, getReserveLeft()); spendReserve(q); return q;
+                },
+                canal: () => getCanal(), setCanal: id => setCanal(id),
+                attrName: id => ATTR_LABEL[id] || capitalize(id),
+                defaultAttr: () => getCanal(),
+                focGet: () => { if (!appState.focalisation) appState.focalisation = { current: 1, max: 1 }; return appState.focalisation; },
+                focRender: () => renderFocalisation(),
+                zoneStep: () => 5,
+                // Renfort : on relance le sort à la nouvelle Magnitude et on garde la meilleure Puissance
+                renfort: (e, n) => {
+                    const M = (e.M || 0) + n;
+                    const r = rollAbyss(M, 'normal', false);
+                    const P = Math.max(r.abyss ? 0 : 1, r.nat + r.surcharge - 5);
+                    return { dP: Math.max(0, P - e.P), txt: `relancé à Magnitude ${M} : P${P}${P > e.P ? '' : ', Puissance gardée'}` };
+                },
+                waveHtml: L => aeqWaveHtml(L),
+                toast: m => showNotification(m),
+                save: () => scheduleAutosave(),
+                // Reprise des anciens sorts de durée et buffs reçus
+                legacy: s => {
+                    (appState.activeSpells || []).forEach(sp => {
+                        const P = Math.max(0, parseInt(sp.puissance) || 0), M = Math.max(1, parseInt(sp.initialDice) || 1);
+                        s.effects.push({ id: mcId(), name: sp.name || 'Sort', P, M, cap: M, attr: getCanal(), total: null, target: '', born: 1,
+                            kind: 'tenu', form: 'buff', sign: 1, value: Math.floor(P / 2), fuel: sp.fuel || 'energy' });
+                    });
+                    (appState.receivedBuffs || []).forEach(b => s.received.push({ id: mcId(), name: b.name || 'Buff', sign: 1, P: parseInt(b.puissance) || 0, value: Math.floor((parseInt(b.puissance) || 0) / 2) }));
+                    appState.activeSpells = [];
+                    appState.receivedBuffs = [];
+                }
+            };
+        }
+        // Remplacent l'ancien suivi des sorts de durée
+        function sustainButtonsHtml() {
+            const D = window._aeqLast;
+            if (!D || !D.magic) return '';
+            const h = mcOfferHtml({ name: `${D.verbName} × ${D.targetName}`, P: D.P, M: D.M, cap: Math.max(D.cap || 0, D.M || 0), attr: getCanal(), total: D.hasSkill ? D.total : null, fuel: D.fuel, armorGot: D.armorGot });
+            if (_mcLast && _mcLast.armorGot) D.armorGot = _mcLast.armorGot;   // l'Instinct réaffiche le jet : l'armure reste celle du lancement
+            return h;
+        }
+        function renderActiveSpells() { mcRender(); }
+        function renderReceivedBuffs() { }
+        function modFocalisation(delta) {
+            const f = mcCfg().focGet();
+            f.current = Math.max(0, Math.min(Math.max(0, f.max - mcFocLocked()), f.current + delta));
+            renderFocalisation();
+        }
+        function refillFocalisation() {
+            const f = mcCfg().focGet();
+            f.current = Math.max(0, f.max - mcFocLocked());
+            renderFocalisation();
+        }
+
+        // Instinct (canal d'Intuition) : après avoir vu le jet, on fait grandir un dé au choix.
+        // Seul ce dé est relancé à sa nouvelle taille ; l'autre garde son résultat. 1 point par cran.
+        function aeqWaveHtml(L) {
+            const D = window._aeqLast;
+            if (!D || !D.magic) return '';
+            if ((D.M || 0) >= (D.cap || 0)) return `<div class="mc-o-note">🌊 Instinct : Magnitude max atteinte.</div>`;
+            const maxTier = ABYSS_TIERS.length - 1;
+            const btns = D.r.dice.map((d, i) => d.kept === false || d.tier >= maxTier ? '' :
+                `<button class="mc-btn" onclick="aeqGrow(${i})">⬆ d${d.size} (vaut ${fmtSigned(d.v)}) → d${ABYSS_TIERS[d.tier + 1].size}</button>`).join('');
+            const surge = D.r.dice.every(d => d.kept === false || d.tier >= maxTier)
+                ? `<button class="mc-btn" onclick="aeqGrow(-1)">＋1 Magnitude (surcharge)</button>` : '';
+            return `<div class="mc-row mc-wave"><span>🌊 Instinct · faire grandir un dé</span>${btns}${surge}
+                <span class="mc-o-note" style="margin:0">1 ${D.fuel === 'qi' ? 'Qi' : 'énergie'} par cran · Magnitude ${D.M}/${D.cap}</span></div>`;
+        }
+        function aeqGrow(i) {
+            const D = window._aeqLast;
+            if (!D || !D.magic || (D.M || 0) >= (D.cap || 0)) return;
+            const useQi = D.fuel === 'qi';
+            if ((useQi ? qiAvailable() : getReserveLeft()) < 1) { showNotification(useQi ? '⚠ Plus de Qi' : '⚠ Réserve magique épuisée'); return; }
+            if (useQi) qiSpend(1); else spendReserve(1);
+            const r = D.r;
+            const table = r.emotion ? ABYSS_TIERS_EMO : ABYSS_TIERS;
+            if (i >= 0) {
+                const d = r.dice[i];
+                d.tier = Math.min(ABYSS_TIERS.length - 1, d.tier + 1);
+                const T = table[d.tier];
+                d.size = T.size;
+                d.face = Math.floor(Math.random() * T.size) + 1;
+                d.v = T.faces[d.face - 1];
+                d.mark = d.v < 0 ? 'abîme' : null;
+            }
+            D.M += 1; r.M = D.M;
+            D.paid += 1; r.paid = (r.paid || 0) + 1;
+            if (!useQi) r.energyPaid = (r.energyPaid || 0) + 1; else r.qiPaid = (r.qiPaid || 0) + 1;
+            r.surcharge = Math.floor(Math.max(0, D.M - ABYSS_CAP) / ABYSS_SURGE_STEP);
+            const kept = r.dice.filter(x => x.kept !== false);
+            r.nat = kept.reduce((t, x) => t + x.v, 0);
+            r.abyss = kept.filter(x => x.v < 0).length;
+            r.label = r.dice.map(x => 'd' + x.size).join(' + ') + (r.surcharge ? ` + ${r.surcharge}` : '');
+            D.P = Math.max(r.abyss ? 0 : 1, r.nat + r.surcharge + r.emoFlat - 5);
+            D.effect = effectValue(D.P);
+            D.total = D.hasSkill ? r.nat + r.surcharge + r.emoFlat + (D.cb || 0) : D.effect;
+            if (typeof lastMagicRoll === 'object' && lastMagicRoll) { lastMagicRoll.puissance = D.P; lastMagicRoll.dice = D.M; }
+            displayHybridResult(D);
+            showNotification(`🌊 Instinct : ${i >= 0 ? 'd' + r.dice[i].size + ' relancé, ' + fmtSigned(r.dice[i].v) : 'surcharge'} → Puissance ${D.P}${D.hasSkill ? ' · résultat ' + D.total : ''}`);
+        }
+
         function renderAll() {
             renderSkills();
             renderObjects();
@@ -7215,25 +8006,38 @@
             if (!hasSkill && Math.min(requested, cap) + bonusDice <= 0) { showNotification('⚠ Choisis une Magnitude, ou une compétence'); return; }
 
             const out = castAbyss({ requested, bonusDice, emotion, mode, cap, verbId: pair.verbId, targetId: pair.targetId });
+            // Zone ou plusieurs cibles : le surcoût se paie dans la même ressource que le sort
+            {
+                const zb = document.getElementById('hybrid-zone');
+                if (zb && zb.checked && out.r.paid > 0) {
+                    const extra = mcZoneCost(out.r.paid, 'hybrid-zone') - out.r.paid;
+                    const useQi = !!(out.plan && out.plan.yueQi);
+                    const q = useQi ? Math.min(extra, qiAvailable()) : Math.min(extra, getReserveLeft());
+                    if (useQi) qiSpend(q); else spendReserve(q);
+                    if (q < extra) showNotification(`⚠ Zone : ${extra - q} point${extra - q > 1 ? 's' : ''} non payé${extra - q > 1 ? 's' : ''}`);
+                    out.qiNotes = (out.qiNotes || []).concat([`zone +${q}`]);
+                }
+            }
             const r = out.r;
             const magic = out.M > 0;
             if (!magic) lastMagicRoll = null;
 
             const attrValue = hasSkill ? appState.attributes[attrName] : null;
-            const cb = hasSkill ? checkBonus(attrValue, skill.level, bonus) : 0;
+            const mcT = mcTake(out.M > 0 ? out.P : 0);   // pouvoir réutilisé ou bonus choisi
+            const cb = hasSkill ? checkBonus(attrValue, skill.level, bonus + mcT.bonus) : 0;
             const value = r.nat + r.surcharge + r.emoFlat;     // dés gardés + surcharge + émotion
-            const P = out.P;
+            const P = Math.max(0, out.P + (hasSkill ? 0 : mcT.bonus));
             // Sans compétence, le résultat est la Valeur d'effet : 5 + Puissance, et 0 quand la Puissance est nulle
             const total = hasSkill ? value + cb : effectValue(P);
             const effect = effectValue(P);
 
-            displayHybridResult({
+            displayHybridResult(window._aeqLast = {
                 hasSkill, dc, r, magic, M: out.M, paid: r.paid, cap, out,
                 skillName: hasSkill ? skill.name : null,
                 attrName: hasSkill ? (ATTR_LABEL[attrName] || capitalize(attrName)) : null,
                 attrModV: hasSkill ? attrMod(attrValue) : 0, skillModV: hasSkill ? skillMod(skill.level) : 0,
                 verbName: pair.verb.name, targetName: pair.target.name,
-                bonus, total, P, effect, emotion
+                bonus, total, P, effect, emotion, cb, fuel: out.plan && out.plan.yueQi ? 'qi' : 'energy'
             });
 
             if (!isPrivateRoll()) sendDiscordRoll(
@@ -7923,6 +8727,7 @@
 
         function applyLoadedState(loaded) {
             replaceState(loaded);
+            appState.mc = loaded.mc || null;   // la magie en cours appartient au personnage chargé
             applyBackwardCompatDefaults();
 
             // Le don et le Qi appartiennent au personnage : leurs compteurs repartent à zéro
