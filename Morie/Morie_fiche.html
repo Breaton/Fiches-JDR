@@ -8092,10 +8092,8 @@
                 } else if (k === 5) {
                     out.lines.push(abyssDemesure(X));
                 } else {
-                    appState.wounds = appState.wounds || [];
-                    appState.wounds.push({ id: `wound_${Date.now()}`, name: 'Fatigue magique', type: 'Abîme', gravity: X, stabilized: false, convalescence: false, convalescenceLabel: '' });
-                    try { renderWounds(); } catch (e) { }
-                    out.lines.push(`<b>Fatigue magique</b> affliction de gravité ${X}`);
+                    const g = abyssFatigueAdd(X);
+                    out.lines.push(`<b>Fatigue magique</b> +${X} : l'affliction passe à gravité ${g}, jusqu'au prochain repos long`);
                 }
             }
             W.m.wheel = before + out.advance;
@@ -8182,7 +8180,7 @@
                 <div class="aw-acts">
                     <button onclick="abyssRecenter()" ${W.pos ? '' : 'disabled'} title="Une action, sans lancer de sort ce tour">Se recentrer −2</button>
                     ${qiOk ? `<button onclick="abyssQiCalm()" ${W.pos ? '' : 'disabled'} title="1 Qi = 1 cran">☯ −1 cran (1 Qi)</button>` : ''}
-                    <button onclick="abyssLongRest()" title="Roue à 0, un Contrecoup magique effacé, Ébranlement dissipé">Repos long</button>
+                    <button onclick="abyssLongRest()" title="Roue à 0, un Contrecoup magique effacé, Ébranlement et Fatigue magique dissipés">Repos long</button>
                     <button onclick="abyssNudge(-1)" title="Correction manuelle">−</button>
                     <button onclick="abyssNudge(1)" title="Correction manuelle">+</button>
                 </div>
@@ -8208,14 +8206,33 @@
         function abyssRecenter() { abyssSet(abyssWheel().pos - 2); showNotification('🌀 Recentré : la roue recule de 2 crans'); }
         function abyssQiCalm() { if (qiAvailable() < 1) return; qiSpend(1); abyssSet(abyssWheel().pos - 1); showNotification('☯ Le Qi apaise l\'abîme : −1 cran'); }
         function abyssNudge(d) { abyssSet(abyssWheel().pos + d); }
+        // Fatigue magique : une seule affliction, qui s'alourdit à chaque fois et disparaît au repos long
+        function abyssIsFatigue(w) { return w && (w.abyssFatigue || (w.name === 'Fatigue magique' && /^Abîme/.test(w.type || ''))); }
+        function abyssFatigueAdd(X) {
+            appState.wounds = appState.wounds || [];
+            const old = appState.wounds.filter(abyssIsFatigue);
+            const g = old.reduce((t, w) => t + (w.gravity || 0), 0) + X;
+            appState.wounds = appState.wounds.filter(w => !abyssIsFatigue(w));
+            appState.wounds.push({ id: 'wound_abyss_fatigue', name: 'Fatigue magique', type: 'Abîme · jusqu\'au repos long', gravity: g,
+                abyssFatigue: true, stabilized: true, convalescence: false, convalescenceLabel: '' });
+            try { renderWounds(); } catch (e) { }
+            try { recalcHealthFromWounds(); } catch (e) { }
+            return g;
+        }
         function abyssLongRest() {
             const W = abyssWheel();
+            const tired = (appState.wounds || []).some(abyssIsFatigue);
+            if (tired) {
+                appState.wounds = appState.wounds.filter(w => !abyssIsFatigue(w));
+                try { renderWounds(); } catch (e) { }
+                try { recalcHealthFromWounds(); } catch (e) { }
+            }
             W.m.wheel = 0; W.m.shaken = 0;
             if (W.m.fractures > 0) W.m.fractures -= 1;
             renderAbyssWheel();
             try { updateHybridMagicInfo(); } catch (e) { }
             try { scheduleAutosave(); } catch (e) { }
-            showNotification(`🌙 Repos long : roue à 0${W.m.fractures ? ` · encore ${W.m.fractures} Contrecoup${W.m.fractures > 1 ? 's' : ''} magique${W.m.fractures > 1 ? 's' : ''}` : ''}`);
+            showNotification(`🌙 Repos long : roue à 0${tired ? ' · Fatigue magique dissipée' : ''}${W.m.fractures ? ` · encore ${W.m.fractures} Contrecoup${W.m.fractures > 1 ? 's' : ''} magique${W.m.fractures > 1 ? 's' : ''}` : ''}`);
         }
         function renderActiveSpells() { mcRender(); renderAbyssWheel(); }
 
