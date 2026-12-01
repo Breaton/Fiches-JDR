@@ -4892,8 +4892,9 @@
                             le 6 est la Démesure, la magie du personnage se retourne contre lui à sa manière (forme fixée par le MJ).<br>
                             <strong>Avantage / Désavantage :</strong> un troisième dé de la taille du plus petit, on garde les
                             deux meilleurs / les deux pires.<br>
-                            <strong>Moment d'émotion :</strong> la magie déborde. Un dé de magie qui sort une face haute explose : on le relance
-                            et on ajoute, sans abîme sur la relance (face max sur d6 et d8, 9-10 sur d10, 10-12 sur d12).
+                            <strong>Moment d'émotion :</strong> la magie déborde. Un dé de magie qui sort une face haute explose : on ajoute
+                            un dé de moitié de sa taille, sans abîme (d12 → +d6, d10 → +d5, d8 → +d4, d6 → +d3). Faces qui explosent :
+                            max sur d6 et d8, 9-10 sur d10, 10-12 sur d12.
                             Le MJ l'accorde, et il s'active d'office dès que la roue est à 6 ou plus.<br>
                             <strong>Puissance</strong> = dés gardés + surcharge − 5, au moins 1 tant que les deux dés gardés
                             ne sont pas dans l'abîme. Une seule chute : le sort part quand même, mais la contrepartie se paie.
@@ -6931,7 +6932,7 @@
         // Au-delà : +1 fixe par tranche de 2 points (surcharge). Les faces positives valent leur chiffre.
         // Sous chaque dé de magie s'ouvre l'abîme : des faces −1, −2 … −profondeur. Un d12 creusé de 5 est un dé à 17 faces.
         // La profondeur vaut 2 roue à 0, +1 tous les 3 crans de la Roue de l'abîme.
-        // Émotion : la magie déborde. Un dé de magie qui sort une de ses faces hautes explose (relancé et ajouté, sans abîme) :
+        // Émotion : la magie déborde. Un dé de magie qui sort une de ses faces hautes explose : on ajoute un dé de moitié de sa taille (d12 → d6, d10 → d5, d8 → d4, d6 → d3) :
         // face max sur d6 et d8, 9-10 sur d10, 10-12 sur d12. Accordée par le MJ, ou d'office à partir du cran 6.
         // Le d4 est le geste sans magie : il n'a jamais d'abîme.
         // Avantage / Désavantage : un troisième dé, de la taille du plus petit ; on garde les 2 meilleurs / pires.
@@ -6990,7 +6991,7 @@
             const i = Math.floor(Math.random() * faces.length);
             let v = faces[i], boom = 0;
             // Émotion : une face haute explose une fois (la relance n'a pas d'abîme)
-            if (emo && v > size - (ABYSS_BURST[size] || 0)) { boom = 1 + Math.floor(Math.random() * size); v += boom; }
+            if (emo && v > size - (ABYSS_BURST[size] || 0)) { boom = 1 + Math.floor(Math.random() * Math.floor(size / 2)); v += boom; }
             return { tier, size, depth: abyssDieDepth(size, depth), nfaces: faces.length, face: i + 1, v, boom, kept: true, mark: v < 0 ? 'abîme' : boom ? 'explosion' : null };
         }
 
@@ -7174,7 +7175,7 @@
                 ${M > 0
                     ? `Dés du jet : <strong style="color:var(--ombre-purple);">${abyssLabel(M)}</strong>${sh.surcharge ? ` · surcharge +${sh.surcharge}` : ''}`
                     : 'Magnitude 0 : 2d4, sans magie'}
-                ${emo && M > 0 ? `<br><span style="color:#8a6d00;font-weight:600;">🔥 Émotion : les faces hautes des dés de magie explosent (d6 et d8 : max · d10 : 9-10 · d12 : 10-12)${abyssEmotionAuto() ? " (d'office : roue à 6 ou plus)" : ''}</span>` : ''}
+                ${emo && M > 0 ? `<br><span style="color:#8a6d00;font-weight:600;">🔥 Émotion : les faces hautes des dés de magie explosent et ajoutent un dé de moitié (d6 et d8 : max · d10 : 9-10 · d12 : 10-12)${abyssEmotionAuto() ? " (d'office : roue à 6 ou plus)" : ''}</span>` : ''}
                 ${planInfoHtml(plan)}
                 <br><span style="font-size:0.92em;color:var(--silver-mist);">Sous chaque dé de magie, l'abîme : faces −1 à −${abyssDepth()} (Roue : ${abyssWheel().pos}/${WHEEL_SIZE}). Le d6 en a une de moins, le d4 n'en a jamais.</span>
                 ${requested > cap ? `<br><span style="color:var(--vitality-red)">⚠ Magnitude max ${cap} pour ce couple</span>` : ''}
