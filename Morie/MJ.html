@@ -1265,7 +1265,14 @@
             font-style: italic;
         }
 
-    </style>
+    
+        .ms-wheel { flex: 1 1 100%; display: flex; align-items: center; gap: 8px; margin-top: 3px; padding-top: 5px; border-top: 1px dashed rgba(107, 76, 154, 0.3); }
+        .ms-wheel-svg { flex: 0 0 auto; filter: drop-shadow(0 0 4px rgba(190, 225, 255, 0.35)); }
+        .ms-wheel-txt { line-height: 1.45; min-width: 0; }
+        .ms-near { color: #f7a0d6; font-weight: 600; }
+        .ms-cc { display: inline-block; color: #ff9ccf; font-weight: 600; }
+        .ms-cc.shaken { color: #e8c37a; }
+</style>
 </head>
 
 <body>
@@ -1716,6 +1723,9 @@
                 targets: readRanks(obj.targets, TARGETS),
                 reserveUsed: parseInt(magic.reserveUsed) || 0,
                 reserveMaxOverride: (magic.reserveMaxOverride != null) ? parseInt(magic.reserveMaxOverride) || null : null,
+                wheel: Math.max(0, parseInt(magic.wheel) || 0),
+                contrecoups: Math.max(0, parseInt(magic.fractures) || 0),
+                shaken: Math.max(0, parseInt(magic.shaken) || 0),
                 vitesseBonus: parseInt(obj.vitesseBonus) || 0,
                 qiShared: !!(obj.qiShared || (obj.profile && obj.profile.qiShared) || /\byue\b|shuhui/.test(((obj.profile && obj.profile.name) || obj.name || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''))),
                 updatedAt: obj.ts || Date.now()
@@ -1943,6 +1953,7 @@
                 ${magic ? `<div class="magic-strip">
                     <span class="ms-res">Réserve ${resLeft}/${resMax}</span>
                     <div class="ms-bar"><div class="ms-fill" style="width:${resMax > 0 ? (resLeft / resMax) * 100 : 0}%"></div></div>
+                    ${wheelStripHtml(rec)}
                 </div>` : '<div class="pcard-slot"></div>'}
                 ${vtHtml || '<div class="pcard-slot"></div>'}
                 <button class="pcard-detail-toggle" onclick="(function(el){el.classList.toggle('open'); if(el.classList.contains('open')) expandedCards.add(el.id); else expandedCards.delete(el.id);})(document.getElementById('pc-${key}'))">
@@ -2169,6 +2180,38 @@
             const short = (t.rec.name || '').split(/\s+/).pop();
             return `<button class="twin-switch" onclick="showTwin('${t.key}')" title="Afficher ${t.rec.name} à la place">⇄ ${short} <small>Élan ${cur}/${max}</small></button>`;
         }
+
+        /* ── Roue de l'abîme (suivi MJ) ── */
+        const WHEEL_SIZE = 12, WHEEL_STEP = 3, ABYSS_BASE_DEPTH = 2, CONTRECOUP_MALUS = 2;
+        function wheelColor(i) {
+            const st = [[255, 214, 238], [247, 150, 214], [214, 72, 170], [142, 30, 128], [74, 14, 82], [38, 8, 46]];
+            const t = i / (WHEEL_SIZE - 1) * (st.length - 1), k = Math.min(st.length - 2, Math.floor(t)), f = t - k;
+            const c = st[k].map((v, j) => Math.round(v + (st[k + 1][j] - v) * f));
+            return `rgb(${c.join(',')})`;
+        }
+        function wheelMiniSvg(pos) {
+            const cx = 17, cy = 17, r1 = 15, r0 = 10;
+            let seg = '';
+            for (let i = 0; i < WHEEL_SIZE; i++) {
+                const a0 = (i / WHEEL_SIZE) * 2 * Math.PI - Math.PI / 2 + 0.04, a1 = ((i + 1) / WHEEL_SIZE) * 2 * Math.PI - Math.PI / 2 - 0.04;
+                const P = (r, a) => `${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`;
+                seg += `<path d="M${P(r0, a0)} L${P(r1, a0)} A${r1},${r1} 0 0 1 ${P(r1, a1)} L${P(r0, a1)} A${r0},${r0} 0 0 0 ${P(r0, a0)} Z" fill="${i < pos ? wheelColor(i) : 'rgba(200,215,235,0.13)'}"/>`;
+            }
+            return `<svg class="ms-wheel-svg" width="34" height="34" viewBox="0 0 34 34">${seg}<text x="17" y="21" text-anchor="middle" font-size="10" font-weight="700" fill="#f3e6f0">${pos}</text></svg>`;
+        }
+        function wheelStripHtml(rec) {
+            const pos = Math.min(WHEEL_SIZE - 1, rec.wheel || 0), cc = rec.contrecoups || 0;
+            const depth = ABYSS_BASE_DEPTH + Math.floor(pos / WHEEL_STEP);
+            const warn = [];
+            if (cc) warn.push(`<span class="ms-cc" title="−${CONTRECOUP_MALUS} par Contrecoup à tous les jets jusqu'au repos long (un effacé par repos long) · les chutes tirent un d6, le 6 est la Démesure">💥 ${cc} Contrecoup${cc > 1 ? 's' : ''} magique${cc > 1 ? 's' : ''} · −${cc * CONTRECOUP_MALUS} · d6</span>`);
+            if (rec.shaken) warn.push(`<span class="ms-cc shaken" title="Ébranlement : malus sur le prochain jet">〰 −${rec.shaken} au prochain jet</span>`);
+            const near = WHEEL_SIZE - pos;
+            return `<div class="ms-wheel" title="Roue de l'abîme : chaque point de Magnitude avance d'un cran. À ${WHEEL_SIZE} : Contrecoup magique.">
+                ${wheelMiniSvg(pos)}
+                <div class="ms-wheel-txt"><b>Roue ${pos}/${WHEEL_SIZE}</b> · abîme −${depth} (d6 −${depth - 1})${near <= 3 ? ` · <span class="ms-near">Contrecoup à ${near} cran${near > 1 ? 's' : ''}</span>` : ''}${warn.length ? '<br>' + warn.join(' ') : ''}</div>
+            </div>`;
+        }
+
         function qiPillHtml(rec) {
             if (!qiPoolData || !rec.qiShared) return '';
             const when = qiPoolData.updated
