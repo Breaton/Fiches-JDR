@@ -2990,6 +2990,10 @@
         #page-rolls.rl-calm > :last-child { display: none !important; }
         #page-rolls.rl-calm > .rl-bar, #page-rolls.rl-calm > :nth-child(2) { width: 100%; max-width: 900px; margin-left: auto; margin-right: auto; }
         @media (max-width: 600px) { .rl-hint { display: none; } }
+
+        /* ── Synchro auto ── */
+        .ghs-toggle { display: flex; align-items: center; gap: 8px; padding: 6px 12px; font-size: 0.85em; cursor: pointer; user-select: none; }
+        .ghs-toggle input { margin: 0; cursor: pointer; }
 </style>
 </head>
 
@@ -3037,6 +3041,9 @@
                             ligne</button>
                         <button onclick="event.stopPropagation(); setGhToken();">⚙ Configurer le jeton GitHub</button>
                         <div class="save-menu-status" id="gh-status"></div>
+                        <label class="ghs-toggle" onclick="event.stopPropagation();" title="Envoie la fiche en ligne toute seule, quelques secondes après chaque changement (jeton GitHub requis)">
+                            <input type="checkbox" id="ghs-auto" onchange="ghsToggle(this.checked)"> Synchro auto avec le MJ
+                        </label>
                         <div class="save-menu-sep"></div>
                         <button onclick="event.stopPropagation(); clearAutosave(); closeSaveMenu();">🗑 Effacer la
                             sauvegarde locale</button>
@@ -7182,6 +7189,78 @@
         }
         document.addEventListener('DOMContentLoaded', () => rlSetMode(rlGetMode()));
         if (document.readyState !== 'loading') setTimeout(() => rlSetMode(rlGetMode()), 0);
+
+        /* ===================================================================
+           SYNCHRO AUTOMATIQUE : la fiche s'envoie seule quand elle change
+           (calme de 12 s après le dernier changement, au plus tard toutes les 30 s
+           pendant une activité continue ; rien n'est envoyé si rien n'a changé)
+        =================================================================== */
+        var GHS = { seen: null, last: null, changedAt: 0, pushedAt: 0, busy: false, ready: false, quiet: 12000, max: 30000 };
+        function ghsPayload() { return { name: saveName(), data: { ...appState, system: 'ACI' } }; }
+        function ghsKey() { return 'ghs_auto_' + GH_CFG.dir; }
+        function ghsOn() { try { return localStorage.getItem(ghsKey()) !== '0'; } catch (e) { return true; } }
+        function ghsToggle(on) {
+            try { localStorage.setItem(ghsKey(), on ? '1' : '0'); } catch (e) { }
+            ghsUi();
+            if (on && !ghToken()) { try { setGhToken(); } catch (e) { } ghsUi(); }
+        }
+        function ghsUi() {
+            const cb = document.getElementById('ghs-auto');
+            if (cb) cb.checked = ghsOn() && !!ghToken();
+        }
+        function ghsSig() {
+            try { const p = ghsPayload(); const d = Object.assign({}, p.data); delete d.ts; return p.name + '|' + JSON.stringify(d); }
+            catch (e) { return null; }
+        }
+        function ghsTick() {
+            if (!GHS.ready) return;
+            const sig = ghsSig(); if (sig == null) return;
+            const now = Date.now();
+            if (sig !== GHS.seen) { GHS.seen = sig; GHS.changedAt = now; }
+            if (sig === GHS.last || GHS.busy || !ghsOn() || !ghToken()) return;
+            if (now - GHS.changedAt >= GHS.quiet || now - GHS.pushedAt >= GHS.max) ghsPush(sig);
+        }
+        async function ghsPush(sig) {
+            const token = ghToken(); if (!token) return;
+            const p = ghsPayload();
+            const path = `${GH_CFG.dir}/${ghSlug(p.name)}.json`;
+            const api = `https://api.github.com/repos/${GH_CFG.owner}/${GH_CFG.repo}/contents/${path}`;
+            const headers = { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+            const content = btoa(unescape(encodeURIComponent(JSON.stringify(Object.assign({}, p.data, { ts: Date.now() }), null, 2))));
+            GHS.busy = true; GHS.pushedAt = Date.now();
+            try {
+                for (let attempt = 0; attempt < 3; attempt++) {
+                    let sha;
+                    const head = await fetch(`${api}?ref=${GH_CFG.branch}&t=${Date.now()}`, { headers, cache: 'no-store' });
+                    if (head.status === 200) sha = (await head.json()).sha;
+                    else if (head.status === 401) { updateGhStatus('Jeton invalide'); return; }
+                    const res = await fetch(api, {
+                        method: 'PUT', headers,
+                        body: JSON.stringify({ message: `synchro ${p.name} · ${new Date().toISOString()}`, content, branch: GH_CFG.branch, ...(sha ? { sha } : {}) })
+                    });
+                    if (res.ok) {
+                        GHS.last = sig;
+                        updateGhStatus('Synchro auto ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+                        return;
+                    }
+                    if (res.status !== 409 && res.status !== 422) { updateGhStatus('Synchro : échec ' + res.status); return; }
+                    // conflit : un autre envoi est passé entre-temps, on reprend le sha et on réessaie
+                }
+                updateGhStatus('Synchro : conflit, nouvel essai bientôt');
+            } catch (e) {
+                updateGhStatus('Synchro : hors ligne');
+            } finally {
+                GHS.busy = false;
+            }
+        }
+        // Au chargement : l'état ouvert compte comme déjà envoyé, seuls les changements partent ensuite
+        setTimeout(() => { GHS.seen = GHS.last = ghsSig(); GHS.changedAt = GHS.pushedAt = Date.now(); GHS.ready = true; ghsUi(); }, 2500);
+        setInterval(ghsTick, 3000);
+        // En quittant ou en masquant l'onglet, on envoie ce qui reste en attente
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState !== 'hidden' || !GHS.ready || GHS.busy || !ghsOn() || !ghToken()) return;
+            const sig = ghsSig(); if (sig && sig !== GHS.last) ghsPush(sig);
+        });
 </script>
 </body>
 

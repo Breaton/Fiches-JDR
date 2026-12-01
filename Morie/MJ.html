@@ -1299,7 +1299,7 @@
                     style="display:flex;align-items:center;gap:7px;font-size:0.8rem;color:var(--moonlight);cursor:pointer;">
                     <input type="checkbox" id="auto-poll" onchange="toggleAutoPoll(this.checked)"
                         style="width:16px;height:16px;accent-color:var(--alt-green);">
-                    Auto (toutes les 60 s)
+                    Auto (toutes les 10 s)
                 </label>
                 <button class="act ghost" onclick="setMjReadToken()" style="font-size:0.78rem;">⚙️ Jeton de
                     lecture</button>
@@ -1728,7 +1728,7 @@
                 shaken: Math.max(0, parseInt(magic.shaken) || 0),
                 vitesseBonus: parseInt(obj.vitesseBonus) || 0,
                 qiShared: !!(obj.qiShared || (obj.profile && obj.profile.qiShared) || /\byue\b|shuhui/.test(((obj.profile && obj.profile.name) || obj.name || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''))),
-                updatedAt: obj.ts || Date.now()
+                updatedAt: obj.ts || null
             };
         }
 
@@ -1928,7 +1928,7 @@
                     ${portrait}
                     <div class="pcard-id">
                         <div class="pcard-name">${rec.name}</div>
-                        <div class="pcard-updated">${timeAgo(rec.updatedAt)}</div>
+                        <div class="pcard-updated">${ghAgo(rec.updatedAt)}</div>
                         ${opts.switchTo ? twinSwitchHtml(opts.switchTo) : ''}
                     </div>
                     ${qiPillHtml(rec)}
@@ -2094,11 +2094,31 @@
             if (el) el.textContent = msg || '';
         }
 
+
+        // Âge d'une fiche : relatif tant qu'il est récent
+        function ghAgo(ts) {
+            if (!ts) return 'jamais synchronisée';
+            const s = Math.max(0, Math.round((Date.now() - ts) / 1000));
+            if (s < 60) return 'maj il y a ' + s + ' s';
+            if (s < 3600) return 'maj il y a ' + Math.round(s / 60) + ' min';
+            const d = new Date(ts);
+            return 'maj ' + d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' }) + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+        }
+        // Mémoire de lecture : ETag de la liste et sha de chaque fichier déjà lu
+        var GHP = { etag: null, sha: {} };
         async function pullFromGitHub(manual) {
             setPullStatus('Lecture…');
-            const listApi = `https://api.github.com/repos/${GH_CFG.owner}/${GH_CFG.repo}/contents/${GH_CFG.dir}?ref=${GH_CFG.branch}&t=${Date.now()}`;
+            const listApi = `https://api.github.com/repos/${GH_CFG.owner}/${GH_CFG.repo}/contents/${GH_CFG.dir}?ref=${GH_CFG.branch}`;
             try {
-                const res = await fetch(listApi, { headers: ghHeaders(), cache: 'no-store' });
+                const lh = Object.assign({}, ghHeaders());
+                if (GHP.etag && !manual) lh['If-None-Match'] = GHP.etag;
+                const res = await fetch(listApi, { headers: lh, cache: 'no-store' });
+                if (res.status === 304) {   // rien n'a bougé : ne compte pas dans la limite GitHub
+                    render();
+                    setPullStatus('À jour · ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+                    return;
+                }
+                if (res.ok) GHP.etag = res.headers.get('ETag');
                 if (res.status === 404) { setPullStatus('Dossier saves/ introuvable (vide ?)'); if (manual) toast('Aucune sauvegarde trouvée', true); return; }
                 if (res.status === 401 || res.status === 403) {
                     setPullStatus('Accès refusé (' + res.status + ')');
@@ -2114,11 +2134,12 @@
                 const rawHeaders = Object.assign({}, ghHeaders(), { 'Accept': 'application/vnd.github.raw+json' });
                 for (const f of files) {
                     try {
+                        if (!manual && GHP.sha[f.name] === f.sha) { ok++; continue; }
                         const raw = await fetch(f.url, { headers: rawHeaders, cache: 'no-store' });
                         if (!raw.ok) { console.warn('Lecture impossible', f.name, raw.status); continue; }
                         const data = JSON.parse(await raw.text());
                         const rec = normalizeRecord(data);
-                        if (rec) { upsertRecord(rec); ok++; }
+                        if (rec) { upsertRecord(rec); ok++; GHP.sha[f.name] = f.sha; }
                     } catch (e) { console.warn('Fichier illisible', f.name, e); }
                 }
                 // Pool de Qi partagé (Shu & Yue), dans son sous-dossier dédié
@@ -2237,7 +2258,7 @@
         function toggleAutoPoll(on) {
             if (on) {
                 pullFromGitHub(false);
-                pollTimer = setInterval(() => pullFromGitHub(false), 60000);
+                pollTimer = setInterval(() => pullFromGitHub(false), 10000);
                 setPullStatus('Auto activé…');
             } else {
                 if (pollTimer) clearInterval(pollTimer);

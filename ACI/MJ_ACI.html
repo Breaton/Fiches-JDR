@@ -299,7 +299,7 @@
 
         <div class="bar">
             <button class="btn primary" onclick="pullFromGitHub(true)">🔄 Rafraîchir depuis GitHub</button>
-            <label class="switch"><input type="checkbox" id="auto-poll" onchange="toggleAutoPoll(this.checked)"> Auto · 60 s</label>
+            <label class="switch"><input type="checkbox" id="auto-poll" onchange="toggleAutoPoll(this.checked)"> Auto · 10 s</label>
             <button class="btn" onclick="setReadToken()">⚙ Jeton de lecture</button>
             <button class="btn danger" onclick="clearRoster()">🗑 Vider le suivi</button>
             <span class="status" id="pull-status"></span>
@@ -571,7 +571,7 @@
                 sustained: o.sustained || [],
                 buffs: o.buffs || [],
                 gear: o.gear || [],
-                updatedAt: o.ts || Date.now()
+                updatedAt: o.ts || null
             };
         }
 
@@ -747,7 +747,7 @@
                     <div class="agent-id">
                         <div class="agent-name">${r.name}</div>
                         <div class="agent-code" style="color:${cl.color}">${classifCode(r)}</div>
-                        <div class="agent-meta">${r.status}${r.unit ? ' · ' + r.unit : ''} · ${categoryLabel(r)} · <span style="color:${dg.color}">danger ${r.danger} ${dg.name}</span> · ${stamp(r.updatedAt)}</div>
+                        <div class="agent-meta">${r.status}${r.unit ? ' · ' + r.unit : ''} · ${categoryLabel(r)} · <span title="Dernière synchro de la fiche">${ghAgo(r.updatedAt)}</span> · <span style="color:${dg.color}">danger ${r.danger} ${dg.name}</span> · ${stamp(r.updatedAt)}</div>
                     </div>
                     <button class="agent-x" onclick="removeRecord('${key}')" title="Retirer du suivi">✕</button>
                 </div>
@@ -847,11 +847,31 @@
         }
         const setStatus = m => { const el = document.getElementById('pull-status'); if (el) el.textContent = m || ''; };
 
+
+        // Âge d'une fiche : relatif tant qu'il est récent
+        function ghAgo(ts) {
+            if (!ts) return 'jamais synchronisée';
+            const s = Math.max(0, Math.round((Date.now() - ts) / 1000));
+            if (s < 60) return 'maj il y a ' + s + ' s';
+            if (s < 3600) return 'maj il y a ' + Math.round(s / 60) + ' min';
+            const d = new Date(ts);
+            return 'maj ' + d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' }) + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+        }
+        // Mémoire de lecture : ETag de la liste et sha de chaque fichier déjà lu
+        var GHP = { etag: null, sha: {} };
         async function pullFromGitHub(manual) {
             setStatus('Lecture…');
-            const listApi = `https://api.github.com/repos/${GH_CFG.owner}/${GH_CFG.repo}/contents/${GH_CFG.dir}?ref=${GH_CFG.branch}&t=${Date.now()}`;
+            const listApi = `https://api.github.com/repos/${GH_CFG.owner}/${GH_CFG.repo}/contents/${GH_CFG.dir}?ref=${GH_CFG.branch}`;
             try {
-                const res = await fetch(listApi, { headers: ghHeaders(false), cache: 'no-store' });
+                const lh = Object.assign({}, ghHeaders(false));
+                if (GHP.etag && !manual) lh['If-None-Match'] = GHP.etag;
+                const res = await fetch(listApi, { headers: lh, cache: 'no-store' });
+                if (res.status === 304) {   // rien n'a bougé : ne compte pas dans la limite GitHub
+                    render();
+                    setStatus('À jour · ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+                    return;
+                }
+                if (res.ok) GHP.etag = res.headers.get('ETag');
                 if (res.status === 404) { setStatus('Dossier saves/ACI introuvable'); if (manual) toast('Aucune sauvegarde trouvée', true); return; }
                 if (res.status === 401 || res.status === 403) {
                     setStatus('Accès refusé (' + res.status + ')');
@@ -864,10 +884,11 @@
                 let ok = 0;
                 for (const f of files) {
                     try {
+                        if (!manual && GHP.sha[f.name] === f.sha) { ok++; continue; }
                         const raw = await fetch(f.url, { headers: ghHeaders(true), cache: 'no-store' });
                         if (!raw.ok) { console.warn('Lecture impossible', f.name, raw.status); continue; }
                         const rec = normalizeRecord(JSON.parse(await raw.text()));
-                        if (rec) { rec.image = await makeThumb(rec.image); upsert(rec); ok++; }
+                        if (rec) { rec.image = await makeThumb(rec.image); upsert(rec); ok++; GHP.sha[f.name] = f.sha; }
                     } catch (e) { console.warn('Fichier illisible', f.name, e); }
                 }
                 render();
@@ -887,7 +908,7 @@
         }
 
         function toggleAutoPoll(on) {
-            if (on) { pullFromGitHub(false); pollTimer = setInterval(() => pullFromGitHub(false), 60000); setStatus('Auto activé…'); }
+            if (on) { pullFromGitHub(false); pollTimer = setInterval(() => pullFromGitHub(false), 10000); setStatus('Auto activé…'); }
             else { if (pollTimer) clearInterval(pollTimer); pollTimer = null; setStatus('Auto désactivé'); }
         }
 
