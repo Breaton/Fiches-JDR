@@ -3274,7 +3274,21 @@
         .mc-btn.mc-apply.on { background: var(--mc-a); color: #fff; border-color: var(--mc-a); }
         .mc-btn.mc-keep { background: var(--mc-a); color: #fff; border-color: var(--mc-a); padding: 6px 12px; }
         .mc-k-brouillon { border-style: dashed; }
-    </style>
+    
+        /* ── Bascule Jets seuls / Combat ── */
+        .rl-bar { grid-column: 1 / -1; display: flex; align-items: center; gap: 0; flex-wrap: wrap; margin-bottom: -6px; }
+        .rl-opt { font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer; padding: 6px 14px; color: inherit;
+            background: rgba(128, 128, 128, 0.08); border: 1px solid rgba(128, 128, 128, 0.35); opacity: 0.7; }
+        .rl-opt:first-child { border-radius: 8px 0 0 8px; }
+        .rl-opt:nth-child(2) { border-radius: 0 8px 8px 0; border-left: none; }
+        .rl-opt.on { opacity: 1; background: rgba(128, 128, 128, 0.22); box-shadow: inset 0 -2px 0 currentColor; }
+        .rl-opt:hover { opacity: 1; }
+        .rl-hint { font-size: 0.75rem; opacity: 0.55; margin-left: 10px; }
+        #page-rolls.rl-calm { grid-template-columns: minmax(0, 1fr) !important; }
+        #page-rolls.rl-calm > :last-child { display: none !important; }
+        #page-rolls.rl-calm > .rl-bar, #page-rolls.rl-calm > :nth-child(2) { width: 100%; max-width: 900px; margin-left: auto; margin-right: auto; }
+        @media (max-width: 600px) { .rl-hint { display: none; } }
+</style>
 </head>
 
 <body>
@@ -3453,6 +3467,11 @@
 
         <!-- PAGE JETS -->
         <div class="page rolls-page" id="page-rolls">
+            <div class="rl-bar" role="group" aria-label="Affichage de la page Jets">
+                <button type="button" class="rl-opt" data-rl="calm" onclick="rlSetMode('calm')">🎲 Jets seuls</button>
+                <button type="button" class="rl-opt" data-rl="combat" onclick="rlSetMode('combat')">⚔ Combat</button>
+                <span class="rl-hint">Combat : affiche le panneau de droite</span>
+            </div>
             <div class="rolls-column">
                 <div class="roll-section skill" id="unified-roll-module">
                     <div class="roll-header">
@@ -8171,7 +8190,18 @@
         }
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
     })();
-    </script>
+    
+        function rlKey() { return 'rl_mode_demerit'; }
+        function rlGetMode() { try { return localStorage.getItem(rlKey()) || 'calm'; } catch (e) { return 'calm'; } }
+        function rlSetMode(m) {
+            try { localStorage.setItem(rlKey(), m); } catch (e) { }
+            const pg = document.getElementById('page-rolls');
+            if (pg) pg.classList.toggle('rl-calm', m === 'calm');
+            document.querySelectorAll('.rl-opt').forEach(b => b.classList.toggle('on', b.dataset.rl === m));
+        }
+        document.addEventListener('DOMContentLoaded', () => rlSetMode(rlGetMode()));
+        if (document.readyState !== 'loading') setTimeout(() => rlSetMode(rlGetMode()), 0);
+</script>
 </body>
 
 </html>
