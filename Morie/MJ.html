@@ -1297,7 +1297,7 @@
                 <button class="act" onclick="pullFromGitHub(true)">🔄 Rafraîchir depuis GitHub</button>
                 <label
                     style="display:flex;align-items:center;gap:7px;font-size:0.8rem;color:var(--moonlight);cursor:pointer;">
-                    <input type="checkbox" id="auto-poll" onchange="toggleAutoPoll(this.checked)"
+                    <input type="checkbox" id="auto-poll" checked onchange="toggleAutoPoll(this.checked)"
                         style="width:16px;height:16px;accent-color:var(--alt-green);">
                     Auto (toutes les 10 s)
                 </label>
@@ -2275,7 +2275,9 @@
             // Première synchro automatique au chargement (silencieuse)
             pullFromGitHub(false);
         })();
-    </script>
+    
+        window.addEventListener('load', () => { const cb = document.getElementById('auto-poll'); if (cb && cb.checked && !pollTimer) toggleAutoPoll(true); });
+</script>
 </body>
 
 </html>

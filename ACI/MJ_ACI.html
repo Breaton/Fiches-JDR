@@ -299,7 +299,7 @@
 
         <div class="bar">
             <button class="btn primary" onclick="pullFromGitHub(true)">🔄 Rafraîchir depuis GitHub</button>
-            <label class="switch"><input type="checkbox" id="auto-poll" onchange="toggleAutoPoll(this.checked)"> Auto · 10 s</label>
+            <label class="switch"><input type="checkbox" id="auto-poll" checked onchange="toggleAutoPoll(this.checked)"> Auto · 10 s</label>
             <button class="btn" onclick="setReadToken()">⚙ Jeton de lecture</button>
             <button class="btn danger" onclick="clearRoster()">🗑 Vider le suivi</button>
             <span class="status" id="pull-status"></span>
@@ -915,7 +915,9 @@
         /* ========================== INIT ========================== */
         render();
         shrinkStoredPortraits().finally(() => pullFromGitHub(false));
-    </script>
+    
+        window.addEventListener('load', () => { const cb = document.getElementById('auto-poll'); if (cb && cb.checked && !pollTimer) toggleAutoPoll(true); });
+</script>
 </body>
 
 </html>
