@@ -4660,21 +4660,6 @@
                     l'envoi</button>
             </div>
 
-            <div class="card magic-span">
-                <div class="card-title">
-                    <span class="icon" style="background: rgba(107,76,154,0.15); color: var(--ombre-purple);">✦</span>
-                    Canal
-                </div>
-                <div class="canal-row" style="align-items:flex-end;">
-                    <div class="canal-pick">
-                        <span class="canal-label">Attribut de canal</span>
-                        <select id="mc-canal-select" onchange="mcSetCanal(this.value)"></select>
-                    </div>
-                    <div class="mc-root" id="mc-canal-info" style="flex:1;min-width:220px;"></div>
-                </div>
-                <div class="magic-note" style="margin-top:10px;">Le canal ne change pas les dés : il donne une manière de se servir de la magie en combat.</div>
-            </div>
-
             <div class="card">
                 <div class="card-title">
                     <span class="icon" style="background: rgba(107,76,154,0.15); color: var(--ombre-purple);">◈</span>
@@ -4883,8 +4868,9 @@
                             le d4, geste sans magie, n'en a jamais.<br>
                             <strong>La Roue de l'abîme :</strong> chaque point de Magnitude l'avance d'un cran. Une chute dans
                             l'abîme (X = le dé le plus profond, +1 si les deux tombent) tire au d5 une contrepartie de taille X :
-                            Coût, Spirale, Ébranlement, Débord ou Fatigue magique. À 12 : Fracture, −2 à tous les jets jusqu'au
-                            repos long (cumulable), la roue retombe à 0.<br>
+                            Coût, Spirale, Ébranlement, Débord ou Fatigue magique. À 12 : Contrecoup magique, −2 à tous les jets jusqu'au
+                            repos long (cumulable), la roue retombe à 0. Tant qu'un Contrecoup est porté, les chutes tirent un d6 :
+                            le 6 est la Démesure, la magie du personnage se retourne contre lui à sa manière (forme fixée par le MJ).<br>
                             <strong>Avantage / Désavantage :</strong> un troisième dé de la taille du plus petit, on garde les
                             deux meilleurs / les deux pires.<br>
                             <strong>Moment d'émotion :</strong> +1 Magnitude gratuite et +1 au jet, l'abîme se creuse d'un cran.<br>
@@ -7913,7 +7899,6 @@
                     if (qi(e)) { const q = Math.min(n, qiAvailable()); qiSpend(q); return q; }
                     const q = Math.min(n, getReserveLeft()); spendReserve(q); return q;
                 },
-                canal: () => getCanal(), setCanal: id => setCanal(id),
                 attrName: id => ATTR_LABEL[id] || capitalize(id),
                 defaultAttr: () => getCanal(),
                 focGet: () => { if (!appState.focalisation) appState.focalisation = { current: 1, max: 1 }; return appState.focalisation; },
@@ -8048,6 +8033,9 @@
             return q;
         }
         // Applique la contrepartie d'une chute et avance la roue. negs : valeurs absolues des dés gardés tombés.
+        // Démesure (6 au d6, une fois la roue bouclée) : la surcharge propre à la magie du personnage, le MJ en décide la forme
+        const DEMESURE = 'Démesure';
+        function abyssDemesure(X) { return `<b>Démesure</b> (taille ${X}) : la magie du personnage se retourne contre lui, à sa manière. Le MJ en décide la forme.`; }
         function abyssAftermath(negs, M, fuel) {
             const W = abyssWheel();
             const before = W.pos;
@@ -8057,8 +8045,10 @@
                 const X = Math.max(...negs) + (negs.length > 1 ? 1 : 0);
                 out.X = X;
                 // Un seul effet, tiré au d5, de la taille de la chute
-                const k = Math.floor(Math.random() * 5);
-                out.d5 = k + 1;
+                // Une fois la roue bouclée (au moins un Contrecoup magique), le d5 devient un d6 : le 6 est la Démesure
+                const faces = W.fractures > 0 ? 6 : 5;
+                const k = Math.floor(Math.random() * faces);
+                out.d5 = k + 1; out.die = faces;
                 if (k === 0) {
                     const paid = abyssPay(X, fuel);
                     out.lines.push(`<b>Coût</b> +${X} ${fuel === 'qi' ? 'Qi' : 'énergie'}${paid < X ? ` (${X - paid} non payé${X - paid > 1 ? 's' : ''})` : ''}`);
@@ -8070,6 +8060,8 @@
                     out.lines.push(`<b>Ébranlement</b> −${X} à ton prochain jet`);
                 } else if (k === 3) {
                     out.lines.push(`<b>Débord</b> l'effet déborde de ${X * 5} ft autour de la cible`);
+                } else if (k === 5) {
+                    out.lines.push(abyssDemesure(X));
                 } else {
                     appState.wounds = appState.wounds || [];
                     appState.wounds.push({ id: `wound_${Date.now()}`, name: 'Fatigue magique', type: 'Abîme', gravity: X, stabilized: false, convalescence: false, convalescenceLabel: '' });
@@ -8089,9 +8081,10 @@
         }
         function abyssAftermathHtml(a) {
             if (!a) return '';
-            let h = `<div class="abyss-after">🌀 Roue de l'abîme : ${a.before} → ${a.fracture ? '<b>12, Fracture</b>' : a.after}/${WHEEL_SIZE}`;
-            if (a.X) h += `<br>⚫ Chute dans l'abîme, <b>X = ${a.X}</b> · d5 → ${a.d5} : ` + a.lines.join('<br>');
-            if (a.fracture) h += `<br>💥 <b>Fracture d'abîme</b> : −${FRACTURE_MALUS} à tous les jets jusqu'au prochain repos long (${abyssWheel().fractures} au total). La roue retombe à 0.`;
+            let h = `<div class="abyss-after">🌀 Roue de l'abîme : ${a.before} → ${a.fracture ? `<b>${WHEEL_SIZE}/${WHEEL_SIZE}, Contrecoup magique</b>` : a.after + '/' + WHEEL_SIZE}`;
+            if (a.X) h += `<br>⚫ Chute dans l'abîme, <b>X = ${a.X}</b> · d${a.die || 5} → ${a.d5} : ` + a.lines.join('<br>');
+            else if (a.lines.length) h += '<br>' + a.lines.join('<br>');
+            if (a.fracture) h += `<br>💥 <b>Contrecoup magique</b> : −${FRACTURE_MALUS} à tous les jets jusqu'au prochain repos long (${abyssWheel().fractures} au total). La roue retombe à 0. Les chutes tirent maintenant un d6 : le 6 est la Démesure.`;
             return h + `</div>`;
         }
 
@@ -8154,13 +8147,13 @@
             const qiOk = typeof qiRole === 'function' && qiRole() && typeof qiAvailable === 'function' && qiAvailable() > 0;
             const info = `<div class="aw-info">
                 <div class="aw-zone">🌀 Roue de l'abîme · ${W.pos}/${WHEEL_SIZE}</div>
-                <div class="aw-eff">Abîme : faces −1 à −${depth} (d6 : −${depth - 1}) · une chute tire au d5 : Coût, Spirale, Ébranlement, Débord ou Fatigue magique, de la taille de la chute</div>
-                ${W.fractures ? `<div class="aw-warn">💥 ${W.fractures} Fracture${W.fractures > 1 ? 's' : ''} : −${W.fractures * FRACTURE_MALUS} à tous les jets</div>` : ''}
+                <div class="aw-eff">Abîme : faces −1 à −${depth} (d6 : −${depth - 1}) · une chute tire au d${W.fractures ? 6 : 5} : Coût, Spirale, Ébranlement, Débord, Fatigue magique${W.fractures ? ' ou Démesure' : ''}, de la taille de la chute</div>
+                ${W.fractures ? `<div class="aw-warn">💥 ${W.fractures} Contrecoup${W.fractures > 1 ? 's' : ''} magique${W.fractures > 1 ? 's' : ''} : −${W.fractures * FRACTURE_MALUS} à tous les jets · 6 au d6 : Démesure</div>` : ''}
                 ${W.shaken ? `<div class="aw-warn">〰 Ébranlement : −${W.shaken} au prochain jet</div>` : ''}
                 <div class="aw-acts">
                     <button onclick="abyssRecenter()" ${W.pos ? '' : 'disabled'} title="Une action, sans lancer de sort ce tour">Se recentrer −2</button>
                     ${qiOk ? `<button onclick="abyssQiCalm()" ${W.pos ? '' : 'disabled'} title="1 Qi = 1 cran">☯ −1 cran (1 Qi)</button>` : ''}
-                    <button onclick="abyssLongRest()" title="Roue à 0, une Fracture effacée, Ébranlement dissipé">Repos long</button>
+                    <button onclick="abyssLongRest()" title="Roue à 0, un Contrecoup magique effacé, Ébranlement dissipé">Repos long</button>
                     <button onclick="abyssNudge(-1)" title="Correction manuelle">−</button>
                     <button onclick="abyssNudge(1)" title="Correction manuelle">+</button>
                 </div>
@@ -8169,7 +8162,7 @@
             const acts = info.slice(info.indexOf('<div class="aw-acts">'), info.lastIndexOf('</div>'));
             boxes.forEach(b => {
                 if (!b.classList.contains('compact')) b.style.display = mode === 'simple' ? '' : 'none';
-                b.innerHTML = abyssWheelSvg(W.pos) + (b.classList.contains('compact') ? `<div class="aw-info"><div class="aw-zone">🌀 Roue de l'abîme · ${W.pos}/${WHEEL_SIZE}</div><div class="aw-eff">Abîme −1 à −${depth} (d6 −${depth - 1})${W.fractures ? ` · 💥 Fracture −${W.fractures * FRACTURE_MALUS}` : ''}${W.shaken ? ` · 〰 −${W.shaken}` : ''}</div>${acts}</div>` : info);
+                b.innerHTML = abyssWheelSvg(W.pos) + (b.classList.contains('compact') ? `<div class="aw-info"><div class="aw-zone">🌀 Roue de l'abîme · ${W.pos}/${WHEEL_SIZE}</div><div class="aw-eff">Abîme −1 à −${depth} (d6 −${depth - 1})${W.fractures ? ` · 💥 Contrecoup −${W.fractures * FRACTURE_MALUS} · d6` : ''}${W.shaken ? ` · 〰 −${W.shaken}` : ''}</div>${acts}</div>` : info);
             });
         }
         function abyssSet(v) { abyssWheel().m.wheel = Math.max(0, Math.min(WHEEL_SIZE - 1, v)); renderAbyssWheel(); try { updateHybridMagicInfo(); } catch (e) { } try { scheduleAutosave(); } catch (e) { } }
@@ -8183,7 +8176,7 @@
             renderAbyssWheel();
             try { updateHybridMagicInfo(); } catch (e) { }
             try { scheduleAutosave(); } catch (e) { }
-            showNotification(`🌙 Repos long : roue à 0${W.m.fractures ? ` · encore ${W.m.fractures} Fracture${W.m.fractures > 1 ? 's' : ''}` : ''}`);
+            showNotification(`🌙 Repos long : roue à 0${W.m.fractures ? ` · encore ${W.m.fractures} Contrecoup${W.m.fractures > 1 ? 's' : ''} magique${W.m.fractures > 1 ? 's' : ''}` : ''}`);
         }
         function renderActiveSpells() { mcRender(); renderAbyssWheel(); }
 
@@ -8405,7 +8398,7 @@
             let mag = '';
             if (data.magic) {
                 mag = `<div class="magnitude-result">
-                    ${!data.hasSkill && (data.abyssMal || data.mcBonus) ? `<div class="abyss-after" style="margin-top:0">${data.abyssMal ? `💥 Malus d'abîme (Fracture, Ébranlement) : <b>${data.abyssMal}</b> sur la Puissance` : ''}${data.abyssMal && data.mcBonus ? '<br>' : ''}${data.mcBonus ? `Effet appliqué : ${data.mcBonus > 0 ? '+' : ''}${data.mcBonus} sur la Puissance` : ''}</div>` : ''}
+                    ${!data.hasSkill && (data.abyssMal || data.mcBonus) ? `<div class="abyss-after" style="margin-top:0">${data.abyssMal ? `💥 Malus d'abîme (Contrecoup magique, Ébranlement) : <b>${data.abyssMal}</b> sur la Puissance` : ''}${data.abyssMal && data.mcBonus ? '<br>' : ''}${data.mcBonus ? `Effet appliqué : ${data.mcBonus > 0 ? '+' : ''}${data.mcBonus} sur la Puissance` : ''}</div>` : ''}
                     <div class="magnitude-label">✨ Puissance du sort : <strong>${data.P}</strong> · Valeur d'effet <strong>${data.effect}</strong>${r.abyss ? ` · <span style="color:#b8382e;">${r.abyss >= 2 ? 'les deux dés dans l\'abîme, sort perdu' : 'un dé dans l\'abîme, le sort tient'}</span>` : ''}</div>
                     <div style="font-size:0.76em;color:var(--silver-mist);margin-bottom:8px;">${data.hasSkill
                         ? `Un seul lancer : les dés de magie sont déjà dans le résultat. Puissance = dés gardés + surcharge − 5 (au moins 1, sauf si les deux dés tombent dans l'abîme) · Valeur d'effet = 5 + Puissance (0 si la Puissance est nulle), DC de résistance.`
