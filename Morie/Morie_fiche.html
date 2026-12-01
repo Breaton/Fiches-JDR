@@ -4887,8 +4887,9 @@
                             <strong>Avantage / Désavantage :</strong> un troisième dé de la taille du plus petit, on garde les
                             deux meilleurs / les deux pires.<br>
                             <strong>Moment d'émotion :</strong> +1 Magnitude gratuite et +1 au jet, l'abîme se creuse d'un cran.<br>
-                            <strong>Puissance</strong> = dés gardés + surcharge − 5, au moins 1 si aucun dé gardé n'est dans
-                            l'abîme · <strong>Valeur d'effet</strong> = 5 + Puissance, 0 si la Puissance est nulle (DC de résistance). Avec une compétence, les dés de magie sont déjà dans le résultat.<br>
+                            <strong>Puissance</strong> = dés gardés + surcharge − 5, au moins 1 tant que les deux dés gardés
+                            ne sont pas dans l'abîme. Une seule chute : le sort part quand même, mais la contrepartie se paie.
+                            Les deux dés tombent : le sort est perdu (Puissance 0) · <strong>Valeur d'effet</strong> = 5 + Puissance, 0 si la Puissance est nulle (DC de résistance). Avec une compétence, les dés de magie sont déjà dans le résultat.<br>
                             <strong>Coût :</strong> 1 point d'énergie par point de Magnitude (les crans bonus sont gratuits).
                         </div>
                     </div>
@@ -7028,7 +7029,7 @@
             const qiNotes = [];
             if (qiPaid) { qiSpend(qiPaid); qiNotes.push(`☯ −${qiPaid} Qi`); }
             if (M <= 0) return { r, M: 0, P: 0, plan, qiNotes };
-            const P = Math.max(r.abyss ? 0 : 1, r.nat + r.surcharge + r.emoFlat - 5);
+            const P = Math.max(r.abyss >= 2 ? 0 : 1, r.nat + r.surcharge + r.emoFlat - 5);
             // Drain de Yue : la vie prise remplit le pool
             if (plan && plan.role === 'yue' && plan.siphon) {
                 const gain = Math.ceil(P / 2);
@@ -7918,7 +7919,7 @@
                 renfort: (e, n) => {
                     const M = (e.M || 0) + n;
                     const r = rollAbyss(M, 'normal', false);
-                    const P = Math.max(r.abyss ? 0 : 1, r.nat + r.surcharge - 5);
+                    const P = Math.max(r.abyss >= 2 ? 0 : 1, r.nat + r.surcharge - 5);
                     return { dP: Math.max(0, P - e.P), txt: `relancé à Magnitude ${M} : P${P}${P > e.P ? '' : ', Puissance gardée'}` };
                 },
                 waveHtml: L => aeqWaveHtml(L),
@@ -7997,7 +7998,7 @@
             r.nat = kept.reduce((t, x) => t + x.v, 0);
             r.abyss = kept.filter(x => x.v < 0).length;
             r.label = r.dice.map(x => 'd' + x.size).join(' + ') + (r.surcharge ? ` + ${r.surcharge}` : '');
-            D.P = Math.max(r.abyss ? 0 : 1, r.nat + r.surcharge + r.emoFlat - 5);
+            D.P = Math.max(r.abyss >= 2 ? 0 : 1, r.nat + r.surcharge + r.emoFlat - 5);
             D.effect = effectValue(D.P);
             D.total = D.hasSkill ? r.nat + r.surcharge + r.emoFlat + (D.cb || 0) : D.effect;
             if (typeof lastMagicRoll === 'object' && lastMagicRoll) { lastMagicRoll.puissance = D.P; lastMagicRoll.dice = D.M; }
@@ -8218,7 +8219,7 @@
             r.nat = kept.reduce((t, x) => t + x.v, 0);
             r.abyss = kept.filter(x => x.v < 0).length;
             r.label = r.dice.map(x => 'd' + x.size).join(' + ') + (r.surcharge ? ` + ${r.surcharge}` : '');
-            D.P = Math.max(r.abyss ? 0 : 1, r.nat + r.surcharge + r.emoFlat - 5);
+            D.P = Math.max(r.abyss >= 2 ? 0 : 1, r.nat + r.surcharge + r.emoFlat - 5);
             D.effect = effectValue(D.P);
             D.total = D.hasSkill ? r.nat + r.surcharge + r.emoFlat + (D.cb || 0) : D.effect;
             if (typeof lastMagicRoll === 'object' && lastMagicRoll) { lastMagicRoll.puissance = D.P; lastMagicRoll.dice = D.M; }
@@ -8401,10 +8402,10 @@
             if (data.magic) {
                 mag = `<div class="magnitude-result">
                     ${!data.hasSkill && (data.abyssMal || data.mcBonus) ? `<div class="abyss-after" style="margin-top:0">${data.abyssMal ? `💥 Malus d'abîme (Fracture, Ébranlement) : <b>${data.abyssMal}</b> sur la Puissance` : ''}${data.abyssMal && data.mcBonus ? '<br>' : ''}${data.mcBonus ? `Effet appliqué : ${data.mcBonus > 0 ? '+' : ''}${data.mcBonus} sur la Puissance` : ''}</div>` : ''}
-                    <div class="magnitude-label">✨ Puissance du sort : <strong>${data.P}</strong> · Valeur d'effet <strong>${data.effect}</strong>${r.abyss ? ` · <span style="color:#b8382e;">${r.abyss === 2 ? 'les deux dés' : 'un dé'} dans l'abîme</span>` : ''}</div>
+                    <div class="magnitude-label">✨ Puissance du sort : <strong>${data.P}</strong> · Valeur d'effet <strong>${data.effect}</strong>${r.abyss ? ` · <span style="color:#b8382e;">${r.abyss >= 2 ? 'les deux dés dans l\'abîme, sort perdu' : 'un dé dans l\'abîme, le sort tient'}</span>` : ''}</div>
                     <div style="font-size:0.76em;color:var(--silver-mist);margin-bottom:8px;">${data.hasSkill
-                        ? `Un seul lancer : les dés de magie sont déjà dans le résultat. Puissance = dés gardés + surcharge − 5 (au moins 1 si aucun dé n'est dans l'abîme) · Valeur d'effet = 5 + Puissance (0 si la Puissance est nulle), DC de résistance.`
-                        : `Puissance = dés gardés + surcharge − 5 (au moins 1 si aucun dé n'est dans l'abîme) · Valeur d'effet = 5 + Puissance (0 si la Puissance est nulle) : DC de résistance, gravité, portée, durée, zone.`}</div>
+                        ? `Un seul lancer : les dés de magie sont déjà dans le résultat. Puissance = dés gardés + surcharge − 5 (au moins 1, sauf si les deux dés tombent dans l'abîme) · Valeur d'effet = 5 + Puissance (0 si la Puissance est nulle), DC de résistance.`
+                        : `Puissance = dés gardés + surcharge − 5 (au moins 1, sauf si les deux dés tombent dans l'abîme) · Valeur d'effet = 5 + Puissance (0 si la Puissance est nulle) : DC de résistance, gravité, portée, durée, zone.`}</div>
                     ${powerDetailHtml(data.P)}
                     ${qiResultHtml(data.out)}
                     ${abyssAftermathHtml(data.out && data.out.aftermath)}
