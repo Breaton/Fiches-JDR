@@ -2994,6 +2994,14 @@
         /* ── Synchro auto ── */
         .ghs-toggle { display: flex; align-items: center; gap: 8px; padding: 6px 12px; font-size: 0.85em; cursor: pointer; user-select: none; }
         .ghs-toggle input { margin: 0; cursor: pointer; }
+        #ghs-badge { position: fixed; left: 10px; bottom: 10px; z-index: 900; font: 600 11px/1 system-ui, sans-serif; padding: 6px 10px;
+            border-radius: 999px; border: 1px solid rgba(128, 128, 128, 0.35); background: rgba(255, 255, 255, 0.85); color: #445;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); cursor: pointer; opacity: 0.75; backdrop-filter: blur(4px); }
+        #ghs-badge:hover { opacity: 1; }
+        #ghs-badge.ghs-wait { color: #8a6d00; border-color: rgba(200, 160, 40, 0.6); opacity: 0.95; }
+        #ghs-badge.ghs-busy { color: #2a6fb0; }
+        #ghs-badge.ghs-fail { color: #b03030; border-color: rgba(200, 60, 60, 0.6); opacity: 1; }
+        @media print { #ghs-badge { display: none; } }
 </style>
 </head>
 
@@ -7192,10 +7200,27 @@
 
         /* ===================================================================
            SYNCHRO AUTOMATIQUE : la fiche s'envoie seule quand elle change
-           (calme de 12 s après le dernier changement, au plus tard toutes les 30 s
+           (calme de 4 s après le dernier changement, au plus tard toutes les 15 s
            pendant une activité continue ; rien n'est envoyé si rien n'a changé)
         =================================================================== */
-        var GHS = { seen: null, last: null, changedAt: 0, pushedAt: 0, busy: false, ready: false, quiet: 12000, max: 30000 };
+        var GHS = { seen: null, last: null, changedAt: 0, pushedAt: 0, failAt: 0, busy: false, ready: false, quiet: 4000, max: 15000, state: 'idle', at: 0 };
+        // Témoin de synchro toujours visible (cliquer : envoyer tout de suite)
+        function ghsBadge() {
+            let el = document.getElementById('ghs-badge');
+            if (!el) { el = document.createElement('button'); el.id = 'ghs-badge'; el.type = 'button'; el.onclick = () => ghsNow(); document.body.appendChild(el); }
+            const on = ghsOn() && !!ghToken();
+            el.style.display = on ? '' : 'none';
+            if (!on) return;
+            const hm = t => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+            const pending = GHS.ready && GHS.seen !== GHS.last;
+            const [txt, cls] = GHS.state === 'busy' ? ['☁ Envoi…', 'busy']
+                : GHS.state === 'fail' ? ['⚠ Synchro en échec · réessai', 'fail']
+                : pending ? ['⏳ Synchro en attente', 'wait']
+                : GHS.at ? ['☁ Synchro ' + hm(GHS.at), 'ok'] : ['☁ Synchro auto', 'ok'];
+            el.textContent = txt; el.className = 'ghs-' + cls;
+            el.title = 'Synchro automatique avec la console MJ · cliquer pour envoyer tout de suite';
+        }
+        function ghsNow() { if (!GHS.ready || GHS.busy) return; const sig = ghsSig(); if (sig) { GHS.failAt = 0; ghsPush(sig); } }
         function ghsPayload() { return { name: saveName(), data: { ...appState, system: 'ACI' } }; }
         function ghsKey() { return 'ghs_auto_' + GH_CFG.dir; }
         function ghsOn() { try { return localStorage.getItem(ghsKey()) !== '0'; } catch (e) { return true; } }
@@ -7203,6 +7228,7 @@
             try { localStorage.setItem(ghsKey(), on ? '1' : '0'); } catch (e) { }
             ghsUi();
             if (on && !ghToken()) { try { setGhToken(); } catch (e) { } ghsUi(); }
+            ghsBadge();
         }
         function ghsUi() {
             const cb = document.getElementById('ghs-auto');
@@ -7217,7 +7243,9 @@
             const sig = ghsSig(); if (sig == null) return;
             const now = Date.now();
             if (sig !== GHS.seen) { GHS.seen = sig; GHS.changedAt = now; }
+            ghsBadge();
             if (sig === GHS.last || GHS.busy || !ghsOn() || !ghToken()) return;
+            if (GHS.failAt && now - GHS.failAt < 20000) return;   // après un échec, on souffle 20 s
             if (now - GHS.changedAt >= GHS.quiet || now - GHS.pushedAt >= GHS.max) ghsPush(sig);
         }
         async function ghsPush(sig) {
@@ -7227,7 +7255,8 @@
             const api = `https://api.github.com/repos/${GH_CFG.owner}/${GH_CFG.repo}/contents/${path}`;
             const headers = { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
             const content = btoa(unescape(encodeURIComponent(JSON.stringify(Object.assign({}, p.data, { ts: Date.now() }), null, 2))));
-            GHS.busy = true; GHS.pushedAt = Date.now();
+            GHS.busy = true; GHS.pushedAt = Date.now(); GHS.state = 'busy'; ghsBadge();
+            let done = false;
             try {
                 for (let attempt = 0; attempt < 3; attempt++) {
                     let sha;
@@ -7239,7 +7268,7 @@
                         body: JSON.stringify({ message: `synchro ${p.name} · ${new Date().toISOString()}`, content, branch: GH_CFG.branch, ...(sha ? { sha } : {}) })
                     });
                     if (res.ok) {
-                        GHS.last = sig;
+                        GHS.last = sig; done = true; GHS.failAt = 0; GHS.at = Date.now();
                         updateGhStatus('Synchro auto ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
                         return;
                     }
@@ -7251,11 +7280,14 @@
                 updateGhStatus('Synchro : hors ligne');
             } finally {
                 GHS.busy = false;
+                if (!done) GHS.failAt = Date.now();
+                GHS.state = done ? 'idle' : 'fail';
+                ghsBadge();
             }
         }
         // Au chargement : l'état ouvert compte comme déjà envoyé, seuls les changements partent ensuite
-        setTimeout(() => { GHS.seen = GHS.last = ghsSig(); GHS.changedAt = GHS.pushedAt = Date.now(); GHS.ready = true; ghsUi(); }, 2500);
-        setInterval(ghsTick, 3000);
+        setTimeout(() => { GHS.seen = GHS.last = ghsSig(); GHS.changedAt = GHS.pushedAt = Date.now(); GHS.ready = true; ghsUi(); ghsBadge(); }, 2500);
+        setInterval(ghsTick, 1000);
         // En quittant ou en masquant l'onglet, on envoie ce qui reste en attente
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState !== 'hidden' || !GHS.ready || GHS.busy || !ghsOn() || !ghToken()) return;

@@ -2108,7 +2108,7 @@
         var GHP = { etag: null, sha: {} };
         async function pullFromGitHub(manual) {
             setPullStatus('Lecture…');
-            const listApi = `https://api.github.com/repos/${GH_CFG.owner}/${GH_CFG.repo}/contents/${GH_CFG.dir}?ref=${GH_CFG.branch}`;
+            const listApi = `https://api.github.com/repos/${GH_CFG.owner}/${GH_CFG.repo}/contents/${GH_CFG.dir}?ref=${GH_CFG.branch}&t=${Date.now()}`;
             try {
                 const lh = Object.assign({}, ghHeaders());
                 if (GHP.etag && !manual) lh['If-None-Match'] = GHP.etag;
