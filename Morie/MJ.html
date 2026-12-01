@@ -2203,7 +2203,7 @@
             const pos = Math.min(WHEEL_SIZE - 1, rec.wheel || 0), cc = rec.contrecoups || 0;
             const depth = ABYSS_BASE_DEPTH + Math.floor(pos / WHEEL_STEP);
             const warn = [];
-            if (cc) warn.push(`<span class="ms-cc" title="−${CONTRECOUP_MALUS} par Contrecoup à tous les jets jusqu'au repos long (un effacé par repos long) · les chutes tirent un d6, le 6 est la Démesure">💥 ${cc} Contrecoup${cc > 1 ? 's' : ''} magique${cc > 1 ? 's' : ''} · −${cc * CONTRECOUP_MALUS} · d6</span>`);
+            if (cc) warn.push(`<span class="ms-cc" title="−${CONTRECOUP_MALUS} par Contrecoup aux jets sans magie jusqu'au repos long (un effacé par repos long) · les chutes tirent un d6, le 6 est la Démesure">💥 ${cc} Contrecoup${cc > 1 ? 's' : ''} magique${cc > 1 ? 's' : ''} · −${cc * CONTRECOUP_MALUS} hors magie · d6</span>`);
             if (rec.shaken) warn.push(`<span class="ms-cc shaken" title="Ébranlement : malus sur le prochain jet">〰 −${rec.shaken} au prochain jet</span>`);
             const near = WHEEL_SIZE - pos;
             return `<div class="ms-wheel" title="Roue de l'abîme : chaque point de Magnitude avance d'un cran. À ${WHEEL_SIZE} : Contrecoup magique.">
