@@ -4543,6 +4543,7 @@
             if (pageName === 'rolls' && typeof renderActivePowers === 'function') { renderActivePowers(); renderReceivedBuffs(); }
         }
         function setTeinte(teinteId) {
+            if (appState.intentionOk && teinteId === 'neutre') { showNotification('⚡ Charge émotionnelle : choisis Lumineux ou Obscur'); teinteId = appState.teinte !== 'neutre' ? appState.teinte : 'obscur'; }
             appState.teinte = TEINTES[teinteId] ? teinteId : 'neutre';
             const sel = document.getElementById('ctx-teinte');
             if (sel && sel.value !== appState.teinte) sel.value = appState.teinte;
@@ -4550,11 +4551,23 @@
         }
         function setIntention(flag) {
             appState.intentionOk = !!flag;
+            if (appState.intentionOk && appState.teinte === 'neutre') {
+                appState.teinte = 'obscur';
+                showNotification('⚡ Charge émotionnelle : la Force prend parti, Teinte passée en Obscur (ou choisis Lumineux)');
+            }
             const box = document.getElementById('ctx-intention');
             if (box && box.checked !== appState.intentionOk) box.checked = appState.intentionOk;
             refreshTeinteDisplays();
         }
         function refreshTeinteDisplays() {
+            // Avec la Charge, l'option Neutre est grisée (et une sauvegarde neutre + charge passe en Obscur)
+            if (appState.intentionOk && appState.teinte === 'neutre') appState.teinte = 'obscur';
+            const tsel = document.getElementById('ctx-teinte');
+            if (tsel) {
+                const on = tsel.querySelector('option[value="neutre"]');
+                if (on) { on.disabled = !!appState.intentionOk; on.title = appState.intentionOk ? 'Indisponible avec la Charge émotionnelle' : ''; }
+                if (tsel.value !== appState.teinte) tsel.value = appState.teinte;
+            }
             const eff = document.getElementById('ctx-teinte-effect');
             if (eff) { const t = teinteStatusText(); eff.textContent = t; eff.title = t; }
             if (typeof updateRollSelects === 'function') updateRollSelects();
