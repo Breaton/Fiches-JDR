@@ -4277,35 +4277,7 @@
         .mc-btn.mc-apply.on { background: var(--mc-a); color: #fff; border-color: var(--mc-a); }
         .mc-btn.mc-keep { background: var(--mc-a); color: #fff; border-color: var(--mc-a); padding: 6px 12px; }
         .mc-k-brouillon { border-style: dashed; }
-
-        /* ── Roue de l'abîme ── */
-        .abyss-wheel-box { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin: 4px 0 12px; }
-        .abyss-wheel-box.compact { margin: 0; flex: 1 1 260px; padding: 10px 12px; border-radius: 10px;
-            background: linear-gradient(135deg, rgba(220, 235, 255, 0.10), rgba(200, 120, 200, 0.10)); border: 1px solid rgba(200, 120, 200, 0.28); }
-        .abyss-wheel-box.compact .aw-zone { font-size: 0.95em; }
-        .abyss-wheel-box.compact .aw-acts { gap: 4px; flex-wrap: nowrap; }
-        .abyss-wheel-box.compact .aw-acts button { padding: 2px 6px; white-space: nowrap; }
-        .aw-hybrid { display: flex; gap: 12px; align-items: stretch; flex-wrap: wrap; margin-top: 10px; }
-        .abyss-wheel-box:empty { display: none; }
-        .aw-svg { flex: 0 0 auto; filter: drop-shadow(0 0 6px rgba(190, 225, 255, 0.45)); }
-        .abyss-wheel-box.compact .aw-svg { width: 96px; height: 96px; }
-        .aw-info { flex: 1 1 200px; min-width: 0; font-size: 0.84rem; line-height: 1.45; }
-        .aw-zone { font-weight: 700; font-size: 1.02em; }
-        .aw-eff { font-size: 0.82em; opacity: 0.85; margin-top: 2px; }
-        .aw-warn { font-size: 0.82em; font-weight: 600; color: #b02a7a; margin-top: 3px; }
-        .aw-acts { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
-        .aw-acts button { font: inherit; font-size: 0.76em; font-weight: 600; cursor: pointer; border-radius: 6px; padding: 3px 8px;
-            color: inherit; background: rgba(200, 120, 200, 0.12); border: 1px solid rgba(200, 120, 200, 0.45); }
-        .aw-acts button:hover:not(:disabled) { background: rgba(200, 120, 200, 0.26); }
-        .aw-acts button:disabled { opacity: 0.4; cursor: not-allowed; }
-        .ab-depth { font-style: normal; opacity: 0.75; margin-left: 1px; }
-        .abyss-after { margin: 8px 0; padding: 7px 9px; border-radius: 8px; font-size: 0.82em; line-height: 1.5; text-align: left;
-            background: rgba(176, 42, 122, 0.08); border: 1px solid rgba(176, 42, 122, 0.35); }
-        .abyss-after b { color: #b02a7a; }
     
-        .eq-die.ab-boom { background: rgba(214, 72, 170, 0.16); border-color: #d648aa; color: #a0237e; box-shadow: 0 0 7px rgba(214, 72, 170, 0.5); }
-        .eq-die.ab-boom::after { content: '💥'; font-size: 0.6em; margin-left: 2px; }
-
         /* ── Bascule Jets seuls / Combat ── */
         .rl-bar { grid-column: 1 / -1; display: flex; align-items: center; gap: 0; flex-wrap: wrap; margin-bottom: -6px; }
         .rl-opt { font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer; padding: 6px 14px; color: inherit;
@@ -4857,16 +4829,13 @@
                                 <div class="mc-reuse-row"></div>
                             </div>
                         </div>
-                        <div class="aw-hybrid">
-                            <div class="abyss-wheel-box compact"></div>
-                            <div id="hybrid-magic-info"
-                                style="flex:1 1 260px; min-width:0; padding:10px; background:rgba(59,166,166,0.08); border-radius:8px; font-size:0.85em; color:var(--slate-blue);">
-                            </div>
+                        <div id="hybrid-magic-info"
+                            style="margin-top:10px; padding:10px; background:rgba(59,166,166,0.08); border-radius:8px; font-size:0.85em; color:var(--slate-blue);">
                         </div>
                         <label
                             style="display:flex; align-items:center; gap:6px; margin-top:8px; font-size:0.85em; font-weight:600; color:#8a6d00; cursor:pointer;">
                             <input type="checkbox" id="hybrid-emotion" style="width:16px; height:16px; cursor:pointer;" onchange="updateHybridMagicInfo()">
-                            🔥 Moment d'émotion <span id="emo-auto-note" style="font-weight:400;opacity:0.8;"></span>
+                            🔥 Moment d'émotion (magie volatile)
                         </label>
                         <button id="perform-hybrid-roll-btn" class="perform-roll-btn"
                             style="background: linear-gradient(135deg, var(--power-cyan), var(--power-glow)); margin-top: 16px;"
@@ -4879,26 +4848,20 @@
                         <div class="roll-info-title">Mécanique de la Magie</div>
                         <div class="roll-info-content">
                             <strong>Un seul lancer.</strong> Un sort est un <strong>Verbe × Cible</strong> : la somme des
-                            deux échelons plafonne la Magnitude. Chaque point de Magnitude fait grandir un des 2d4, l'un après
-                            l'autre : d6 + d4, d6 + d6, d8 + d6 … jusqu'à deux d12 (Magnitude 8), puis +1 par tranche de 2 points.<br>
-                            <strong>L'abîme :</strong> sous chaque dé de magie s'ouvrent des faces −1, −2 … jusqu'à la profondeur
-                            (2 roue à 0, +1 tous les 3 crans de la Roue). Le d6, petit geste, a un cran d'abîme de moins ;
-                            le d4, geste sans magie, n'en a jamais.<br>
-                            <strong>La Roue de l'abîme :</strong> chaque point de Magnitude l'avance d'un cran. À partir de 6, la face
-                            la plus haute de chaque dé de magie vaut 1 de plus (le 12 du d12 donne 13). Une chute dans
-                            l'abîme (X = le dé le plus profond, +1 si les deux tombent) tire au d5 une contrepartie de taille X :
-                            Coût, Spirale, Ébranlement, Débord ou Fatigue magique. À 12 : Contrecoup magique, −2 aux jets sans magie jusqu'au
-                            repos long (cumulable), la roue retombe à 0. Tant qu'un Contrecoup est porté, les chutes tirent un d6 :
-                            le 6 est la Démesure, la magie du personnage se retourne contre lui à sa manière (forme fixée par le MJ).<br>
+                            deux échelons plafonne la Magnitude. Chaque point de Magnitude fait grandir un des 2d4 du jet,
+                            l'un après l'autre : d4 → d8 → d10.<br>
+                            <strong>Lecture d'un dé qui a grandi :</strong> face − 1. Les faces 1 et 2 sont l'abîme et valent
+                            −2 et −1. Il n'y a ni 0 ni 1 : la magie plonge ou elle porte.<br>
+                            <strong>Plafond :</strong> deux d10 à Magnitude 4. Au-delà, chaque tranche de 2 points donne <strong>+1</strong> fixe
+                            (surcharge).<br>
+                            <strong>Pas d'Accroc ni d'Avantage :</strong> la valeur des dés suffit. Un dé dans l'abîme fait
+                            baisser le jet et la Puissance.<br>
                             <strong>Avantage / Désavantage :</strong> un troisième dé de la taille du plus petit, on garde les
                             deux meilleurs / les deux pires.<br>
-                            <strong>Moment d'émotion :</strong> la magie déborde. Un dé de magie qui sort une face haute explose : on ajoute
-                            un dé de moitié de sa taille, sans abîme (d12 → +d6, d10 → +d5, d8 → +d4, d6 → +d3). Faces qui explosent :
-                            max sur d6 et d8, 9-10 sur d10, 10-12 sur d12.
-                            Le MJ l'accorde, et il s'active d'office dès que la roue est à 6 ou plus.<br>
-                            <strong>Puissance</strong> = dés gardés + surcharge − 5, au moins 1 tant que les deux dés gardés
-                            ne sont pas dans l'abîme. Une seule chute : le sort part quand même, mais la contrepartie se paie.
-                            Les deux dés tombent : le sort est perdu (Puissance 0) · <strong>Valeur d'effet</strong> = 5 + Puissance, 0 si la Puissance est nulle (DC de résistance). Avec une compétence, les dés de magie sont déjà dans le résultat.<br>
+                            <strong>Moment d'émotion :</strong> +1 Magnitude gratuite et +1 au jet, mais l'abîme
+                            s'élargit : les faces 1 à 3 valent −3, −2, −1.<br>
+                            <strong>Puissance</strong> = dés gardés + surcharge − 5, au moins 1 si aucun dé gardé n'est dans
+                            l'abîme · <strong>Valeur d'effet</strong> = 5 + Puissance, 0 si la Puissance est nulle (DC de résistance). Avec une compétence, les dés de magie sont déjà dans le résultat.<br>
                             <strong>Coût :</strong> 1 point d'énergie par point de Magnitude (les crans bonus sont gratuits).
                         </div>
                     </div>
@@ -5005,7 +4968,6 @@
                 <div class="ctx-panel" id="mc-panel">
                     <div class="ctx-panel-title">✦ Magie en combat</div>
                     <div class="ctx-panel-body">
-                        <div class="abyss-wheel-box"></div>
                         <div class="mc-root" id="mc-root"></div>
                     </div>
                 </div>
@@ -6347,7 +6309,6 @@
             tabEl.classList.add('active');
             document.getElementById(`roll-${mode}`).classList.add('active');
             if (mode === 'hybrid') updateHybridMagicInfo();
-            renderAbyssWheel();
             updateMagicState();
         }
 
@@ -6704,7 +6665,7 @@
         function performSimpleRoll() {
             const attrName = document.getElementById('simple-attr-select').value;
             const skillId = document.getElementById('simple-skill-select').value;
-            const bonus = (parseInt(document.getElementById('simple-bonus').value) || 0) + mcTake().bonus + abyssRollMalus();
+            const bonus = (parseInt(document.getElementById('simple-bonus').value) || 0) + mcTake().bonus;
             const mode = circMode('simple');
             const dc = dcValue('simple');
 
@@ -6928,26 +6889,25 @@
         }
 
         // ========== DÉS ABYSSAUX (Aequor) ==========
-        // La magie fait grandir les 2d4 du jet, un dé après l'autre : d6 + d4, d6 + d6, d8 + d6 … jusqu'à deux d12 (Magnitude 8).
-        // Au-delà : +1 fixe par tranche de 2 points (surcharge). Les faces positives valent leur chiffre.
-        // Sous chaque dé de magie s'ouvre l'abîme : des faces −1, −2 … −profondeur. Un d12 creusé de 5 est un dé à 17 faces.
-        // La profondeur vaut 2 roue à 0, +1 tous les 3 crans de la Roue de l'abîme.
-        // Émotion : la magie déborde. Un dé de magie qui sort une de ses faces hautes explose : on ajoute un dé de moitié de sa taille (d12 → d6, d10 → d5, d8 → d4, d6 → d3) :
-        // face max sur d6 et d8, 9-10 sur d10, 10-12 sur d12. Accordée par le MJ, ou d'office à partir du cran 6.
-        // Le d4 est le geste sans magie : il n'a jamais d'abîme.
+        // La magie fait grandir les 2d4 du jet : un cran par point de Magnitude, un dé après l'autre.
+        // Un dé qui a grandi se lit face − 1 ; ses faces 1 et 2 sont l'abîme (−2 et −1). Ni 0 ni 1.
+        // Plafond : deux d10 à Magnitude 4 ; au-delà, +1 fixe par tranche de 2 points (surcharge).
+        // Pas d'Accroc ni d'Avantage : les dés et la Puissance font tout.
+        // Émotion : +1 Magnitude gratuite, +1 au jet, et l'abîme s'élargit :
+        // les faces 1 à 3 valent −3, −2, −1, les autres toujours face − 1.
         // Avantage / Désavantage : un troisième dé, de la taille du plus petit ; on garde les 2 meilleurs / pires.
-        const ABYSS_LADDER = [4, 6, 8, 10, 12];
-        const ABYSS_TIERS = ABYSS_LADDER.map(size => ({ size }));
-        const ABYSS_EMOTION_BONUS = 0;   // plus de Magnitude gratuite en émotion
-        const ABYSS_EMOTION_FLAT = 0;    // plus de bonus fixe : l'émotion fait exploser les dés
-        const ABYSS_BURST = { 6: 1, 8: 1, 10: 2, 12: 3 };   // nombre de faces hautes qui explosent
-        const ABYSS_CAP = 8;             // deux d12
-        const ABYSS_SURGE_STEP = 2;      // +1 par tranche de 2 points au-delà du plafond
-        const ABYSS_BASE_DEPTH = 2;      // la magie est toujours un minimum risquée
-        const WHEEL_SIZE = 12;
-        const WHEEL_STEP = 3;
-        const WHEEL_EMOTION_FROM = 6;    // à partir de ce cran, la magie est d'office en émotion
-        const FRACTURE_MALUS = 2;        // par Contrecoup, sur les jets sans magie
+        const ABYSS_TIERS = [
+            { size: 4, faces: [1, 2, 3, 4] },
+            { size: 8, faces: [-2, -1, 2, 3, 4, 5, 6, 7] },
+            { size: 10, faces: [-2, -1, 2, 3, 4, 5, 6, 7, 8, 9] }
+        ];
+        // Faces en émotion : l'abîme prend une face de plus
+        const ABYSS_TIERS_EMO = ABYSS_TIERS.map((t, i) => i === 0 ? t
+            : { size: t.size, faces: t.faces.map((v, k) => k < 3 ? k - 3 : v) });
+        const ABYSS_EMOTION_BONUS = 1;   // Magnitude gratuite en émotion
+        const ABYSS_EMOTION_FLAT = 1;    // et +1 au jet : plus fort, mais l'abîme est plus large
+        const ABYSS_CAP = 4;   // deux d10
+        const ABYSS_SURGE_STEP = 2;   // +1 par tranche de 2 points au-delà du plafond
 
         function abyssShape(M) {
             let a = 0, b = 0;
@@ -6956,25 +6916,21 @@
         }
         function abyssLabel(M) {
             const sh = abyssShape(M);
-            return sh.tiers.map(t => 'd' + ABYSS_LADDER[t]).join(' + ') + (sh.surcharge ? ` + ${sh.surcharge}` : '');
-        }
-        // Le d6, petit geste de magie : l'abîme n'y mord qu'à moitié (un cran de moins)
-        function abyssDieDepth(size, depth) { return size <= 4 ? 0 : size === 6 ? Math.max(0, depth - 1) : depth; }
-        function abyssFaces(size, depth) {
-            depth = abyssDieDepth(size, depth);
-            const f = [];
-            for (let k = 1; k <= size; k++) f.push(k);
-            if (size > 4) for (let k = 1; k <= depth; k++) f.push(-k);
-            return f;
+            return sh.tiers.map(t => 'd' + ABYSS_TIERS[t].size).join(' + ') + (sh.surcharge ? ` + ${sh.surcharge}` : '');
         }
         function rollAbyss(M, mode, emotion) {
             const sh = abyssShape(M);
             const S = sh.surcharge;
             const emo = !!emotion && M > 0;
-            const depth = abyssDepth();
+            const table = emo ? ABYSS_TIERS_EMO : ABYSS_TIERS;
             const tiers = sh.tiers.slice();
             if (mode === 'adv' || mode === 'dis') tiers.push(sh.tiers[1]);
-            const dice = tiers.map(t => abyssRollDie(t, depth, emo));
+            const dice = tiers.map(t => {
+                const T = table[t];
+                const face = Math.floor(Math.random() * T.size) + 1;
+                const v = T.faces[face - 1];
+                return { tier: t, size: T.size, face, v, kept: true, mark: v < 0 ? 'abîme' : null };
+            });
             if (dice.length === 3) {
                 const order = dice.map((d, i) => i).sort((x, y) => (dice[x].v - dice[y].v) || (dice[x].size - dice[y].size));
                 dice[mode === 'adv' ? order[0] : order[2]].kept = false;
@@ -6983,25 +6939,16 @@
             const nat = kept.reduce((t, d) => t + d.v, 0);
             const abyss = kept.filter(d => d.v < 0).length;
             const emoFlat = emo ? ABYSS_EMOTION_FLAT : 0;
-            return { dice, nat, surcharge: S, emoFlat, M: Math.max(0, M || 0), mode, emotion: emo, abyss, depth, label: abyssLabel(M) };
-        }
-        function abyssRollDie(tier, depth, emo) {
-            const size = ABYSS_LADDER[tier];
-            const faces = abyssFaces(size, depth);
-            const i = Math.floor(Math.random() * faces.length);
-            let v = faces[i], boom = 0;
-            // Émotion : une face haute explose une fois (la relance n'a pas d'abîme)
-            if (emo && v > size - (ABYSS_BURST[size] || 0)) { boom = 1 + Math.floor(Math.random() * Math.floor(size / 2)); v += boom; }
-            return { tier, size, depth: abyssDieDepth(size, depth), nfaces: faces.length, face: i + 1, v, boom, kept: true, mark: v < 0 ? 'abîme' : boom ? 'explosion' : null };
+            return { dice, nat, surcharge: S, emoFlat, M: Math.max(0, M || 0), mode, emotion: emo, abyss, label: abyssLabel(M) };
         }
 
-        const ABYSS_MARK = { 'abîme': { cls: 'ab-abyss', t: 'Abîme' }, 'explosion': { cls: 'ab-boom', t: 'Explosion (émotion)' } };
+        const ABYSS_MARK = { 'abîme': { cls: 'ab-abyss', t: 'Abîme' } };
         function fmtSigned(v) { return v < 0 ? '−' + Math.abs(v) : String(v); }
         function abyssDiceHtml(r) {
             return r.dice.map(d => {
                 const m = d.mark ? ABYSS_MARK[d.mark] : null;
-                const tip = `d${d.size}${d.depth ? ` creusé de ${d.depth} (${d.nfaces} faces)` : ''} : vaut ${fmtSigned(d.v)}` + (d.boom ? ` (${d.v - d.boom} + ${d.boom} d'explosion)` : '') + (m ? ' · ' + m.t : '') + (d.kept ? '' : ' · écarté');
-                return `<span class="eq-die ab-die${m ? ' ' + m.cls : ''}${d.kept ? '' : ' dropped'}" title="${tip}">${fmtSigned(d.v)}<sub>d${d.size}${d.depth ? '<i class="ab-depth">↓' + d.depth + '</i>' : ''}</sub></span>`;
+                const tip = `d${d.size} : face ${d.face}, vaut ${fmtSigned(d.v)}` + (m ? ' · ' + m.t : '') + (d.kept ? '' : ' · écarté');
+                return `<span class="eq-die ab-die${m ? ' ' + m.cls : ''}${d.kept ? '' : ' dropped'}" title="${tip}">${fmtSigned(d.v)}<sub>d${d.size}</sub></span>`;
             }).join('');
         }
         // Ligne de calcul du jet abyssal : dés + modificateurs = total
@@ -7047,7 +6994,7 @@
             const qiNotes = [];
             if (qiPaid) { qiSpend(qiPaid); qiNotes.push(`☯ −${qiPaid} Qi`); }
             if (M <= 0) return { r, M: 0, P: 0, plan, qiNotes };
-            const P = Math.max(r.abyss >= 2 ? 0 : 1, r.nat + r.surcharge + r.emoFlat - 5);
+            const P = Math.max(r.abyss ? 0 : 1, r.nat + r.surcharge + r.emoFlat - 5);
             // Drain de Yue : la vie prise remplit le pool
             if (plan && plan.role === 'yue' && plan.siphon) {
                 const gain = Math.ceil(P / 2);
@@ -7057,8 +7004,7 @@
                 } else qiNotes.push('☯ Drain sans prise : aucun Qi');
             }
             lastMagicRoll = { puissance: P, dice: M, fuel: plan && plan.yueQi ? 'qi' : 'energy' };
-            const aftermath = abyssAftermath(r.dice.filter(d => d.kept && d.v < 0).map(d => -d.v), M - emoBonus, plan && plan.yueQi ? 'qi' : 'energy');
-            return { r, M, P, plan, qiNotes, aftermath };
+            return { r, M, P, plan, qiNotes };
         }
 
         // Couleur neutre de la magie d'Aequor (le canal ne colore plus rien)
@@ -7175,9 +7121,9 @@
                 ${M > 0
                     ? `Dés du jet : <strong style="color:var(--ombre-purple);">${abyssLabel(M)}</strong>${sh.surcharge ? ` · surcharge +${sh.surcharge}` : ''}`
                     : 'Magnitude 0 : 2d4, sans magie'}
-                ${emo && M > 0 ? `<br><span style="color:#8a6d00;font-weight:600;">🔥 Émotion : les faces hautes des dés de magie explosent et ajoutent un dé de moitié (d6 et d8 : max · d10 : 9-10 · d12 : 10-12)${abyssEmotionAuto() ? " (d'office : roue à 6 ou plus)" : ''}</span>` : ''}
+                ${emo && M > 0 ? `<br><span style="color:#8a6d00;font-weight:600;">🔥 Émotion : +${ABYSS_EMOTION_BONUS} Magnitude gratuite et +${ABYSS_EMOTION_FLAT} au jet, mais l'abîme s'élargit (faces 1 à 3 = −3, −2, −1)</span>` : ''}
                 ${planInfoHtml(plan)}
-                <br><span style="font-size:0.92em;color:var(--silver-mist);">Sous chaque dé de magie, l'abîme : faces −1 à −${abyssDepth()} (Roue : ${abyssWheel().pos}/${WHEEL_SIZE}). Le d6 en a une de moins, le d4 n'en a jamais.</span>
+                <br><span style="font-size:0.92em;color:var(--silver-mist);">Un dé qui a grandi se lit face − 1 ; ses faces 1 et 2 sont l'abîme (−2 et −1).</span>
                 ${requested > cap ? `<br><span style="color:var(--vitality-red)">⚠ Magnitude max ${cap} pour ce couple</span>` : ''}
                 ${!plan && Math.min(requested, cap) > left ? `<br><span style="color:var(--vitality-red)">⚠ Réserve insuffisante (${left} restants)</span>` : ''}
                 ${bonusD > 0 ? `<br><span style="color:var(--ombre-purple);font-weight:600;">+${bonusD} cran${bonusD > 1 ? 's' : ''} bonus, sans coût d'énergie</span>` : ''}
@@ -7936,7 +7882,7 @@
                 renfort: (e, n) => {
                     const M = (e.M || 0) + n;
                     const r = rollAbyss(M, 'normal', false);
-                    const P = Math.max(r.abyss >= 2 ? 0 : 1, r.nat + r.surcharge - 5);
+                    const P = Math.max(r.abyss ? 0 : 1, r.nat + r.surcharge - 5);
                     return { dP: Math.max(0, P - e.P), txt: `relancé à Magnitude ${M} : P${P}${P > e.P ? '' : ', Puissance gardée'}` };
                 },
                 waveHtml: L => aeqWaveHtml(L),
@@ -8015,270 +7961,10 @@
             r.nat = kept.reduce((t, x) => t + x.v, 0);
             r.abyss = kept.filter(x => x.v < 0).length;
             r.label = r.dice.map(x => 'd' + x.size).join(' + ') + (r.surcharge ? ` + ${r.surcharge}` : '');
-            D.P = Math.max(r.abyss >= 2 ? 0 : 1, r.nat + r.surcharge + r.emoFlat - 5);
+            D.P = Math.max(r.abyss ? 0 : 1, r.nat + r.surcharge + r.emoFlat - 5);
             D.effect = effectValue(D.P);
             D.total = D.hasSkill ? r.nat + r.surcharge + r.emoFlat + (D.cb || 0) : D.effect;
             if (typeof lastMagicRoll === 'object' && lastMagicRoll) { lastMagicRoll.puissance = D.P; lastMagicRoll.dice = D.M; }
-            displayHybridResult(D);
-            showNotification(`🌊 Instinct : ${i >= 0 ? 'd' + r.dice[i].size + ' relancé, ' + fmtSigned(r.dice[i].v) : 'surcharge'} → Puissance ${D.P}${D.hasSkill ? ' · résultat ' + D.total : ''}`);
-        }
-
-
-        // ===================== ROUE DE L'ABÎME =====================
-        // Chaque point de Magnitude engagé avance la roue d'un cran. Tous les 3 crans, l'abîme se creuse d'une face.
-        // Une chute dans l'abîme (X = le dé le plus profond, +1 si les deux sont tombés) tire une contrepartie au d5 :
-        // Coût, Spirale, Ébranlement, Débord ou Fatigue magique, de taille X. La roue creuse l'abîme, donc X grandit.
-        // À 12 crans : Fracture (−2 à tous les jets jusqu'à un repos long, cumulable), la roue retombe à 0.
-        function abyssWheel() {
-            const m = appState.magic || (appState.magic = {});
-            if (typeof m.wheel !== 'number' || m.wheel < 0) m.wheel = 0;
-            if (typeof m.fractures !== 'number') m.fractures = 0;
-            if (typeof m.shaken !== 'number') m.shaken = 0;
-            return { pos: m.wheel, fractures: m.fractures, shaken: m.shaken, m };
-        }
-        function abyssDepth() { return ABYSS_BASE_DEPTH + Math.floor(abyssWheel().pos / WHEEL_STEP); }
-        function abyssZone(pos) {
-            const Z = [
-                { n: 'Calme', fx: ['Coût'] },
-                { n: 'Remous', fx: ['Coût', 'Spirale'] },
-                { n: 'Tourbillon', fx: ['Coût', 'Spirale', 'Ébranlement', 'Débord'] },
-                { n: 'Gouffre', fx: ['Coût', 'Spirale', 'Ébranlement', 'Débord', 'Fatigue magique'] }
-            ];
-            return Object.assign({ i: Math.min(3, Math.floor(pos / WHEEL_STEP)) }, Z[Math.min(3, Math.floor(pos / WHEEL_STEP))]);
-        }
-        // Malus pris au début d'un jet : Fractures, puis l'Ébranlement en attente (consommé)
-        // Le Contrecoup magique pèse sur les jets sans magie ; l'Ébranlement, lui, touche le prochain jet quel qu'il soit
-        function abyssRollMalus(withMagic) {
-            const W = abyssWheel();
-            const v = -(withMagic ? 0 : W.fractures * FRACTURE_MALUS) - W.shaken;
-            if (W.shaken) { W.m.shaken = 0; setTimeout(renderAbyssWheel, 0); }
-            return v;
-        }
-        function abyssPay(n, fuel) {
-            if (n <= 0) return 0;
-            if (fuel === 'qi' && typeof qiAvailable === 'function') { const q = Math.min(n, qiAvailable()); if (q) qiSpend(q); return q; }
-            const q = Math.min(n, getReserveLeft());
-            if (q) spendReserve(q);
-            return q;
-        }
-        // Applique la contrepartie d'une chute et avance la roue. negs : valeurs absolues des dés gardés tombés.
-        // Démesure (6 au d6, une fois la roue bouclée) : la surcharge propre à la magie du personnage, le MJ en décide la forme
-        const DEMESURE = 'Démesure';
-        function abyssDemesure(X) { return `<b>Démesure</b> (taille ${X}) : la magie du personnage se retourne contre lui, à sa manière. Le MJ en décide la forme.`; }
-        function abyssAftermath(negs, M, fuel) {
-            const W = abyssWheel();
-            const before = W.pos;
-            const zone = abyssZone(before);
-            const out = { X: 0, zone: zone.n, depth: abyssDepth(), lines: [], advance: M || 0, before, fracture: false };
-            if (negs && negs.length) {
-                const X = Math.max(...negs) + (negs.length > 1 ? 1 : 0);
-                out.X = X;
-                // Un seul effet, tiré au d5, de la taille de la chute
-                // Une fois la roue bouclée (au moins un Contrecoup magique), le d5 devient un d6 : le 6 est la Démesure
-                const faces = W.fractures > 0 ? 6 : 5;
-                const k = Math.floor(Math.random() * faces);
-                out.d5 = k + 1; out.die = faces;
-                if (k === 0) {
-                    const paid = abyssPay(X, fuel);
-                    out.lines.push(`<b>Coût</b> +${X} ${fuel === 'qi' ? 'Qi' : 'énergie'}${paid < X ? ` (${X - paid} non payé${X - paid > 1 ? 's' : ''})` : ''}`);
-                } else if (k === 1) {
-                    out.advance += X;
-                    out.lines.push(`<b>Spirale</b> la roue avance de ${X} cran${X > 1 ? 's' : ''} de plus`);
-                } else if (k === 2) {
-                    W.m.shaken = Math.max(W.m.shaken || 0, X);
-                    out.lines.push(`<b>Ébranlement</b> −${X} à ton prochain jet`);
-                } else if (k === 3) {
-                    out.lines.push(`<b>Débord</b> l'effet déborde de ${X * 5} ft autour de la cible`);
-                } else if (k === 5) {
-                    out.lines.push(abyssDemesure(X));
-                } else {
-                    const g = abyssFatigueAdd(X);
-                    out.lines.push(`<b>Fatigue magique</b> +${X} : l'affliction passe à gravité ${g}, jusqu'au prochain repos long`);
-                }
-            }
-            W.m.wheel = before + out.advance;
-            if (W.m.wheel >= WHEEL_SIZE) {
-                W.m.wheel = 0;
-                W.m.fractures = (W.m.fractures || 0) + 1;
-                out.fracture = true;
-            }
-            out.after = W.m.wheel;
-            setTimeout(() => { renderAbyssWheel(); try { scheduleAutosave(); } catch (e) { } }, 0);
-            return out;
-        }
-        function abyssAftermathHtml(a) {
-            if (!a) return '';
-            let h = `<div class="abyss-after">🌀 Roue de l'abîme : ${a.before} → ${a.fracture ? `<b>${WHEEL_SIZE}/${WHEEL_SIZE}, Contrecoup magique</b>` : a.after + '/' + WHEEL_SIZE}`;
-            if (a.X) h += `<br>⚫ Chute dans l'abîme, <b>X = ${a.X}</b> · d${a.die || 5} → ${a.d5} : ` + a.lines.join('<br>');
-            else if (a.lines.length) h += '<br>' + a.lines.join('<br>');
-            if (a.fracture) h += `<br>💥 <b>Contrecoup magique</b> : −${FRACTURE_MALUS} aux jets sans magie jusqu'au prochain repos long (${abyssWheel().fractures} au total). La roue retombe à 0. Les chutes tirent maintenant un d6 : le 6 est la Démesure.`;
-            return h + `</div>`;
-        }
-
-        // Dessin : anneau givré de 12 crans, rose clair au départ, de plus en plus sombre vers le fond de la roue
-        function abyssWheelColors() {
-            const stops = [[255, 214, 238], [247, 150, 214], [214, 72, 170], [142, 30, 128], [74, 14, 82], [38, 8, 46]];
-            const out = [];
-            for (let i = 0; i < WHEEL_SIZE; i++) {
-                const t = i / (WHEEL_SIZE - 1) * (stops.length - 1), k = Math.min(stops.length - 2, Math.floor(t)), f = t - k;
-                const c = stops[k].map((v, j) => Math.round(v + (stops[k + 1][j] - v) * f));
-                out.push(`rgb(${c.join(',')})`);
-            }
-            return out;
-        }
-        function abyssWheelSvg(pos) {
-            const cx = 75, cy = 75, R = 64, r = 46, gap = 2.4;
-            const col = abyssWheelColors();
-            const pt = (rad, a) => [cx + rad * Math.cos(a), cy + rad * Math.sin(a)];
-            let segs = '';
-            for (let i = 0; i < WHEEL_SIZE; i++) {
-                const a0 = (-90 + i * 30 + gap) * Math.PI / 180, a1 = (-90 + (i + 1) * 30 - gap) * Math.PI / 180;
-                const [x0, y0] = pt(R, a0), [x1, y1] = pt(R, a1), [x2, y2] = pt(r, a1), [x3, y3] = pt(r, a0);
-                const on = i < pos;
-                segs += `<path d="M${x0.toFixed(1)},${y0.toFixed(1)} A${R},${R} 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)} L${x2.toFixed(1)},${y2.toFixed(1)} A${r},${r} 0 0 0 ${x3.toFixed(1)},${y3.toFixed(1)} Z"
-                    fill="${on ? col[i] : 'rgba(225,240,255,0.07)'}" stroke="${on ? 'rgba(255,255,255,0.55)' : 'rgba(225,240,255,0.45)'}" stroke-width="1"/>`;
-            }
-            // Repères de zone (3, 6, 9) : de petits cristaux qui s'allument une fois franchis
-            let ticks = '';
-            [3, 6, 9].forEach(z => {
-                const a = (-90 + z * 30) * Math.PI / 180, [x, y] = pt(R + 6, a);
-                const lit = pos >= z;
-                ticks += `<path d="M${x.toFixed(1)},${(y - 4).toFixed(1)} L${(x + 3).toFixed(1)},${y.toFixed(1)} L${x.toFixed(1)},${(y + 4).toFixed(1)} L${(x - 3).toFixed(1)},${y.toFixed(1)} Z"
-                    fill="${lit ? col[z] : 'rgba(225,240,255,0.25)'}" stroke="rgba(255,255,255,0.8)" stroke-width="0.8"/>`;
-            });
-            // Cœur givré : flocon, teinté par la profondeur atteinte
-            const core = pos > 0 ? col[Math.max(0, pos - 1)] : 'rgb(255,226,244)';
-            let flake = '';
-            for (let k = 0; k < 6; k++) {
-                const a = (k * 60 - 90) * Math.PI / 180, [x, y] = pt(27, a), [bx, by] = pt(17, a);
-                const s1 = pt(9, a - 0.6), s2 = pt(9, a + 0.6);
-                const b1 = [bx + 6 * Math.cos(a - 0.9), by + 6 * Math.sin(a - 0.9)], b2 = [bx + 6 * Math.cos(a + 0.9), by + 6 * Math.sin(a + 0.9)];
-                flake += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>
-                    <line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${b1[0].toFixed(1)}" y2="${b1[1].toFixed(1)}"/>
-                    <line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${b2[0].toFixed(1)}" y2="${b2[1].toFixed(1)}"/>`;
-            }
-            return `<svg class="aw-svg" viewBox="0 0 150 150" width="136" height="136" role="img" aria-label="Roue de l'abîme ${pos} sur ${WHEEL_SIZE}">
-                <defs><radialGradient id="aw-core" cx="50%" cy="45%" r="60%"><stop offset="0%" stop-color="${core}" stop-opacity="0.55"/><stop offset="100%" stop-color="#140a1c"/></radialGradient></defs>
-                <circle cx="${cx}" cy="${cy}" r="${R + 10}" fill="#1a1022" stroke="rgba(230,245,255,0.85)" stroke-width="2.5"/>
-                <circle cx="${cx}" cy="${cy}" r="${R + 6.5}" fill="none" stroke="rgba(200,230,255,0.35)" stroke-width="1"/>
-                ${segs}${ticks}
-                <circle cx="${cx}" cy="${cy}" r="${r - 4}" fill="url(#aw-core)" stroke="rgba(230,245,255,0.6)" stroke-width="1.2"/>
-                <g stroke="rgba(240,250,255,0.85)" stroke-width="1.6" stroke-linecap="round">${flake}</g>
-                <text x="${cx}" y="${cy + 5}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" style="paint-order:stroke" stroke="#1a1022" stroke-width="3">${pos}</text>
-            </svg>`;
-        }
-        function renderAbyssWheel() {
-            const boxes = document.querySelectorAll('.abyss-wheel-box');
-            if (!boxes.length) return;
-            const W = abyssWheel(), z = abyssZone(W.pos), depth = abyssDepth();
-            const qiOk = typeof qiRole === 'function' && qiRole() && typeof qiAvailable === 'function' && qiAvailable() > 0;
-            const info = `<div class="aw-info">
-                <div class="aw-zone">🌀 Roue de l'abîme · ${W.pos}/${WHEEL_SIZE}</div>
-                <div class="aw-eff">Abîme : faces −1 à −${depth} (d6 : −${depth - 1})${abyssEmotionAuto() ? " · 🔥 émotion d'office" : ''} · une chute tire au d${W.fractures ? 6 : 5} : Coût, Spirale, Ébranlement, Débord, Fatigue magique${W.fractures ? ' ou Démesure' : ''}, de la taille de la chute</div>
-                ${W.fractures ? `<div class="aw-warn">💥 ${W.fractures} Contrecoup${W.fractures > 1 ? 's' : ''} magique${W.fractures > 1 ? 's' : ''} : −${W.fractures * FRACTURE_MALUS} aux jets sans magie · 6 au d6 : Démesure</div>` : ''}
-                ${W.shaken ? `<div class="aw-warn">〰 Ébranlement : −${W.shaken} au prochain jet</div>` : ''}
-                <div class="aw-acts">
-                    <button onclick="abyssRecenter()" ${W.pos ? '' : 'disabled'} title="Une action, sans lancer de sort ce tour">Se recentrer −2</button>
-                    ${qiOk ? `<button onclick="abyssQiCalm()" ${W.pos ? '' : 'disabled'} title="1 Qi = 1 cran">☯ −1 cran (1 Qi)</button>` : ''}
-                    <button onclick="abyssLongRest()" title="Roue à 0, un Contrecoup magique effacé, Ébranlement et Fatigue magique dissipés">Repos long</button>
-                    <button onclick="abyssNudge(-1)" title="Correction manuelle">−</button>
-                    <button onclick="abyssNudge(1)" title="Correction manuelle">+</button>
-                </div>
-            </div>`;
-            const mode = typeof currentRollMode !== 'undefined' ? currentRollMode : 'simple';
-            const acts = info.slice(info.indexOf('<div class="aw-acts">'), info.lastIndexOf('</div>'));
-            abyssEmotionSync();
-            boxes.forEach(b => {
-                if (!b.classList.contains('compact')) b.style.display = mode === 'simple' ? '' : 'none';
-                b.innerHTML = abyssWheelSvg(W.pos) + (b.classList.contains('compact') ? `<div class="aw-info"><div class="aw-zone">🌀 Roue de l'abîme · ${W.pos}/${WHEEL_SIZE}</div><div class="aw-eff">Abîme −1 à −${depth} (d6 −${depth - 1})${abyssEmotionAuto() ? ' · 🔥 émotion' : ''}${W.fractures ? ` · 💥 Contrecoup −${W.fractures * FRACTURE_MALUS} · d6` : ''}${W.shaken ? ` · 〰 −${W.shaken}` : ''}</div>${acts}</div>` : info);
-            });
-        }
-        function abyssEmotionAuto() { return abyssWheel().pos >= WHEEL_EMOTION_FROM; }
-        // La case « Moment d'émotion » se coche d'office quand la roue est chargée
-        function abyssEmotionSync() {
-            const cb = document.getElementById('hybrid-emotion'), note = document.getElementById('emo-auto-note');
-            const auto = abyssEmotionAuto();
-            if (cb) { if (auto) { if (!cb.disabled) cb.dataset.manual = cb.checked ? '1' : ''; cb.checked = true; cb.disabled = true; }
-                      else if (cb.disabled) { cb.disabled = false; cb.checked = cb.dataset.manual === '1'; } }
-            if (note) note.textContent = auto ? "· d'office, la roue est à 6 ou plus" : '';
-        }
-        function abyssSet(v) { abyssWheel().m.wheel = Math.max(0, Math.min(WHEEL_SIZE - 1, v)); renderAbyssWheel(); try { updateHybridMagicInfo(); } catch (e) { } try { scheduleAutosave(); } catch (e) { } }
-        function abyssRecenter() { abyssSet(abyssWheel().pos - 2); showNotification('🌀 Recentré : la roue recule de 2 crans'); }
-        function abyssQiCalm() { if (qiAvailable() < 1) return; qiSpend(1); abyssSet(abyssWheel().pos - 1); showNotification('☯ Le Qi apaise l\'abîme : −1 cran'); }
-        function abyssNudge(d) { abyssSet(abyssWheel().pos + d); }
-        // Fatigue magique : une seule affliction, qui s'alourdit à chaque fois et disparaît au repos long
-        function abyssIsFatigue(w) { return w && (w.abyssFatigue || (w.name === 'Fatigue magique' && /^Abîme/.test(w.type || ''))); }
-        function abyssFatigueAdd(X) {
-            appState.wounds = appState.wounds || [];
-            const old = appState.wounds.filter(abyssIsFatigue);
-            const g = old.reduce((t, w) => t + (w.gravity || 0), 0) + X;
-            appState.wounds = appState.wounds.filter(w => !abyssIsFatigue(w));
-            appState.wounds.push({ id: 'wound_abyss_fatigue', name: 'Fatigue magique', type: 'Abîme · jusqu\'au repos long', gravity: g,
-                abyssFatigue: true, stabilized: true, convalescence: false, convalescenceLabel: '' });
-            try { renderWounds(); } catch (e) { }
-            try { recalcHealthFromWounds(); } catch (e) { }
-            return g;
-        }
-        function abyssLongRest() {
-            const W = abyssWheel();
-            const tired = (appState.wounds || []).some(abyssIsFatigue);
-            if (tired) {
-                appState.wounds = appState.wounds.filter(w => !abyssIsFatigue(w));
-                try { renderWounds(); } catch (e) { }
-                try { recalcHealthFromWounds(); } catch (e) { }
-            }
-            W.m.wheel = 0; W.m.shaken = 0;
-            if (W.m.fractures > 0) W.m.fractures -= 1;
-            renderAbyssWheel();
-            try { updateHybridMagicInfo(); } catch (e) { }
-            try { scheduleAutosave(); } catch (e) { }
-            showNotification(`🌙 Repos long : roue à 0${tired ? ' · Fatigue magique dissipée' : ''}${W.m.fractures ? ` · encore ${W.m.fractures} Contrecoup${W.m.fractures > 1 ? 's' : ''} magique${W.m.fractures > 1 ? 's' : ''}` : ''}`);
-        }
-        function renderActiveSpells() { mcRender(); renderAbyssWheel(); }
-
-        // Instinct (canal d'Intuition) : faire grandir un dé déjà lancé ; seul ce dé est relancé, à la profondeur du moment.
-        function aeqWaveHtml(L) {
-            const D = window._aeqLast;
-            if (!D || !D.magic) return '';
-            if ((D.M || 0) >= (D.cap || 0)) return `<div class="mc-o-note">🌊 Instinct : Magnitude max atteinte.</div>`;
-            const maxTier = ABYSS_LADDER.length - 1;
-            const btns = D.r.dice.map((d, i) => d.kept === false || d.tier >= maxTier ? '' :
-                `<button class="mc-btn" onclick="aeqGrow(${i})">⬆ d${d.size} (vaut ${fmtSigned(d.v)}) → d${ABYSS_LADDER[d.tier + 1]}</button>`).join('');
-            const surge = D.r.dice.every(d => d.kept === false || d.tier >= maxTier)
-                ? `<button class="mc-btn" onclick="aeqGrow(-1)">＋1 Magnitude (surcharge)</button>` : '';
-            return `<div class="mc-row mc-wave"><span>🌊 Instinct · faire grandir un dé</span>${btns}${surge}
-                <span class="mc-o-note" style="margin:0">1 ${D.fuel === 'qi' ? 'Qi' : 'énergie'} et 1 cran de roue par point · Magnitude ${D.M}/${D.cap}</span></div>`;
-        }
-        function aeqGrow(i) {
-            const D = window._aeqLast;
-            if (!D || !D.magic || (D.M || 0) >= (D.cap || 0)) return;
-            const useQi = D.fuel === 'qi';
-            if ((useQi ? qiAvailable() : getReserveLeft()) < 1) { showNotification(useQi ? '⚠ Plus de Qi' : '⚠ Réserve magique épuisée'); return; }
-            if (useQi) qiSpend(1); else spendReserve(1);
-            const r = D.r;
-            let fell = [];
-            if (i >= 0) {
-                const old = r.dice[i];
-                const nd = abyssRollDie(Math.min(ABYSS_LADDER.length - 1, old.tier + 1), abyssDepth(), r.emotion);
-                nd.kept = old.kept;
-                r.dice[i] = nd;
-                if (nd.v < 0) fell = [-nd.v];
-            }
-            D.M += 1; r.M = D.M;
-            D.paid += 1; r.paid = (r.paid || 0) + 1;
-            if (!useQi) r.energyPaid = (r.energyPaid || 0) + 1; else r.qiPaid = (r.qiPaid || 0) + 1;
-            r.surcharge = Math.floor(Math.max(0, D.M - ABYSS_CAP) / ABYSS_SURGE_STEP);
-            const kept = r.dice.filter(x => x.kept !== false);
-            r.nat = kept.reduce((t, x) => t + x.v, 0);
-            r.abyss = kept.filter(x => x.v < 0).length;
-            r.label = r.dice.map(x => 'd' + x.size).join(' + ') + (r.surcharge ? ` + ${r.surcharge}` : '');
-            D.P = Math.max(r.abyss >= 2 ? 0 : 1, r.nat + r.surcharge + r.emoFlat - 5);
-            D.effect = effectValue(D.P);
-            D.total = D.hasSkill ? r.nat + r.surcharge + r.emoFlat + (D.cb || 0) : D.effect;
-            if (typeof lastMagicRoll === 'object' && lastMagicRoll) { lastMagicRoll.puissance = D.P; lastMagicRoll.dice = D.M; }
-            // Le point ajouté avance la roue ; une nouvelle chute a sa propre contrepartie
-            const a = abyssAftermath(fell, 1, D.fuel);
-            if (D.out) D.out.aftermath = a;
             displayHybridResult(D);
             showNotification(`🌊 Instinct : ${i >= 0 ? 'd' + r.dice[i].size + ' relancé, ' + fmtSigned(r.dice[i].v) : 'surcharge'} → Puissance ${D.P}${D.hasSkill ? ' · résultat ' + D.total : ''}`);
         }
@@ -8319,7 +8005,6 @@
             const attrName = document.getElementById('hybrid-attr-select').value;
             const skillId = document.getElementById('hybrid-skill-select').value;
             const bonus = parseInt(document.getElementById('hybrid-bonus').value) || 0;
-            const abyssMal = abyssRollMalus(true);   // Ébranlement seulement : le Contrecoup ne touche pas la magie
             const mode = circMode('hybrid');
             const dc = dcValue('hybrid');
             const emotion = document.getElementById('hybrid-emotion')?.checked || false;
@@ -8357,9 +8042,9 @@
 
             const attrValue = hasSkill ? appState.attributes[attrName] : null;
             const mcT = mcTake(out.M > 0 ? out.P : 0);   // pouvoir réutilisé ou bonus choisi
-            const cb = hasSkill ? checkBonus(attrValue, skill.level, bonus + mcT.bonus + abyssMal) : 0;
+            const cb = hasSkill ? checkBonus(attrValue, skill.level, bonus + mcT.bonus) : 0;
             const value = r.nat + r.surcharge + r.emoFlat;     // dés gardés + surcharge + émotion
-            const P = Math.max(0, out.P + (hasSkill ? 0 : mcT.bonus + abyssMal));
+            const P = Math.max(0, out.P + (hasSkill ? 0 : mcT.bonus));
             // Sans compétence, le résultat est la Valeur d'effet : 5 + Puissance, et 0 quand la Puissance est nulle
             const total = hasSkill ? value + cb : effectValue(P);
             const effect = effectValue(P);
@@ -8370,7 +8055,7 @@
                 attrName: hasSkill ? (ATTR_LABEL[attrName] || capitalize(attrName)) : null,
                 attrModV: hasSkill ? attrMod(attrValue) : 0, skillModV: hasSkill ? skillMod(skill.level) : 0,
                 verbName: pair.verb.name, targetName: pair.target.name,
-                bonus, total, P, effect, emotion, cb, fuel: out.plan && out.plan.yueQi ? 'qi' : 'energy', abyssMal, mcBonus: mcT.bonus
+                bonus, total, P, effect, emotion, cb, fuel: out.plan && out.plan.yueQi ? 'qi' : 'energy'
             });
 
             if (!isPrivateRoll()) sendDiscordRoll(
@@ -8432,9 +8117,7 @@
             const parts = data.hasSkill ? [
                 { l: 'Attribut', v: data.attrModV, always: true },
                 { l: 'Compétence', v: data.skillModV, always: true },
-                { l: 'Mod.', v: data.bonus },
-                { l: 'Effets', v: data.mcBonus || 0 },
-                { l: 'Abîme', v: data.abyssMal || 0 }
+                { l: 'Mod.', v: data.bonus }
             ] : [];
             parts.push({ l: 'Surcharge', v: r.surcharge }, { l: 'Émotion', v: r.emoFlat });
             // Magie pure sans Puissance : la ligne montre la somme des dés, la Valeur d'effet est 0
@@ -8454,14 +8137,12 @@
             let mag = '';
             if (data.magic) {
                 mag = `<div class="magnitude-result">
-                    ${!data.hasSkill && (data.abyssMal || data.mcBonus) ? `<div class="abyss-after" style="margin-top:0">${data.abyssMal ? `💥 Ébranlement : <b>${data.abyssMal}</b> sur la Puissance` : ''}${data.abyssMal && data.mcBonus ? '<br>' : ''}${data.mcBonus ? `Effet appliqué : ${data.mcBonus > 0 ? '+' : ''}${data.mcBonus} sur la Puissance` : ''}</div>` : ''}
-                    <div class="magnitude-label">✨ Puissance du sort : <strong>${data.P}</strong> · Valeur d'effet <strong>${data.effect}</strong>${r.abyss ? ` · <span style="color:#b8382e;">${r.abyss >= 2 ? 'les deux dés dans l\'abîme, sort perdu' : 'un dé dans l\'abîme, le sort tient'}</span>` : ''}</div>
+                    <div class="magnitude-label">✨ Puissance du sort : <strong>${data.P}</strong> · Valeur d'effet <strong>${data.effect}</strong>${r.abyss ? ` · <span style="color:#b8382e;">${r.abyss === 2 ? 'les deux dés' : 'un dé'} dans l'abîme</span>` : ''}</div>
                     <div style="font-size:0.76em;color:var(--silver-mist);margin-bottom:8px;">${data.hasSkill
-                        ? `Un seul lancer : les dés de magie sont déjà dans le résultat. Puissance = dés gardés + surcharge − 5 (au moins 1, sauf si les deux dés tombent dans l'abîme) · Valeur d'effet = 5 + Puissance (0 si la Puissance est nulle), DC de résistance.`
-                        : `Puissance = dés gardés + surcharge − 5 (au moins 1, sauf si les deux dés tombent dans l'abîme) · Valeur d'effet = 5 + Puissance (0 si la Puissance est nulle) : DC de résistance, gravité, portée, durée, zone.`}</div>
+                        ? `Un seul lancer : les dés de magie sont déjà dans le résultat. Puissance = dés gardés + surcharge − 5 (au moins 1 si aucun dé n'est dans l'abîme) · Valeur d'effet = 5 + Puissance (0 si la Puissance est nulle), DC de résistance.`
+                        : `Puissance = dés gardés + surcharge − 5 (au moins 1 si aucun dé n'est dans l'abîme) · Valeur d'effet = 5 + Puissance (0 si la Puissance est nulle) : DC de résistance, gravité, portée, durée, zone.`}</div>
                     ${powerDetailHtml(data.P)}
                     ${qiResultHtml(data.out)}
-                    ${abyssAftermathHtml(data.out && data.out.aftermath)}
                     <div class="magnitude-status">${(r.energyPaid ?? data.paid) || !r.qiPaid ? `⚡ ${r.energyPaid ?? data.paid} énergie dépensée${(r.energyPaid ?? data.paid) > 1 ? 's' : ''}` : '☯ Payé en Qi'}${data.M > data.paid ? ` · ${data.M - data.paid} Magnitude gratuite${r.emoBonus ? ' (dont ' + r.emoBonus + ' d\'émotion)' : ''}` : ''}</div>
                 </div>`;
             }
