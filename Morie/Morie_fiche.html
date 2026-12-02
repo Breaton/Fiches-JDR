@@ -4278,6 +4278,18 @@
         .mc-btn.mc-keep { background: var(--mc-a); color: #fff; border-color: var(--mc-a); padding: 6px 12px; }
         .mc-k-brouillon { border-style: dashed; }
     
+        .aeq-magic-dice { font-size: 0.82em; margin: 2px 0 8px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; color: var(--slate-blue); }
+
+        .aeq-canal-row { display: flex; gap: 18px; align-items: flex-end; flex-wrap: wrap; }
+        .aeq-canal-pick { display: flex; flex-direction: column; gap: 6px; min-width: 200px; }
+        #aeq-canal-select { font: inherit; font-size: 0.95em; padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(107, 76, 154, 0.3); background: var(--pure-white, #fff); color: inherit; cursor: pointer; }
+        .aeq-canal-info { flex: 1 1 260px; font-size: 0.86em; line-height: 1.6; padding: 8px 12px; border-radius: 10px; background: rgba(107, 76, 154, 0.07); }
+        .aeq-k.abyss { color: #b8382e; font-weight: 600; } .aeq-k.hit { color: #5a48b8; font-weight: 600; } .aeq-k.res { color: #a07a1c; font-weight: 600; }
+
+        .eq-die.aeq-vide { opacity: 0.55; }
+        .eq-die.aeq-hit { border-color: #8b7ae0; color: #5a48b8; }
+        .eq-die.aeq-res { border-color: #d9a441; color: #a07a1c; box-shadow: 0 0 6px rgba(217, 164, 65, 0.45); }
+
         /* ── Bascule Jets seuls / Combat ── */
         .rl-bar { grid-column: 1 / -1; display: flex; align-items: center; gap: 0; flex-wrap: wrap; margin-bottom: -6px; }
         .rl-opt { font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer; padding: 6px 14px; color: inherit;
@@ -4847,21 +4859,19 @@
                     <div class="roll-info" style="margin-top: 16px;">
                         <div class="roll-info-title">Mécanique de la Magie</div>
                         <div class="roll-info-content">
-                            <strong>Un seul lancer.</strong> Un sort est un <strong>Verbe × Cible</strong> : la somme des
-                            deux échelons plafonne la Magnitude. Chaque point de Magnitude fait grandir un des 2d4 du jet,
-                            l'un après l'autre : d4 → d8 → d10.<br>
-                            <strong>Lecture d'un dé qui a grandi :</strong> face − 1. Les faces 1 et 2 sont l'abîme et valent
-                            −2 et −1. Il n'y a ni 0 ni 1 : la magie plonge ou elle porte.<br>
-                            <strong>Plafond :</strong> deux d10 à Magnitude 4. Au-delà, chaque tranche de 2 points donne <strong>+1</strong> fixe
-                            (surcharge).<br>
-                            <strong>Pas d'Accroc ni d'Avantage :</strong> la valeur des dés suffit. Un dé dans l'abîme fait
-                            baisser le jet et la Puissance.<br>
-                            <strong>Avantage / Désavantage :</strong> un troisième dé de la taille du plus petit, on garde les
-                            deux meilleurs / les deux pires.<br>
-                            <strong>Moment d'émotion :</strong> +1 Magnitude gratuite et +1 au jet, mais l'abîme
-                            s'élargit : les faces 1 à 3 valent −3, −2, −1.<br>
-                            <strong>Puissance</strong> = dés gardés + surcharge − 5, au moins 1 si aucun dé gardé n'est dans
-                            l'abîme · <strong>Valeur d'effet</strong> = 5 + Puissance, 0 si la Puissance est nulle (DC de résistance). Avec une compétence, les dés de magie sont déjà dans le résultat.<br>
+                            <strong>Double jet.</strong> La magie se lance à côté du jet, comme dans les autres univers. Avec une
+                            compétence : 2d4 + attribut + compétence, puis la Puissance s'ajoute au résultat. Sans compétence, la
+                            magie se lance seule et donne la Valeur d'effet.<br>
+                            Un sort est un <strong>Verbe × Cible</strong> : la somme des deux échelons plafonne la Magnitude.
+                            <strong>1 d12 de magie par point de Magnitude</strong>, pris en alternance entre le Verbe et la Cible
+                            (le plus haut d'abord). Chaque dé se lit sur la table de son niveau :<br>
+                            niveau 1 : 2 abîmes (−1), 5 vides (0), 4 succès (+1), 1 Résonance (+2) · à partir du niveau 2, chaque
+                            niveau change un vide en Résonance (1 abîme, 4 succès).<br>
+                            <strong>Moment d'émotion :</strong> la magie n'a plus de demi-mesure. Un résultat positif monte d'un
+                            cran (+1 → +2, +2 → +3), un vide tombe dans l'abîme (0 → −1), un abîme reste −1.<br>
+                            <strong>Puissance</strong> = somme des d12 de magie, plancher 0 · <strong>Valeur d'effet</strong> = 5 + Puissance,
+                            0 si la Puissance est nulle (DC de résistance).<br>
+                            <strong>Avantage / Désavantage :</strong> sur les 2d4 du jet.<br>
                             <strong>Coût :</strong> 1 point d'énergie par point de Magnitude (les crans bonus sont gratuits).
                         </div>
                     </div>
@@ -6904,8 +6914,8 @@
         // Faces en émotion : l'abîme prend une face de plus
         const ABYSS_TIERS_EMO = ABYSS_TIERS.map((t, i) => i === 0 ? t
             : { size: t.size, faces: t.faces.map((v, k) => k < 3 ? k - 3 : v) });
-        const ABYSS_EMOTION_BONUS = 1;   // Magnitude gratuite en émotion
-        const ABYSS_EMOTION_FLAT = 1;    // et +1 au jet : plus fort, mais l'abîme est plus large
+        const ABYSS_EMOTION_BONUS = 0;   // l'émotion magnifie les dés, elle n'en ajoute pas
+        const ABYSS_EMOTION_FLAT = 0;
         const ABYSS_CAP = 4;   // deux d10
         const ABYSS_SURGE_STEP = 2;   // +1 par tranche de 2 points au-delà du plafond
 
@@ -6914,11 +6924,77 @@
             for (let i = 0; i < Math.min(Math.max(0, M || 0), ABYSS_CAP); i++) { if (a <= b) a++; else b++; }
             return { tiers: [Math.max(a, b), Math.min(a, b)], surcharge: Math.floor(Math.max(0, (M || 0) - ABYSS_CAP) / ABYSS_SURGE_STEP) };
         }
+
+        /* ── Dés de niveau (commun ACI / Aequor) ── */
+        const LVL_MAX = 10;
+        // Faces d'un d12 de niveau L : [Ruptures, Vides, Succès, Résonances]
+        function lvlFaces(L) {
+            L = Math.max(1, Math.min(LVL_MAX, L | 0));
+            if (L === 1) return [2, 5, 4, 1];
+            if (L <= 7) return [1, 7 - L, 4, L];
+            return [1, 0, 11 - L, L];
+        }
+        // Émotion (Aequor) : un niveau au-dessus, mais une Résonance devient une Rupture
+        function lvlFacesEmo(L) { const f = lvlFaces(L + 1); return [f[0] + 1, f[1], f[2], f[3] - 1]; }
+        function lvlYield(L) { const f = lvlFaces(L); return (-f[0] + f[2] + 2 * f[3]) / 12; }
+        function lvlRead(n, f) {
+            if (n <= f[0]) return { k: 'one', val: -1 };
+            if (n <= f[0] + f[1]) return { k: 'miss', val: 0 };
+            if (n <= f[0] + f[1] + f[2]) return { k: 'hit', val: 1 };
+            return { k: 'ten', val: 2 };
+        }
+        // Ordre des dés : en alternance entre les deux moitiés du couple, la plus haute d'abord
+        function lvlOrder(a, b, n) {
+            const hi = Math.max(a, b), lo = Math.min(a, b), out = [];
+            let h = 0, l = 0, turn = 'h';
+            while (out.length < n) {
+                if (turn === 'h' && h < hi) { out.push({ L: hi, src: a >= b ? 0 : 1 }); h++; }
+                else if (turn === 'l' && l < lo) { out.push({ L: lo, src: a >= b ? 1 : 0 }); l++; }
+                else if (h < hi) { out.push({ L: hi, src: a >= b ? 0 : 1 }); h++; }
+                else if (l < lo) { out.push({ L: lo, src: a >= b ? 1 : 0 }); l++; }
+                else out.push({ L: Math.max(1, hi), src: a >= b ? 0 : 1, extra: true });   // au-delà du couple : dé bonus
+                turn = turn === 'h' ? 'l' : 'h';
+            }
+            return out;
+        }
+        function lvlFacesText(L, emo) {
+            const f = emo ? lvlFacesEmo(L) : lvlFaces(L);
+            return `${f[0]} ▼ · ${f[1]} ○ · ${f[2]} ● · ${f[3]} ✦`;
+        }
+
+        // ── Dés de magie : pool de d12, lu comme dans ACI et Demerit ──
+        const AEQ_DIE = 12, AEQ_BANDS = { abyss: 4, vide: 10, succes: 16 }, AEQ_EMO_READ = -1;
+        var _aeqAttr = 4;   // (ancien canal, inutilisé)
+        var _aeqPair = { v: 1, t: 1 };   // niveaux du verbe et de la cible du sort en cours
+        function aeqLevel(v) { return Math.min(8, Math.max(1, parseInt(v) || 4)); }
+        function aeqFace(n, lvl, emo) {
+            const S = n + lvl + (emo ? AEQ_EMO_READ : 0);
+            if (S <= AEQ_BANDS.abyss) return { k: 'abyss', v: -1 };
+            if (S <= AEQ_BANDS.vide) return { k: 'vide', v: 0 };
+            if (S <= AEQ_BANDS.succes) return { k: 'hit', v: 1 };
+            return { k: 'res', v: 2 };
+        }
         function abyssLabel(M) {
+            if ((M || 0) > 0) return `${M}d12`;
             const sh = abyssShape(M);
             return sh.tiers.map(t => 'd' + ABYSS_TIERS[t].size).join(' + ') + (sh.surcharge ? ` + ${sh.surcharge}` : '');
         }
         function rollAbyss(M, mode, emotion) {
+            if ((M || 0) > 0) {
+                const emo = !!emotion, lvl = 0;
+                const KMAP = { one: 'abyss', miss: 'vide', hit: 'hit', ten: 'res' };
+                const dice = lvlOrder(_aeqPair.v, _aeqPair.t, M).map(o => {
+                    const n = Math.floor(Math.random() * AEQ_DIE) + 1, f = lvlRead(n, lvlFaces(o.L));
+                    let v = f.val, base = f.val;
+                    // Émotion : le positif monte d'un cran, le vide devient un abîme, l'abîme reste un abîme
+                    if (emo) v = v > 0 ? v + 1 : v < 0 ? v : -1;
+                    const k = v <= -1 ? 'abyss' : v === 0 ? 'vide' : v === 1 ? 'hit' : 'res';
+                    return { pool: true, size: 12, n, v, base, k, L: o.L, src: o.src, extra: !!o.extra, kept: true, mark: v < 0 ? 'abîme' : null };
+                });
+                const nat = dice.reduce((t, d) => t + d.v, 0);
+                return { dice, nat, surcharge: 0, emoFlat: emo ? ABYSS_EMOTION_FLAT : 0, M, mode: 'normal', emotion: emo, lvl,
+                    abyss: dice.filter(d => d.v < 0).length, res: dice.filter(d => d.k === 'res').length, pool: true, label: abyssLabel(M) };
+            }
             const sh = abyssShape(M);
             const S = sh.surcharge;
             const emo = !!emotion && M > 0;
@@ -6944,7 +7020,14 @@
 
         const ABYSS_MARK = { 'abîme': { cls: 'ab-abyss', t: 'Abîme' } };
         function fmtSigned(v) { return v < 0 ? '−' + Math.abs(v) : String(v); }
+        const AEQ_FACE_STYLE = { abyss: ['ab-abyss', 'Abîme, −1'], vide: ['aeq-vide', 'Sans effet, 0'], hit: ['aeq-hit', 'Réussite, +1'], res: ['aeq-res', 'Résonance, +2'] };
         function abyssDiceHtml(r) {
+            if (r.pool) return r.dice.map(d => {
+                const [cls, t] = AEQ_FACE_STYLE[d.k];
+                const vtxt = d.v > 0 ? '+' + d.v : d.v < 0 ? '−' + (-d.v) : '0';
+                const emo = r.emotion && d.v !== d.base ? ` · émotion : ${d.base > 0 ? '+' + d.base : d.base < 0 ? '−' + (-d.base) : '0'} → ${vtxt}` : '';
+                return `<span class="eq-die ab-die ${cls}" title="d12 de ${d.src === 0 ? 'verbe' : 'cible'} niveau ${d.L} : face ${d.n}, ${t.split(',')[0]} ${vtxt}${emo}">${fmtSigned(d.v)}<sub>${d.n}</sub></span>`;
+            }).join('');
             return r.dice.map(d => {
                 const m = d.mark ? ABYSS_MARK[d.mark] : null;
                 const tip = `d${d.size} : face ${d.face}, vaut ${fmtSigned(d.v)}` + (m ? ' · ' + m.t : '') + (d.kept ? '' : ' · écarté');
@@ -6971,6 +7054,7 @@
             </div>`;
         }
         function abyssDiscordText(r) {
+            if (r.pool) return r.dice.map(d => `${d.n}→${fmtSigned(d.v)}`).join(' · ') + (r.emoFlat ? ` · émotion +${r.emoFlat}` : '');
             return r.dice.map(d => `d${d.size} ${fmtSigned(d.v)}${d.kept ? '' : ' écarté'}`).join(' · ')
                 + (r.surcharge ? ` · surcharge +${r.surcharge}` : '') + (r.emoFlat ? ` · émotion +${r.emoFlat}` : '');
         }
@@ -6994,7 +7078,7 @@
             const qiNotes = [];
             if (qiPaid) { qiSpend(qiPaid); qiNotes.push(`☯ −${qiPaid} Qi`); }
             if (M <= 0) return { r, M: 0, P: 0, plan, qiNotes };
-            const P = Math.max(r.abyss ? 0 : 1, r.nat + r.surcharge + r.emoFlat - 5);
+            const P = Math.max(0, r.nat + r.emoFlat);   // somme des d12 de magie (+1 en émotion), plancher 0
             // Drain de Yue : la vie prise remplit le pool
             if (plan && plan.role === 'yue' && plan.siphon) {
                 const gain = Math.ceil(P / 2);
@@ -7119,11 +7203,11 @@
                 <span style="color:var(--ombre-purple);font-weight:600;">${pair.verb.name} × ${pair.target.name}</span>
                 · Magnitude max ${cap} (${verbLevel(pair.verbId)} + ${targetLevel(pair.targetId)}) · Réserve ${left}/${getReserveMax()}<br>
                 ${M > 0
-                    ? `Dés du jet : <strong style="color:var(--ombre-purple);">${abyssLabel(M)}</strong>${sh.surcharge ? ` · surcharge +${sh.surcharge}` : ''}`
+                    ? `Dés de magie : <strong style="color:var(--ombre-purple);">${abyssLabel(M)}</strong> · verbe niveau ${verbLevel(pair.verbId)} (${lvlFacesText(verbLevel(pair.verbId))}) · cible niveau ${targetLevel(pair.targetId)} (${lvlFacesText(targetLevel(pair.targetId))}) → Puissance, ajoutée au jet de compétence`
                     : 'Magnitude 0 : 2d4, sans magie'}
-                ${emo && M > 0 ? `<br><span style="color:#8a6d00;font-weight:600;">🔥 Émotion : +${ABYSS_EMOTION_BONUS} Magnitude gratuite et +${ABYSS_EMOTION_FLAT} au jet, mais l'abîme s'élargit (faces 1 à 3 = −3, −2, −1)</span>` : ''}
+                ${emo && M > 0 ? `<br><span style="color:#8a6d00;font-weight:600;">🔥 Émotion : positif +1 cran, vide → abîme (−1)</span>` : ''}
                 ${planInfoHtml(plan)}
-                <br><span style="font-size:0.92em;color:var(--silver-mist);">Un dé qui a grandi se lit face − 1 ; ses faces 1 et 2 sont l'abîme (−2 et −1).</span>
+                <br><span style="font-size:0.92em;color:var(--silver-mist);">▼ abîme −1 · ○ vide 0 · ● succès +1 · ✦ Résonance +2</span>
                 ${requested > cap ? `<br><span style="color:var(--vitality-red)">⚠ Magnitude max ${cap} pour ce couple</span>` : ''}
                 ${!plan && Math.min(requested, cap) > left ? `<br><span style="color:var(--vitality-red)">⚠ Réserve insuffisante (${left} restants)</span>` : ''}
                 ${bonusD > 0 ? `<br><span style="color:var(--ombre-purple);font-weight:600;">+${bonusD} cran${bonusD > 1 ? 's' : ''} bonus, sans coût d'énergie</span>` : ''}
@@ -7228,6 +7312,20 @@
             }
         }
 
+        // Carte du canal : l'attribut qui lit les d12 de magie
+        function aeqCanalRender() {
+            const sel = document.getElementById('aeq-canal-select'), info = document.getElementById('aeq-canal-info');
+            if (!sel || !info) return;
+            const cur = getCanal();
+            sel.innerHTML = Object.keys(ATTR_LABEL).filter(id => appState.attributes[id] !== undefined)
+                .map(id => `<option value="${id}"${id === cur ? ' selected' : ''}>${ATTR_LABEL[id]} (${aeqLevel(appState.attributes[id])})</option>`).join('');
+            const L = aeqLevel(appState.attributes[cur]);
+            const abyssMax = 4 - L, hitMin = Math.max(1, 11 - L), resMin = 17 - L;
+            info.innerHTML = `Les d12 de magie se lisent avec <b>${ATTR_LABEL[cur]} ${L}</b> :
+                ${abyssMax >= 1 ? `<span class="aeq-k abyss">abîme sur 1${abyssMax > 1 ? ' à ' + abyssMax : ''}</span> · ` : '<span class="aeq-k">pas d\'abîme hors émotion</span> · '}
+                <span class="aeq-k hit">+1 dès ${hitMin}</span> · ${resMin <= 12 ? `<span class="aeq-k res">Résonance (+2) dès ${resMin}</span>` : 'pas de Résonance'}
+                <br><small>En moyenne ${(([...Array(12)].reduce((t, _, i) => t + aeqFace(i + 1, L, false).v, 0)) / 12).toFixed(2).replace('.', ',')} de Puissance par dé.</small>`;
+        }
         function renderMagicPage() {
             renderVdList('verb-list', VERBS, verbLevel, 'setVerbLevel', 'verb');
             renderVdList('target-list', TARGETS, targetLevel, 'setTargetLevel', 'target');
@@ -8023,7 +8121,8 @@
             }
             if (!hasSkill && Math.min(requested, cap) + bonusDice <= 0) { showNotification('⚠ Choisis une Magnitude, ou une compétence'); return; }
 
-            const out = castAbyss({ requested, bonusDice, emotion, mode, cap, verbId: pair.verbId, targetId: pair.targetId });
+            _aeqPair = { v: verbLevel(pair.verbId), t: targetLevel(pair.targetId) };   // les d12 se lisent sur le niveau du verbe et de la cible
+            const out = castAbyss({ requested, bonusDice, emotion, mode: 'normal', cap, verbId: pair.verbId, targetId: pair.targetId });
             // Zone ou plusieurs cibles : le surcoût se paie dans la même ressource que le sort
             {
                 const zb = document.getElementById('hybrid-zone');
@@ -8043,14 +8142,16 @@
             const attrValue = hasSkill ? appState.attributes[attrName] : null;
             const mcT = mcTake(out.M > 0 ? out.P : 0);   // pouvoir réutilisé ou bonus choisi
             const cb = hasSkill ? checkBonus(attrValue, skill.level, bonus + mcT.bonus) : 0;
-            const value = r.nat + r.surcharge + r.emoFlat;     // dés gardés + surcharge + émotion
             const P = Math.max(0, out.P + (hasSkill ? 0 : mcT.bonus));
+            // Double jet : avec une compétence, les 2d4 du jet se lancent à part et la Puissance s'y ajoute
+            const sk = hasSkill && magic ? rollAbyss(0, mode, false) : null;
+            const value = sk ? sk.nat + P : r.nat + r.surcharge + r.emoFlat;
             // Sans compétence, le résultat est la Valeur d'effet : 5 + Puissance, et 0 quand la Puissance est nulle
             const total = hasSkill ? value + cb : effectValue(P);
             const effect = effectValue(P);
 
             displayHybridResult(window._aeqLast = {
-                hasSkill, dc, r, magic, M: out.M, paid: r.paid, cap, out,
+                hasSkill, dc, r, sk, magic, M: out.M, paid: r.paid, cap, out,
                 skillName: hasSkill ? skill.name : null,
                 attrName: hasSkill ? (ATTR_LABEL[attrName] || capitalize(attrName)) : null,
                 attrModV: hasSkill ? attrMod(attrValue) : 0, skillModV: hasSkill ? skillMod(skill.level) : 0,
@@ -8064,7 +8165,7 @@
                 total,
                 hasSkill ? (ATTR_LABEL[attrName] || capitalize(attrName)) : 'magie pure',
                 {
-                    nat: magic ? null : r.nat, diceSum: r.nat + r.surcharge + r.emoFlat, checkBonus: cb, bonus, mode, dc,
+                    nat: sk ? sk.nat : magic ? null : r.nat, diceSum: sk ? sk.nat + P : r.nat + r.surcharge + r.emoFlat, checkBonus: cb, bonus, mode, dc,
                     magic: magic ? {
                         pure: !hasSkill, pair: `${pair.verb.name} × ${pair.target.name}`, cap, M: out.M, label: r.label,
                         diceText: abyssDiscordText(r), puissance: P, effect, emotion: r.emotion, inTotal: hasSkill,
@@ -8087,7 +8188,11 @@
                     title: hasSkill ? `${skill.name} (${ATTR_LABEL[attrName] || capitalize(attrName)})` : pairName,
                     private: isPrivateRoll(), mode,
                     total, totalLabel: hasSkill ? 'résultat' : 'Valeur d\'effet', dc,
-                    groups: [{
+                    groups: sk ? [
+                        { label: '2d4', dice: sk.dice.map(d => ({ s: 4, v: d.v, t: d.kept === false ? 'x' : 'n' })), terms: [bridgeSigned(cb), `+${P} Puissance`] },
+                        { label: r.label, dice: r.dice.map(d => ({ s: d.size, v: d.v, t: d.kept === false ? 'x' : d.v < 0 ? 'a' : d.size > 4 ? 'm' : 'n' })),
+                          terms: [r.surcharge ? `+${r.surcharge} surcharge` : '', r.emoFlat ? `+${r.emoFlat} émotion` : '', '−5'].filter(Boolean) }
+                    ] : [{
                         label: magic ? r.label : '2d4',
                         dice: r.dice.map(d => ({ s: magic ? d.size : 4, v: d.v, t: d.kept === false ? 'x' : d.v < 0 ? 'a' : (magic && d.size > 4) ? 'm' : 'n' })),
                         terms
@@ -8095,7 +8200,7 @@
                     stats: magic ? [{ l: 'Puissance', v: P, hi: true }, { l: 'Valeur d\'effet', v: effect }] : [],
                     magic: magic ? `✨ ${pairName} · Magnitude ${out.M}${cap ? '/' + cap : ''}${r.emotion ? ' · 🔥 Émotion' : ''}${r.abyss ? ' · abîme' : ''}` : null,
                     notes: pay,
-                    ...(magic ? {} : bridgeNat(r.nat))
+                    ...(sk ? bridgeNat(sk.nat) : magic ? {} : bridgeNat(r.nat))
                 });
             }
 
@@ -8104,7 +8209,7 @@
         }
 
         function displayHybridResult(data) {
-            const r = data.r;
+            const r = data.sk || data.r, rm = data.r;
             document.getElementById('result-title').textContent = data.hasSkill ? (data.magic ? '🎲✨ Jet + Magie' : 'Jet de Compétence') : '✨ Magie pure';
             document.getElementById('result-subtitle').textContent = (data.hasSkill ? `${data.skillName} (${data.attrName}) + ` : '')
                 + `${data.verbName} × ${data.targetName} · Magnitude ${data.M}/${data.cap}`
@@ -8119,9 +8224,11 @@
                 { l: 'Compétence', v: data.skillModV, always: true },
                 { l: 'Mod.', v: data.bonus }
             ] : [];
-            parts.push({ l: 'Surcharge', v: r.surcharge }, { l: 'Émotion', v: r.emoFlat });
+            if (data.sk) parts.push({ l: 'Puissance', v: data.P, always: true });
+            else if (r.pool) { parts.push({ l: 'Émotion', v: r.emoFlat }); if (data.P > 0) parts.push({ l: 'Base', v: 5, always: true }); }
+            else parts.push({ l: 'Surcharge', v: r.surcharge }, { l: 'Émotion', v: r.emoFlat });
             // Magie pure sans Puissance : la ligne montre la somme des dés, la Valeur d'effet est 0
-            const rawSum = r.nat + r.surcharge + r.emoFlat;
+            const rawSum = data.sk ? r.nat + data.P : r.pool ? r.nat + r.emoFlat + (data.P > 0 ? 5 : 0) : r.nat + r.surcharge + r.emoFlat;
             const eqTotal = data.hasSkill ? data.total : (data.P > 0 ? data.total : rawSum);
             const floorGap = eqTotal - rawSum;
             if (!data.hasSkill && floorGap > 0) parts.push({ l: 'Plancher', v: floorGap });
@@ -8129,24 +8236,25 @@
                 data.hasSkill ? 'Résultat' : (data.P > 0 ? 'Valeur d\'effet' : 'Dés')) + `</div>`;
 
             setStatLabels(['Dés', 'Magnitude', 'Dés dans l\'abîme', 'Puissance']);
-            setStat('stat-successes', fmtSigned(r.nat), true);
+            setStat('stat-successes', fmtSigned(rm.nat), true);
             setStat('stat-explosions', data.M, true);
-            setStat('stat-attribute-bonus', r.abyss);
+            setStat('stat-attribute-bonus', rm.abyss);
             setStat('stat-skill-bonus', data.P, true);
 
             let mag = '';
             if (data.magic) {
                 mag = `<div class="magnitude-result">
-                    <div class="magnitude-label">✨ Puissance du sort : <strong>${data.P}</strong> · Valeur d'effet <strong>${data.effect}</strong>${r.abyss ? ` · <span style="color:#b8382e;">${r.abyss === 2 ? 'les deux dés' : 'un dé'} dans l'abîme</span>` : ''}</div>
+                    <div class="magnitude-label">✨ Puissance du sort : <strong>${data.P}</strong> · Valeur d'effet <strong>${data.effect}</strong>${rm.abyss ? ` · <span style="color:#b8382e;">${rm.abyss} dé${rm.abyss > 1 ? 's' : ''} dans l'abîme</span>` : ''}${rm.res ? ` · <span style="color:#a07a1c;">${rm.res} Résonance${rm.res > 1 ? 's' : ''}</span>` : ''}</div>
+                    ${data.sk ? `<div class="aeq-magic-dice">Dés de magie ${rm.label} : ${abyssDiceHtml(rm)}${rm.emoFlat ? ` <span class="eq-op">+</span>${rm.emoFlat} émotion` : ''} → Puissance <strong>${data.P}</strong></div>` : ''}
                     <div style="font-size:0.76em;color:var(--silver-mist);margin-bottom:8px;">${data.hasSkill
-                        ? `Un seul lancer : les dés de magie sont déjà dans le résultat. Puissance = dés gardés + surcharge − 5 (au moins 1 si aucun dé n'est dans l'abîme) · Valeur d'effet = 5 + Puissance (0 si la Puissance est nulle), DC de résistance.`
-                        : `Puissance = dés gardés + surcharge − 5 (au moins 1 si aucun dé n'est dans l'abîme) · Valeur d'effet = 5 + Puissance (0 si la Puissance est nulle) : DC de résistance, gravité, portée, durée, zone.`}</div>
+                        ? `Double jet : la Puissance s'ajoute au jet de compétence (2d4 + attribut + compétence). Puissance = somme des d12 de magie (abîme −1, 0, +1, Résonance +2) · Valeur d'effet = 5 + Puissance (0 si la Puissance est nulle), DC de résistance.`
+                        : `Puissance = somme des d12 de magie (abîme −1, 0, +1, Résonance +2) · Valeur d'effet = 5 + Puissance (0 si la Puissance est nulle) : DC de résistance, gravité, portée, durée, zone.`}</div>
                     ${powerDetailHtml(data.P)}
                     ${qiResultHtml(data.out)}
-                    <div class="magnitude-status">${(r.energyPaid ?? data.paid) || !r.qiPaid ? `⚡ ${r.energyPaid ?? data.paid} énergie dépensée${(r.energyPaid ?? data.paid) > 1 ? 's' : ''}` : '☯ Payé en Qi'}${data.M > data.paid ? ` · ${data.M - data.paid} Magnitude gratuite${r.emoBonus ? ' (dont ' + r.emoBonus + ' d\'émotion)' : ''}` : ''}</div>
+                    <div class="magnitude-status">${(rm.energyPaid ?? data.paid) || !rm.qiPaid ? `⚡ ${rm.energyPaid ?? data.paid} énergie dépensée${(rm.energyPaid ?? data.paid) > 1 ? 's' : ''}` : '☯ Payé en Qi'}${data.M > data.paid ? ` · ${data.M - data.paid} Magnitude gratuite${rm.emoBonus ? ' (dont ' + rm.emoBonus + ' d\'émotion)' : ''}` : ''}</div>
                 </div>`;
             }
-            const notes = checkNotesHtml(data.total, data.dc, data.magic ? null : r.nat);
+            const notes = checkNotesHtml(data.total, data.dc, data.sk ? data.sk.nat : data.magic ? null : r.nat);
             document.getElementById('magnitude-result-area').innerHTML = notes
                 + (data.magic ? mag + sustainButtonsHtml() : '');
 

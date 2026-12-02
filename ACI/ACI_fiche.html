@@ -2977,6 +2977,9 @@
         .mc-btn.mc-keep { background: var(--mc-a); color: #fff; border-color: var(--mc-a); padding: 6px 12px; }
         .mc-k-brouillon { border-style: dashed; }
     
+        .lvl-table { width: 100%; border-collapse: collapse; font-size: 0.82em; margin-top: 6px; }
+        .lvl-table td, .lvl-table th { padding: 3px 6px; text-align: center; border-bottom: 1px solid rgba(128, 128, 128, 0.2); }
+
         /* ── Bascule Jets seuls / Combat ── */
         .rl-bar { grid-column: 1 / -1; display: flex; align-items: center; gap: 0; flex-wrap: wrap; margin-bottom: -6px; }
         .rl-opt { font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer; padding: 6px 14px; color: inherit;
@@ -4102,6 +4105,58 @@
             for (let v = 1; v <= POWER_DIE; v++) t += magicFace(v, canalValue).val;
             return t / POWER_DIE;
         }
+
+        /* ── Dés de niveau (commun ACI / Aequor) ── */
+        const LVL_MAX = 10;
+        // Faces d'un d12 de niveau L : [Ruptures, Vides, Succès, Résonances]
+        function lvlFaces(L) {
+            L = Math.max(1, Math.min(LVL_MAX, L | 0));
+            if (L === 1) return [2, 5, 4, 1];
+            if (L <= 7) return [1, 7 - L, 4, L];
+            return [1, 0, 11 - L, L];
+        }
+        // Émotion (Aequor) : un niveau au-dessus, mais une Résonance devient une Rupture
+        function lvlFacesEmo(L) { const f = lvlFaces(L + 1); return [f[0] + 1, f[1], f[2], f[3] - 1]; }
+        function lvlYield(L) { const f = lvlFaces(L); return (-f[0] + f[2] + 2 * f[3]) / 12; }
+        function lvlRead(n, f) {
+            if (n <= f[0]) return { k: 'one', val: -1 };
+            if (n <= f[0] + f[1]) return { k: 'miss', val: 0 };
+            if (n <= f[0] + f[1] + f[2]) return { k: 'hit', val: 1 };
+            return { k: 'ten', val: 2 };
+        }
+        // Ordre des dés : en alternance entre les deux moitiés du couple, la plus haute d'abord
+        function lvlOrder(a, b, n) {
+            const hi = Math.max(a, b), lo = Math.min(a, b), out = [];
+            let h = 0, l = 0, turn = 'h';
+            while (out.length < n) {
+                if (turn === 'h' && h < hi) { out.push({ L: hi, src: a >= b ? 0 : 1 }); h++; }
+                else if (turn === 'l' && l < lo) { out.push({ L: lo, src: a >= b ? 1 : 0 }); l++; }
+                else if (h < hi) { out.push({ L: hi, src: a >= b ? 0 : 1 }); h++; }
+                else if (l < lo) { out.push({ L: lo, src: a >= b ? 1 : 0 }); l++; }
+                else out.push({ L: Math.max(1, hi), src: a >= b ? 0 : 1, extra: true });   // au-delà du couple : dé bonus
+                turn = turn === 'h' ? 'l' : 'h';
+            }
+            return out;
+        }
+        function lvlFacesText(L, emo) {
+            const f = emo ? lvlFacesEmo(L) : lvlFaces(L);
+            return `${f[0]} ▼ · ${f[1]} ○ · ${f[2]} ● · ${f[3]} ✦`;
+        }
+
+        // Dés de pouvoir de niveau : Vecteur et Domaine
+        var _vdLast = { v: 1, d: 1 };
+        function rollMagicVD(vL, dL, n, bonusN) {
+            _vdLast = { v: vL, d: dL };
+            const total = Math.max(0, n) + Math.max(0, bonusN || 0);
+            const order = lvlOrder(vL, dL, total);
+            const dice = order.map((o, i) => {
+                const v = powerDie(), f = lvlRead(v, lvlFaces(o.L));
+                return { v, ...f, L: o.L, src: o.src, bonus: i >= n };
+            });
+            const raw = dice.reduce((t, d) => t + d.val, 0);
+            return { dice, vd: true, vL, dL, raw, ones: dice.filter(d => d.k === 'one').length, tens: dice.filter(d => d.k === 'ten').length, pairs: 0, mishaps: 0, surges: 0 };
+        }
+        function vdYield(vL, dL, n) { return lvlOrder(vL, dL, n).reduce((t, o) => t + lvlYield(o.L), 0); }
         function rollMagic(canalValue, n, bonusN) {
             const T = magicThreshold(canalValue);
             const dice = [];
@@ -4119,10 +4174,10 @@
         function effectValue(p) { return p > 0 ? 5 + POWER_FACTOR * p : 0; }
 
         const MAGIC_STYLE = {
-            one: { c: '#e05c52', s: '▼', l: 'Rupture, −1 (d12 + canal ≤ 4)' },
-            miss: { c: '#6a7d92', s: '○', l: 'Sans effet, 0 (5 à 10)' },
-            hit: { c: '#8b7ae0', s: '●', l: 'Réussite, +1 (11 à 16)' },
-            ten: { c: '#d9a441', s: '✦', l: 'Résonance, +2 (17 et plus)' }
+            one: { c: '#e05c52', s: '▼', l: 'Rupture, −1' },
+            miss: { c: '#6a7d92', s: '○', l: 'Sans effet, 0' },
+            hit: { c: '#8b7ae0', s: '●', l: 'Réussite, +1' },
+            ten: { c: '#d9a441', s: '✦', l: 'Résonance, +2' }
         };
         /* ----- Lecture de la Puissance (ACI : l'Habilitation) -----
            L'effet double à chaque point, puis est multiplié par 10 par point au-delà de P12.
@@ -4602,9 +4657,8 @@
                 const a = ATTRIBUTES.find(x => x.id === getCanal());
                 const lv = getAttributeLevel(appState.attributes[getCanal()]);
                 const val = appState.attributes[getCanal()];
-                info.innerHTML = `<b style="color:${lv.color}">${a.name} ${lv.name}</b> · ${magicSummary(val)}`
-                    + `<br>Chaque d12 engagé rapporte en moyenne <b>${magicYield(val).toFixed(2).replace('.', ',')}</b> de Puissance. `
-                    + `Valeur d'effet = 5 + Puissance.`;
+                info.innerHTML = `<b style="color:${lv.color}">${a.name} ${lv.name}</b> · donne la particularité de canal en combat.`
+                    + `<br>Les d12 de pouvoir se lisent sur le niveau du vecteur et du domaine, pas sur le canal. Valeur d'effet = 5 + Puissance.`;
             }
         }
 
@@ -5261,14 +5315,14 @@
             const al = getAttributeLevel(appState.attributes[attrId]);
             const nb = magnitude + bonusDice;
             const left = getChargeLeft();
-            const esp = Math.max(0, nb * magicYield(appState.attributes[attrId]) + (powerMod || 0));
+            const esp = Math.max(0, vdYield(v.level, d.level, nb) + (powerMod || 0));
             const canal = ATTRIBUTES.find(a => a.id === attrId);
             const espTxt = (Math.round(esp * 10) / 10).toString().replace('.', ',');
             return `<span class="pb-n">${nb}</span><span class="pb-l">d12 de<br>puissance</span>`
-                + `<span class="pb-chip">Canal <b style="color:${al.color}">${canal ? canal.name : '-'} ${al.name}</b></span>`
+                + `<span class="pb-chip">Dés <b>${v.name} ${v.level}</b> · <b>${d.name} ${d.level}</b></span>`
                 + `<span class="pb-chip${nb > left ? ' warn' : ''}" style="${nb > left ? '' : 'color:var(--charge)'}">`
                 + `Coût <b>${nb}</b> / ${left} Charge</span>`
-                + `<span class="pb-faces">${magicSummary(appState.attributes[attrId], true)}</span>`;
+                + `<span class="pb-faces">Vecteur ${v.level} : ${lvlFacesText(v.level)} · Domaine ${d.level} : ${lvlFacesText(d.level)} · ≈ ${(Math.round(esp * 10) / 10).toString().replace('.', ',')} de Puissance</span>`;
         }
 
         function skillReadout(sk, attrId) {
@@ -5326,11 +5380,12 @@
         function magicBlockHtml(label, canalValue, m) {
             const cells = m.dice.map((d, i) => {
                 const st = MAGIC_STYLE[d.k];
-                return `<div class="die${d.bonus ? ' trained' : ''}" style="border-color:${st.c};color:${st.c};animation-delay:${(i * 0.04).toFixed(2)}s" title="${st.l}${d.bonus ? ' · dé bonus' : ''}">
+                const who = m.vd ? ` · dé de ${d.src === 0 ? 'vecteur' : 'domaine'} niveau ${d.L}` : '';
+                return `<div class="die${d.bonus ? ' trained' : ''}" style="border-color:${st.c};color:${st.c};animation-delay:${(i * 0.04).toFixed(2)}s" title="${st.l}${who}${d.bonus ? ' · dé bonus' : ''}">
                     <span class="dv">${d.v}</span><span class="ds">${st.s}</span></div>`;
             }).join('');
             return `<div class="dice-block">
-                <div class="dice-label">${label} · d12 + ${canalLevel(canalValue)} · réussite sur ${magicThreshold(canalValue)}+</div>
+                <div class="dice-label">${label}${m.vd ? ` · dés de vecteur niveau ${m.vL} et de domaine niveau ${m.dL}` : ` · d12 + ${canalLevel(canalValue)}`}</div>
                 <div class="dice-row">${cells || '<span class="pb-empty">Aucun dé engagé</span>'}</div>
             </div>`;
         }
@@ -5672,7 +5727,7 @@
             const cap = magnitudeMax(vector.level, domain.level);
             const mag = Math.max(0, Math.min(cap, magnitude));
             const bonus = Math.max(0, Math.min(MAX_BONUS_DICE, bonusDice || 0));
-            const m = rollMagic(appState.attributes[attrId], mag, bonus);
+            const m = rollMagicVD(vector.level, domain.level, mag, bonus);
             const puissance = Math.max(0, m.raw + (powerMod || 0));
             // Coût : 1 Charge par dé engagé, dés bonus compris. La réserve ne descend jamais sous zéro.
             const cost = mcZoneCost(mag + bonus, window._mcZoneBox);
@@ -5682,7 +5737,7 @@
                 tens: m.surges, ones: m.mishaps, puissance, resName: 'Charge', label: `${vector.name} × ${domain.name}`, isPrivate: isPrivate(),
                 spend: n => { const q = Math.min(n, getChargeLeft()); spendCharge(q); return q; },
                 refund: n => { const before = appState.charge.used || 0; adjustCharge(n); return before - (appState.charge.used || 0); },
-                rollExtra: () => { const v = powerDie(); return { label: String(v), val: magicFace(v, appState.attributes[attrId]).val }; }
+                rollExtra: () => { const v = powerDie(); return { label: String(v), val: lvlRead(v, lvlFaces(Math.max(vector.level, domain.level))).val }; }
             });
             return { m, raw: m.raw, puissance, effect: effectValue(puissance), magnitude: mag, cap, bonus, cost, paid, fx };
         }
@@ -6784,7 +6839,7 @@
                 },
                 // Instinct : la deuxième vague se lit comme la première
                 wave: (L, n) => {
-                    const m = rollMagic(appState.attributes[L.attr] || 4, n);
+                    const m = rollMagicVD(_vdLast.v, _vdLast.d, 0, n);
                     return { dP: m.raw, txt: m.dice.map(d => `${d.v}${d.val > 0 ? ' (+' + d.val + ')' : d.val < 0 ? ' (−1)' : ''}`).join(' · ') };
                 },
                 onWave: L => setZonePow(L.P),
