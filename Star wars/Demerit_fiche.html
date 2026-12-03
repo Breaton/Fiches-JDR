@@ -3586,7 +3586,7 @@
                             style="margin-top: 20px;">
                             ⚡⚔ Lancer le jet Force + Compétence
                         </button>
-                        <div class="roll-foot"><span class="circ-btns"><button type="button" class="circ-btn adv" data-circ="adv" onclick="toggleCirc('adv')" title="3d4, on garde les 2 meilleurs">▲ Avantage</button><button type="button" class="circ-btn dis" data-circ="dis" onclick="toggleCirc('dis')" title="3d4, on garde les 2 pires">▼ Désavantage</button></span><label class="send-mode" title="Où partent les jets">📡 <select class="send-mode-select" onchange="setSendMode(this.value)"></select></label></div>
+                        <div class="roll-foot"><span class="circ-btns"><button type="button" class="circ-btn adv" data-circ="adv" onclick="toggleCirc('adv')" title="Les 2d4 deviennent 2d6">▲ Avantage</button><button type="button" class="circ-btn dis" data-circ="dis" onclick="toggleCirc('dis')" title="3d4, on garde les 2 pires">▼ Désavantage</button></span><label class="send-mode" title="Où partent les jets">📡 <select class="send-mode-select" onchange="setSendMode(this.value)"></select></label></div>
 
                     </div>
                     <div id="urm-panel-comp" class="force-roll-panel">
@@ -3613,7 +3613,7 @@
                             <button class="roll-btn skill" id="skill-page-roll-btn" onclick="rollSkillPage()"
                                 disabled>🎲 LANCER
                                 LE JET</button>
-                            <div class="roll-foot"><span class="circ-btns"><button type="button" class="circ-btn adv" data-circ="adv" onclick="toggleCirc('adv')" title="3d4, on garde les 2 meilleurs">▲ Avantage</button><button type="button" class="circ-btn dis" data-circ="dis" onclick="toggleCirc('dis')" title="3d4, on garde les 2 pires">▼ Désavantage</button></span><label class="send-mode" title="Où partent les jets">📡 <select class="send-mode-select" onchange="setSendMode(this.value)"></select></label></div>
+                            <div class="roll-foot"><span class="circ-btns"><button type="button" class="circ-btn adv" data-circ="adv" onclick="toggleCirc('adv')" title="Les 2d4 deviennent 2d6">▲ Avantage</button><button type="button" class="circ-btn dis" data-circ="dis" onclick="toggleCirc('dis')" title="3d4, on garde les 2 pires">▼ Désavantage</button></span><label class="send-mode" title="Où partent les jets">📡 <select class="send-mode-select" onchange="setSendMode(this.value)"></select></label></div>
 
                         </div>
 
@@ -3663,7 +3663,7 @@
                                 disabled style="margin-top: 16px;">
                                 ⚡ Lancer le jet de Force
                             </button>
-                            <div class="roll-foot"><span class="circ-btns"><button type="button" class="circ-btn adv" data-circ="adv" onclick="toggleCirc('adv')" title="3d4, on garde les 2 meilleurs">▲ Avantage</button><button type="button" class="circ-btn dis" data-circ="dis" onclick="toggleCirc('dis')" title="3d4, on garde les 2 pires">▼ Désavantage</button></span><label class="send-mode" title="Où partent les jets">📡 <select class="send-mode-select" onchange="setSendMode(this.value)"></select></label></div>
+                            <div class="roll-foot"><span class="circ-btns"><button type="button" class="circ-btn adv" data-circ="adv" onclick="toggleCirc('adv')" title="Les 2d4 deviennent 2d6">▲ Avantage</button><button type="button" class="circ-btn dis" data-circ="dis" onclick="toggleCirc('dis')" title="3d4, on garde les 2 pires">▼ Désavantage</button></span><label class="send-mode" title="Où partent les jets">📡 <select class="send-mode-select" onchange="setSendMode(this.value)"></select></label></div>
                         </div>
 
                     </div>
@@ -6177,13 +6177,24 @@
 
         const CIRC_LABEL = { normal: 'Circonstances normales', adv: 'Avantage', dis: 'Désavantage' };
 
-        // 2d4. Avantage : 3d4, on garde les 2 meilleurs. Désavantage : 3d4, on garde les 2 pires.
+
+        // ── Avantage (3 décembre 2026) : les 2d4 deviennent 2d6 ──
+        var _fortuneBig = false;   // vrai quand le dernier jet de fortune était en avantage (2d6)
+        function fortuneLabel() { return _fortuneBig ? '2d6' : '2d4'; }
+        function natIsTop(n) { return _fortuneBig ? n === 12 : n === NAT_TOP; }
+        function natIsLow(n) { return n === NAT_LOW; }
+        // 2d4. Avantage : 2d6. Désavantage : 3d4, on garde les 2 pires.
         function rollFortune(mode) {
-            const n = (mode === 'adv' || mode === 'dis') ? 3 : 2;
-            const dice = Array.from({ length: n }, () => ({ v: d4(), kept: true }));
+            _fortuneBig = mode === 'adv';
+            if (_fortuneBig) {
+                const dice = [0, 0].map(() => ({ v: Math.floor(Math.random() * 6) + 1, kept: true, s: 6 }));
+                return { dice, nat: dice[0].v + dice[1].v, big: true };
+            }
+            const n = mode === 'dis' ? 3 : 2;
+            const dice = Array.from({ length: n }, () => ({ v: d4(), kept: true, s: 4 }));
             if (n === 3) {
                 const order = dice.map((d, i) => i).sort((a, b) => dice[a].v - dice[b].v);
-                dice[mode === 'adv' ? order[0] : order[2]].kept = false;
+                dice[order[2]].kept = false;
             }
             return { dice, nat: dice.filter(d => d.kept).reduce((s, d) => s + d.v, 0) };
         }
@@ -6198,17 +6209,18 @@
             return { ...f, bonus, trained: false, mode, total: f.nat + bonus };
         }
 
-        // Répartition exacte de la somme gardée (2d4, ou 3d4 en avantage / désavantage)
+        // Répartition exacte de la somme gardée (2d4 ; 2d6 en avantage ; 3d4, 2 pires, en désavantage)
         const FORTUNE_DIST = (() => {
             const out = { normal: {}, adv: {}, dis: {} };
             for (let a = 1; a <= 4; a++) for (let b = 1; b <= 4; b++) {
                 out.normal[a + b] = (out.normal[a + b] || 0) + 1 / 16;
                 for (let c = 1; c <= 4; c++) {
                     const s = [a, b, c].sort((x, y) => x - y);
-                    out.adv[s[1] + s[2]] = (out.adv[s[1] + s[2]] || 0) + 1 / 64;
                     out.dis[s[0] + s[1]] = (out.dis[s[0] + s[1]] || 0) + 1 / 64;
                 }
             }
+            out.adv = {};
+            for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) out.adv[a + b] = (out.adv[a + b] || 0) + 1 / 36;   // avantage : 2d6
             return out;
         })();
         function successChance(bonus, dc, mode) {
@@ -6280,7 +6292,7 @@
             </div>`;
         }
         function natNoteHtml(nat) {
-            if (nat === NAT_TOP) return `<div class="eq-note" style="color:#ffcc00">✦ Double 4 · <strong>Opportunité</strong> : un avantage s'ouvre en plus du résultat</div>`;
+            if (natIsTop(nat)) return `<div class="eq-note" style="color:#ffcc00">✦ Double ${_fortuneBig ? 6 : 4} · <strong>Opportunité</strong> : un avantage s'ouvre en plus du résultat</div>`;
             if (nat === NAT_LOW) return `<div class="eq-note" style="color:#ff7744">▼ Double 1 · <strong>Complication</strong> : le pire scénario laisse une trace</div>`;
             return '';
         }
@@ -6295,7 +6307,7 @@
                 const deg = degreeOf(m);
                 parts.push(`<span style="color:${m >= 0 ? '#3fb950' : '#ff4444'}">DC ${dc} (${dcLabel(dc)}) · <strong>${deg}</strong> · marge ${m >= 0 ? '+' : '−'}${Math.abs(m)}</span>`);
             }
-            if (nat === NAT_TOP) parts.push(`<span style="color:#ffcc00">✦ Double 4 · <strong>Opportunité</strong> : un avantage s'ouvre en plus du résultat</span>`);
+            if (natIsTop(nat)) parts.push(`<span style="color:#ffcc00">✦ Double ${_fortuneBig ? 6 : 4} · <strong>Opportunité</strong> : un avantage s'ouvre en plus du résultat</span>`);
             if (nat === NAT_LOW) parts.push(`<span style="color:#ff7744">▼ Double 1 · <strong>Complication</strong> : le pire scénario laisse une trace</span>`);
             return parts.length ? `<div style="width:100%;margin-top:10px;text-align:center;font-size:0.82rem;line-height:1.7;">${parts.join('<br>')}</div>` : '';
         }
@@ -6333,7 +6345,7 @@
             const chk = rollCheck(attrValue, skill.level, mod, mode);
             displayResult({
                 title: skill.name,
-                subtitle: `${attrDisplay(attrName)} (${attrLevel.name}) · ${skillLevel.name} | 2d4 ${fmtMod(chk.bonus)}${appliedS.label}`,
+                subtitle: `${attrDisplay(attrName)} (${attrLevel.name}) · ${skillLevel.name} | ${fortuneLabel()} ${fmtMod(chk.bonus)}${appliedS.label}`,
                 check: chk, attrModV: attrMod(attrValue), skillModV: skillMod(skill.level), mod, dc, total: chk.total
             });
             sendDiscordRoll(skill.name, skill.baseName, chk.total, attrDisplay(attrName), { nat: chk.nat, checkBonus: chk.bonus, mode, dc });
@@ -7506,9 +7518,9 @@
             // Build detail line
             let detailParts = [];
             if (details) {
-                if (details.nat) detailParts.push(`2d4 ${details.nat} ${fmtMod(details.checkBonus || 0)} · ${scenarioOf(details.nat).label}`);
+                if (details.nat) detailParts.push(`${fortuneLabel()} ${details.nat} ${fmtMod(details.checkBonus || 0)} · ${scenarioOf(details.nat).label}`);
                 if (details.mode && details.mode !== 'normal') detailParts.push(CIRC_LABEL[details.mode]);
-                if (details.nat === NAT_TOP) detailParts.push('✦ Opportunité');
+                if (natIsTop(details.nat)) detailParts.push('✦ Opportunité');
                 if (details.nat === NAT_LOW) detailParts.push('▼ Complication');
                 if (details.dc) detailParts.push(`DC ${details.dc} ${total >= details.dc ? '✅' : '❌'}`);
                 if (details.force && details.bonus) detailParts.push(`Mod : ${fmtMod(details.bonus)}`);
@@ -7586,15 +7598,15 @@
         const bridgePlain = t => String(t || '').replace(/\*\*|__|\*/g, '').trim();
         function bridgeCheckGroup(chk, terms) {
             return {
-                label: chk.dice.length > 2 ? '3d4' : '2d4',
-                dice: chk.dice.map(d => ({ s: 4, v: d.v, t: d.kept === false ? 'x' : 'n' })),
+                label: chk.big ? '2d6' : chk.dice.length > 2 ? '3d4' : '2d4',
+                dice: chk.dice.map(d => ({ s: d.s || 4, v: d.v, t: d.kept === false ? 'x' : 'n' })),
                 terms: [bridgeSigned(chk.bonus)].concat(terms || [])
             };
         }
         function bridgeNat(nat) {
             return {
                 scenario: scenarioOf(nat).label,
-                event: nat === NAT_TOP ? 'Opportunité' : nat === NAT_LOW ? 'Complication' : null
+                event: natIsTop(nat) ? 'Opportunité' : nat === NAT_LOW ? 'Complication' : null
             };
         }
         function bridgeRoll(card) {

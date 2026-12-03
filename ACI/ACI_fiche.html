@@ -3528,7 +3528,7 @@
                         </div>
 
                         <div class="roll-foot">
-                            <span class="circ-btns"><button type="button" class="circ-btn adv" data-circ="adv" onclick="toggleCirc('adv')" title="3d4, on garde les 2 meilleurs">▲ Avantage</button><button type="button" class="circ-btn dis" data-circ="dis" onclick="toggleCirc('dis')" title="3d4, on garde les 2 pires">▼ Désavantage</button></span>
+                            <span class="circ-btns"><button type="button" class="circ-btn adv" data-circ="adv" onclick="toggleCirc('adv')" title="Les 2d4 deviennent 2d6">▲ Avantage</button><button type="button" class="circ-btn dis" data-circ="dis" onclick="toggleCirc('dis')" title="3d4, on garde les 2 pires">▼ Désavantage</button></span>
                             <label class="send-mode" title="Où partent les jets">📡 <select class="send-mode-select" onchange="setSendMode(this.value)"></select></label>
                         </div>
                     </div>
@@ -4020,13 +4020,24 @@
 
         const CIRC_LABEL = { normal: 'Circonstances normales', adv: 'Avantage', dis: 'Désavantage' };
 
-        // 2d4. Avantage : 3d4, on garde les 2 meilleurs. Désavantage : 3d4, on garde les 2 pires.
+
+        // ── Avantage (3 décembre 2026) : les 2d4 deviennent 2d6 ──
+        var _fortuneBig = false;   // vrai quand le dernier jet de fortune était en avantage (2d6)
+        function fortuneLabel() { return _fortuneBig ? '2d6' : '2d4'; }
+        function natIsTop(n) { return _fortuneBig ? n === 12 : n === NAT_TOP; }
+        function natIsLow(n) { return n === NAT_LOW; }
+        // 2d4. Avantage : 2d6. Désavantage : 3d4, on garde les 2 pires.
         function rollFortune(mode) {
-            const n = (mode === 'adv' || mode === 'dis') ? 3 : 2;
-            const dice = Array.from({ length: n }, () => ({ v: d4(), kept: true }));
+            _fortuneBig = mode === 'adv';
+            if (_fortuneBig) {
+                const dice = [0, 0].map(() => ({ v: Math.floor(Math.random() * 6) + 1, kept: true, s: 6 }));
+                return { dice, nat: dice[0].v + dice[1].v, big: true };
+            }
+            const n = mode === 'dis' ? 3 : 2;
+            const dice = Array.from({ length: n }, () => ({ v: d4(), kept: true, s: 4 }));
             if (n === 3) {
                 const order = dice.map((d, i) => i).sort((a, b) => dice[a].v - dice[b].v);
-                dice[mode === 'adv' ? order[0] : order[2]].kept = false;
+                dice[order[2]].kept = false;
             }
             return { dice, nat: dice.filter(d => d.kept).reduce((s, d) => s + d.v, 0) };
         }
@@ -4041,17 +4052,18 @@
             return { ...f, bonus, trained: false, mode, total: f.nat + bonus };
         }
 
-        // Répartition exacte de la somme gardée (2d4, ou 3d4 en avantage / désavantage)
+        // Répartition exacte de la somme gardée (2d4 ; 2d6 en avantage ; 3d4, 2 pires, en désavantage)
         const FORTUNE_DIST = (() => {
             const out = { normal: {}, adv: {}, dis: {} };
             for (let a = 1; a <= 4; a++) for (let b = 1; b <= 4; b++) {
                 out.normal[a + b] = (out.normal[a + b] || 0) + 1 / 16;
                 for (let c = 1; c <= 4; c++) {
                     const s = [a, b, c].sort((x, y) => x - y);
-                    out.adv[s[1] + s[2]] = (out.adv[s[1] + s[2]] || 0) + 1 / 64;
                     out.dis[s[0] + s[1]] = (out.dis[s[0] + s[1]] || 0) + 1 / 64;
                 }
             }
+            out.adv = {};
+            for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) out.adv[a + b] = (out.adv[a + b] || 0) + 1 / 36;   // avantage : 2d6
             return out;
         })();
         function successChance(bonus, dc, mode) {
@@ -5419,7 +5431,7 @@
             return items.length ? `<div class="vchips">${items.join('')}</div>` : '';
         }
         function naturalChip(nat) {
-            if (nat === NAT_TOP) return `<span class="vchip ok" title="Le meilleur scénario : un avantage s'ouvre en plus du résultat">✦ Double 4 · Opportunité</span>`;
+            if (natIsTop(nat)) return `<span class="vchip ok" title="Le meilleur scénario : un avantage s'ouvre en plus du résultat">✦ Double ${_fortuneBig ? 6 : 4} · Opportunité</span>`;
             if (nat === NAT_LOW) return `<span class="vchip ko" title="Le pire scénario : quelque chose se complique, même en cas de réussite">▼ Double 1 · Complication</span>`;
             return '';
         }
@@ -5442,7 +5454,7 @@
         // « Confidentiel » = pas de transmission Discord (le sélecteur d'envoi décide)
         function isPrivate() { return !sendsDiscord(); }
 
-        function natTag(nat) { return nat === NAT_TOP ? ' · ✦ Opportunité' : nat === NAT_LOW ? ' · ▼ Complication' : ''; }
+        function natTag(nat) { return natIsTop(nat) ? ' · ✦ Opportunité' : nat === NAT_LOW ? ' · ▼ Complication' : ''; }
 
         /* ---------- Jet d'aptitude ---------- */
         function rollSkill() {
@@ -5479,7 +5491,7 @@
             transmit({
                 kind: 'Aptitude',
                 line: `**${sk.name}** [${attrName}] - Résultat : **${r.total}**${dc ? (r.total >= dc ? ` ✅ DC ${dc}` : ` ❌ DC ${dc}`) : ''}`,
-                detail: `2d4 ${r.nat} ${fmtMod(r.bonus)} · ${scenarioOf(r.nat).label}` + (mode !== 'normal' ? ` · ${CIRC_LABEL[mode]}` : '') + natTag(r.nat)
+                detail: `${fortuneLabel()} ${r.nat} ${fmtMod(r.bonus)} · ${scenarioOf(r.nat).label}` + (mode !== 'normal' ? ` · ${CIRC_LABEL[mode]}` : '') + natTag(r.nat)
             });
         }
 
@@ -5850,7 +5862,7 @@
             transmit({
                 kind: 'Combiné',
                 line: `**${sk.name}** [${sName}] + ⚡ **${v.name} × ${d.name}** - Amplification **${amp}** · Application **${chk.total}** · Effet **${r.effect}**`,
-                detail: `2d4 ${chk.nat} ${fmtMod(chk.bonus)} + Puissance ${r.puissance} (Magnitude ${r.magnitude}/${r.cap}) · Charge −${r.paid}`
+                detail: `${fortuneLabel()} ${chk.nat} ${fmtMod(chk.bonus)} + Puissance ${r.puissance} (Magnitude ${r.magnitude}/${r.cap}) · Charge −${r.paid}`
                     + natTag(chk.nat) + (fxDiscordText(r.fx) ? ' · ' + fxDiscordText(r.fx) : '')
             });
         }
@@ -5933,15 +5945,15 @@
         const bridgePlain = t => String(t || '').replace(/\*\*|__|\*/g, '').trim();
         function bridgeCheckGroup(chk, terms) {
             return {
-                label: chk.dice.length > 2 ? '3d4' : '2d4',
-                dice: chk.dice.map(d => ({ s: 4, v: d.v, t: d.kept === false ? 'x' : 'n' })),
+                label: chk.big ? '2d6' : chk.dice.length > 2 ? '3d4' : '2d4',
+                dice: chk.dice.map(d => ({ s: d.s || 4, v: d.v, t: d.kept === false ? 'x' : 'n' })),
                 terms: [bridgeSigned(chk.bonus)].concat(terms || [])
             };
         }
         function bridgeNat(nat) {
             return {
                 scenario: scenarioOf(nat).label,
-                event: nat === NAT_TOP ? 'Opportunité' : nat === NAT_LOW ? 'Complication' : null
+                event: natIsTop(nat) ? 'Opportunité' : nat === NAT_LOW ? 'Complication' : null
             };
         }
         function bridgeRoll(card) {

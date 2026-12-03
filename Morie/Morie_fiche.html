@@ -4721,7 +4721,7 @@
 
                 <!-- Avantage / Désavantage et destination des jets -->
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
-                    <span class="circ-btns"><button type="button" class="circ-btn adv" data-circ="adv" onclick="toggleCirc('adv')" title="3d4, on garde les 2 meilleurs">▲ Avantage</button><button type="button" class="circ-btn dis" data-circ="dis" onclick="toggleCirc('dis')" title="3d4, on garde les 2 pires">▼ Désavantage</button></span>
+                    <span class="circ-btns"><button type="button" class="circ-btn adv" data-circ="adv" onclick="toggleCirc('adv')" title="Les 2d4 deviennent 2d6">▲ Avantage</button><button type="button" class="circ-btn dis" data-circ="dis" onclick="toggleCirc('dis')" title="3d4, on garde les 2 pires">▼ Désavantage</button></span>
                     <label class="send-mode" style="color:var(--silver-mist);" title="Où partent les jets">📡 <select class="send-mode-select" onchange="setSendMode(this.value)"></select></label>
                 </div>
 
@@ -4776,7 +4776,7 @@
                         <div class="roll-info-content">
                             <strong>2d4 + Attribut + Compétence</strong> contre une DC. Commun et Ordinaire valent +0.<br>
                             Les 2d4 sont le scénario : double 1 = le pire (Complication), double 4 = le meilleur (Opportunité).
-                            Avantage et Désavantage : 3d4, on garde les 2 meilleurs ou les 2 pires.<br>
+                            Avantage : les 2d4 deviennent 2d6. Désavantage : 3d4, on garde les 2 pires.<br>
                             DC : Très facile 3 · Facile 5 · Standard 8 · Difficile 11 · Très difficile 14 · Quasi impossible 17 · Absurde 20+.<br>
                             Après le jet, un <strong>jet de magie</strong> peut être ajouté pour amplifier l'effet.
                         </div>
@@ -4871,7 +4871,7 @@
                             cran (+1 → +2, +2 → +3), un vide tombe dans l'abîme (0 → −1), un abîme reste −1.<br>
                             <strong>Puissance</strong> = somme des d12 de magie, plancher 0 · <strong>Valeur d'effet</strong> = 5 + Puissance,
                             0 si la Puissance est nulle (DC de résistance).<br>
-                            <strong>Avantage / Désavantage :</strong> sur les 2d4 du jet.<br>
+                            <strong>Avantage :</strong> les 2d4 du jet deviennent 2d6 · <strong>Désavantage :</strong> 3d4, on garde les 2 pires.<br>
                             <strong>Coût :</strong> 1 point d'énergie par point de Magnitude (les crans bonus sont gratuits).
                         </div>
                     </div>
@@ -6447,13 +6447,24 @@
 
         const CIRC_LABEL = { normal: 'Circonstances normales', adv: 'Avantage', dis: 'Désavantage' };
 
-        // 2d4. Avantage : 3d4, on garde les 2 meilleurs. Désavantage : 3d4, on garde les 2 pires.
+
+        // ── Avantage (3 décembre 2026) : les 2d4 deviennent 2d6 ──
+        var _fortuneBig = false;   // vrai quand le dernier jet de fortune était en avantage (2d6)
+        function fortuneLabel() { return _fortuneBig ? '2d6' : '2d4'; }
+        function natIsTop(n) { return _fortuneBig ? n === 12 : n === NAT_TOP; }
+        function natIsLow(n) { return n === NAT_LOW; }
+        // 2d4. Avantage : 2d6. Désavantage : 3d4, on garde les 2 pires.
         function rollFortune(mode) {
-            const n = (mode === 'adv' || mode === 'dis') ? 3 : 2;
-            const dice = Array.from({ length: n }, () => ({ v: d4(), kept: true }));
+            _fortuneBig = mode === 'adv';
+            if (_fortuneBig) {
+                const dice = [0, 0].map(() => ({ v: Math.floor(Math.random() * 6) + 1, kept: true, s: 6 }));
+                return { dice, nat: dice[0].v + dice[1].v, big: true };
+            }
+            const n = mode === 'dis' ? 3 : 2;
+            const dice = Array.from({ length: n }, () => ({ v: d4(), kept: true, s: 4 }));
             if (n === 3) {
                 const order = dice.map((d, i) => i).sort((a, b) => dice[a].v - dice[b].v);
-                dice[mode === 'adv' ? order[0] : order[2]].kept = false;
+                dice[order[2]].kept = false;
             }
             return { dice, nat: dice.filter(d => d.kept).reduce((s, d) => s + d.v, 0) };
         }
@@ -6468,17 +6479,18 @@
             return { ...f, bonus, trained: false, mode, total: f.nat + bonus };
         }
 
-        // Répartition exacte de la somme gardée (2d4, ou 3d4 en avantage / désavantage)
+        // Répartition exacte de la somme gardée (2d4 ; 2d6 en avantage ; 3d4, 2 pires, en désavantage)
         const FORTUNE_DIST = (() => {
             const out = { normal: {}, adv: {}, dis: {} };
             for (let a = 1; a <= 4; a++) for (let b = 1; b <= 4; b++) {
                 out.normal[a + b] = (out.normal[a + b] || 0) + 1 / 16;
                 for (let c = 1; c <= 4; c++) {
                     const s = [a, b, c].sort((x, y) => x - y);
-                    out.adv[s[1] + s[2]] = (out.adv[s[1] + s[2]] || 0) + 1 / 64;
                     out.dis[s[0] + s[1]] = (out.dis[s[0] + s[1]] || 0) + 1 / 64;
                 }
             }
+            out.adv = {};
+            for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) out.adv[a + b] = (out.adv[a + b] || 0) + 1 / 36;   // avantage : 2d6
             return out;
         })();
         function successChance(bonus, dc, mode) {
@@ -6666,7 +6678,7 @@
                 const deg = degreeOf(m);
                 parts.push(`<div class="magnitude-status${m >= 0 ? '' : ' failure'}">DC ${dc} (${dcLabel(dc)}) · <strong>${deg}</strong> · marge ${m >= 0 ? '+' : '−'}${Math.abs(m)}</div>`);
             }
-            if (nat === NAT_TOP) parts.push(`<div class="magnitude-status">✦ Double 4 · <strong>Opportunité</strong> : le meilleur scénario ouvre un avantage en plus du résultat.</div>`);
+            if (natIsTop(nat)) parts.push(`<div class="magnitude-status">✦ Double ${_fortuneBig ? 6 : 4} · <strong>Opportunité</strong> : le meilleur scénario ouvre un avantage en plus du résultat.</div>`);
             if (nat === NAT_LOW) parts.push(`<div class="magnitude-status failure">▼ Double 1 · <strong>Complication</strong> : le pire scénario laisse une trace, même en cas de réussite.</div>`);
             return parts.join('');
         }
@@ -6701,7 +6713,7 @@
                 dc,
                 mode,
                 total,
-                subtitle: `${skill.name} (${attrLabel}) · ${skillLevel.name} | 2d4 ${fmtMod(chk.bonus)}`
+                subtitle: `${skill.name} (${attrLabel}) · ${skillLevel.name} | ${fortuneLabel()} ${fmtMod(chk.bonus)}`
             };
 
             displaySimpleResult({
@@ -6764,7 +6776,7 @@
             const simplePower = document.getElementById('result-power');
             if (simplePower) simplePower.style.display = 'none';
             document.getElementById('result-total').textContent = data.total;
-            document.getElementById('result-total').title = `2d4 ${data.check.nat} ${fmtMod(data.check.bonus)}`;
+            document.getElementById('result-total').title = `${fortuneLabel()} ${data.check.nat} ${fmtMod(data.check.bonus)}`;
 
             document.getElementById('result-overlay').classList.add('active');
         }
@@ -6980,6 +6992,13 @@
             return sh.tiers.map(t => 'd' + ABYSS_TIERS[t].size).join(' + ') + (sh.surcharge ? ` + ${sh.surcharge}` : '');
         }
         function rollAbyss(M, mode, emotion) {
+            if ((M || 0) <= 0) {
+                _fortuneBig = mode === 'adv';
+                if (_fortuneBig) {
+                    const dice = [0, 0].map(() => { const v = Math.floor(Math.random() * 6) + 1; return { tier: 0, size: 6, face: v, v, kept: true, mark: null }; });
+                    return { dice, nat: dice[0].v + dice[1].v, surcharge: 0, emoFlat: 0, M: 0, mode, emotion: false, abyss: 0, big: true, label: '2d6' };
+                }
+            }
             if ((M || 0) > 0) {
                 const emo = !!emotion, lvl = 0;
                 const KMAP = { one: 'abyss', miss: 'vide', hit: 'hit', ten: 'res' };
@@ -8122,7 +8141,7 @@
             if (!hasSkill && Math.min(requested, cap) + bonusDice <= 0) { showNotification('⚠ Choisis une Magnitude, ou une compétence'); return; }
 
             _aeqPair = { v: verbLevel(pair.verbId), t: targetLevel(pair.targetId) };   // les d12 se lisent sur le niveau du verbe et de la cible
-            const out = castAbyss({ requested, bonusDice, emotion, mode: 'normal', cap, verbId: pair.verbId, targetId: pair.targetId });
+            const out = castAbyss({ requested, bonusDice, emotion, mode: (Math.min(requested, cap) + bonusDice > 0) ? 'normal' : mode, cap, verbId: pair.verbId, targetId: pair.targetId });
             // Zone ou plusieurs cibles : le surcoût se paie dans la même ressource que le sort
             {
                 const zb = document.getElementById('hybrid-zone');
@@ -8189,12 +8208,12 @@
                     private: isPrivateRoll(), mode,
                     total, totalLabel: hasSkill ? 'résultat' : 'Valeur d\'effet', dc,
                     groups: sk ? [
-                        { label: '2d4', dice: sk.dice.map(d => ({ s: 4, v: d.v, t: d.kept === false ? 'x' : 'n' })), terms: [bridgeSigned(cb), `+${P} Puissance`] },
+                        { label: sk.big ? '2d6' : '2d4', dice: sk.dice.map(d => ({ s: d.size || 4, v: d.v, t: d.kept === false ? 'x' : 'n' })), terms: [bridgeSigned(cb), `+${P} Puissance`] },
                         { label: r.label, dice: r.dice.map(d => ({ s: d.size, v: d.v, t: d.kept === false ? 'x' : d.v < 0 ? 'a' : d.size > 4 ? 'm' : 'n' })),
                           terms: [r.surcharge ? `+${r.surcharge} surcharge` : '', r.emoFlat ? `+${r.emoFlat} émotion` : '', '−5'].filter(Boolean) }
                     ] : [{
-                        label: magic ? r.label : '2d4',
-                        dice: r.dice.map(d => ({ s: magic ? d.size : 4, v: d.v, t: d.kept === false ? 'x' : d.v < 0 ? 'a' : (magic && d.size > 4) ? 'm' : 'n' })),
+                        label: magic ? r.label : r.big ? '2d6' : '2d4',
+                        dice: r.dice.map(d => ({ s: magic ? d.size : (d.size || 4), v: d.v, t: d.kept === false ? 'x' : d.v < 0 ? 'a' : (magic && d.size > 4) ? 'm' : 'n' })),
                         terms
                     }],
                     stats: magic ? [{ l: 'Puissance', v: P, hi: true }, { l: 'Valeur d\'effet', v: effect }] : [],
@@ -9230,10 +9249,10 @@
             let lines = [text];
             if (details) {
                 let detailParts = [];
-                if (details.nat) detailParts.push(`2d4 ${details.nat} ${fmtMod(details.checkBonus || 0)} · ${scenarioOf(details.nat).label}`);
+                if (details.nat) detailParts.push(`${fortuneLabel()} ${details.nat} ${fmtMod(details.checkBonus || 0)} · ${scenarioOf(details.nat).label}`);
                 else if (details.magic && !details.magic.pure) detailParts.push(`dés ${details.diceSum} ${fmtMod(details.checkBonus || 0)}`);
                 if (details.mode && details.mode !== 'normal') detailParts.push(CIRC_LABEL[details.mode]);
-                if (details.nat === NAT_TOP) detailParts.push('✦ Opportunité');
+                if (natIsTop(details.nat)) detailParts.push('✦ Opportunité');
                 if (details.nat === NAT_LOW) detailParts.push('▼ Complication');
                 if (details.dc) {
                     const app = details.magic ? total : (details.application ?? total);
@@ -9320,15 +9339,15 @@
         const bridgePlain = t => String(t || '').replace(/\*\*|__|\*/g, '').trim();
         function bridgeCheckGroup(chk, terms) {
             return {
-                label: chk.dice.length > 2 ? '3d4' : '2d4',
-                dice: chk.dice.map(d => ({ s: 4, v: d.v, t: d.kept === false ? 'x' : 'n' })),
+                label: chk.big ? '2d6' : chk.dice.length > 2 ? '3d4' : '2d4',
+                dice: chk.dice.map(d => ({ s: d.s || 4, v: d.v, t: d.kept === false ? 'x' : 'n' })),
                 terms: [bridgeSigned(chk.bonus)].concat(terms || [])
             };
         }
         function bridgeNat(nat) {
             return {
                 scenario: scenarioOf(nat).label,
-                event: nat === NAT_TOP ? 'Opportunité' : nat === NAT_LOW ? 'Complication' : null
+                event: natIsTop(nat) ? 'Opportunité' : nat === NAT_LOW ? 'Complication' : null
             };
         }
         function bridgeRoll(card) {
