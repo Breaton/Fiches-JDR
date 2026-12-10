@@ -4499,7 +4499,7 @@
                             <!-- Qi partagé -->
                             <div id="qi-perso-block" class="qi-perso" style="display:none;">
                                 <div class="qi-perso-head">
-                                    <span class="qi-perso-name">☯ Qi partagé</span>
+                                    <span class="qi-perso-name">☯ Qi des jumelles</span>
                                     <button class="qi-perso-refresh" onclick="qiPull()"
                                         title="Relire depuis GitHub">↻</button>
                                 </div>
@@ -4885,7 +4885,7 @@
                 <div class="ctx-panel qi-panel" id="qi-panel" style="display:none;">
                     <div class="ctx-panel-title"
                         style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                        <span>☯ Qi partagé</span>
+                        <span>☯ Qi des jumelles</span>
                         <button class="qi-refresh" onclick="qiPull()" title="Relire depuis GitHub">↻</button>
                     </div>
                     <div class="ctx-panel-body">
@@ -6859,8 +6859,7 @@
 
         // Ajustement manuel du maximum de réserve (override)
         function getReserveMaxBase() {
-            // La réserve de Yue ne sert qu'au drain : elle suit ce couple
-            const lvl = qiRole() === 'yue' ? magnitudeMax('absorber', 'vie') : bestPair().cap;
+            const lvl = bestPair().cap;
             if (lvl <= 0) return 0;
             return RESERVE_PER_MAGNITUDE * lvl;
         }
@@ -7087,7 +7086,7 @@
             const energyPaid = plan ? plan.energy : Math.max(0, Math.min(want, getReserveLeft()));
             const qiPaid = plan ? plan.qi : 0;
             const paid = energyPaid + qiPaid;
-            if (paid < want) showNotification(plan ? `⚠ Qi ou réserve insuffisants : Magnitude payée ramenée à ${paid}` : `⚠ Réserve : Magnitude payée ramenée à ${paid}`);
+            if (paid < want) showNotification(plan && plan.noToken ? `⚠ Aucun jeton de Qi : soin ramené à Magnitude ${paid}` : `⚠ Réserve : Magnitude payée ramenée à ${paid}`);
             let M = paid + Math.max(0, bonusDice || 0);
             const emoBonus = (emotion && M > 0) ? ABYSS_EMOTION_BONUS : 0;
             M += emoBonus;
@@ -7095,16 +7094,15 @@
             r.paid = paid; r.emoBonus = emoBonus; r.energyPaid = energyPaid; r.qiPaid = qiPaid;
             if (energyPaid) spendReserve(energyPaid);
             const qiNotes = [];
-            if (qiPaid) { qiSpend(qiPaid); qiNotes.push(`☯ −${qiPaid} Qi`); }
+            if (plan && plan.jeton && paid > 0) { qiSpend(plan.jeton); qiNotes.push(`☯ −1 jeton (${qiAvailable()}/${QI_TOKENS_MAX})`); }
             if (M <= 0) return { r, M: 0, P: 0, plan, qiNotes };
             const P = Math.max(0, r.nat + r.emoFlat);   // somme des d12 de magie (+1 en émotion), plancher 0
-            // Drain de Yue : la vie prise remplit le pool
+            // Drain de Yue : une part de la vie prise lui revient en énergie, le reste remplit la jauge de Shu
             if (plan && plan.role === 'yue' && plan.siphon) {
-                const gain = Math.ceil(P / 2);
-                if (gain > 0) {
-                    const h = qiGain(gain);
-                    qiNotes.push(`☯ Drain : +${h.gained} Qi` + (h.lost ? ` (${h.lost} perdu${h.lost > 1 ? 's' : ''}, pool plein)` : ''));
-                } else qiNotes.push('☯ Drain sans prise : aucun Qi');
+                const back = Math.min(Math.ceil(P / 2), appState.magic.reserveUsed || 0);
+                if (back > 0) { adjustReserve(back); qiNotes.push(`⚡ +${back} énergie`); }
+                if (P > 0) qiNotes.push(qiDrainText(qiDrain(P), P));
+                else qiNotes.push('☯ Drain sans prise');
             }
             lastMagicRoll = { puissance: P, dice: M, fuel: plan && plan.yueQi ? 'qi' : 'energy' };
             return { r, M, P, plan, qiNotes };
@@ -8136,7 +8134,7 @@
             const plan0 = qiRole() ? planMagic({ requested, cap, verbId: pair.verbId, targetId: pair.targetId }) : null;
             const canPay = plan0 ? plan0.paid : Math.min(requested, cap, getReserveLeft());
             if (requested > 0 && canPay <= 0 && bonusDice <= 0) {
-                showNotification(plan0 && plan0.yueQi ? '⚠ Plus de Qi : il faut drainer' : '⚠ Réserve magique épuisée'); return;
+                showNotification('⚠ Réserve magique épuisée'); return;
             }
             if (!hasSkill && Math.min(requested, cap) + bonusDice <= 0) { showNotification('⚠ Choisis une Magnitude, ou une compétence'); return; }
 
@@ -8419,21 +8417,20 @@
         }
 
         // ===== QI DES JUMELLES (Shu & Yue) =====
-        // Shu et Yue partagent un même corps, donc un seul pool de Qi, synchronisé par GitHub.
-        // L'énergie fait les petites choses, le Qi les grandes :
-        //  · Yue : son énergie sert au drain (Absorber × Vie) ; chaque drain rend ⌈Puissance ÷ 2⌉ Qi,
-        //    une mort bue +5. Ses autres sorts (se renforcer, se soigner) se paient entièrement en Qi.
-        //  · Shu : un soin (Restaurer) se paie en énergie jusqu'à Magnitude 2 ; chaque point au-delà en Qi.
-        //    Ses autres sorts se lancent en énergie seule. Elle ne peut pas soigner leur propre corps.
-        // Pool : 10 au maximum, le trop-plein est perdu. Tombée de la nuit : −2 Qi.
+        // Shu et Yue partagent un même corps. Toutes deux lancent leurs sorts en énergie, comme tout le monde.
+        //  · Yue : un drain (Absorber × Vie) rend ⌈Puissance ÷ 2⌉ énergie à Yue, et chaque point de
+        //    Puissance drainé remplit la jauge. 5 points = 1 jeton de Qi. Une mort bue : +5 à la jauge.
+        //  · Shu : un soin (Restaurer) au-delà de Magnitude 2 coûte 1 jeton, en plus de l'énergie.
+        // 2 jetons au maximum, sans durée. Jauge et jetons sont partagés par GitHub.
         const QI_PATH = `${GH_CFG.dir}/shared/qi_pool.json`;
-        const QI_NIGHTFALL_LOSS = 2;   // à la tombée de la nuit
-        const QI_MAX = 10;             // contenance du corps : le trop-plein est perdu
-        const QI_HEAL_ENERGY_CAP = 2;  // Shu : l'énergie paie un soin jusqu'à Magnitude 2
-        const QI_DEATH_BONUS = 5;      // une mort bue
+        const QI_GAUGE = 5;            // points de drain pour un jeton
+        const QI_TOKENS_MAX = 2;       // jetons au maximum
+        const QI_MAX = QI_TOKENS_MAX;  // compatibilité (affichages)
+        const QI_HEAL_FREE = 2;        // Shu : soin sans jeton jusqu'à Magnitude 2
+        const QI_DEATH_BONUS = 5;      // une mort bue : points de jauge
         let qiSha = null;
         let qiBusy = false;
-        let qiRemote = { qi: 0 };              // dernier état lu sur GitHub
+        let qiRemote = { jauge: 0, jetons: 0 };              // dernier état lu sur GitHub
         let qiPending = [];                                 // opérations locales pas encore écrites
 
         function qiApi() {
@@ -8468,22 +8465,35 @@
             return verbId === 'absorber' && targetId === 'vie';
         }
 
-        function qiCap() { return QI_MAX; }
+        function qiCap() { return QI_TOKENS_MAX; }
+
+        // Jetons au maximum : la jauge retombe à 0 et ce qui est drainé est perdu
+        function qiNormalize(s) {
+            s.jetons = Math.min(QI_TOKENS_MAX, Math.max(0, s.jetons));
+            s.jauge = Math.max(0, s.jauge);
+            while (s.jauge >= QI_GAUGE && s.jetons < QI_TOKENS_MAX) { s.jauge -= QI_GAUGE; s.jetons++; }
+            if (s.jetons >= QI_TOKENS_MAX) s.jauge = 0;
+            return s;
+        }
 
         function qiApplyOps(state, ops) {
-            const s = { qi: Math.min(QI_MAX, Math.max(0, state.qi || 0)), cap: QI_MAX };
+            const s = qiNormalize({ jauge: parseInt(state.jauge) || 0, jetons: parseInt(state.jetons) || 0 });
             ops.forEach(op => {
-                if (op.k === 'qi') s.qi = Math.min(QI_MAX, Math.max(0, s.qi + op.n));
+                if (op.k === 'drain' || op.k === 'jauge') s.jauge += op.n;
+                else if (op.k === 'jeton' || op.k === 'qi') s.jetons += op.n;
+                qiNormalize(s);
             });
+            s.cap = QI_TOKENS_MAX;
+            s.qi = s.jetons;
             return s;
         }
 
         function qiState() { return qiApplyOps(qiRemote, qiPending); }
-        function qiAvailable() { return qiState().qi; }
+        function qiAvailable() { return qiState().jetons; }
 
         function syncQiMirror() {
             const s = qiState();
-            appState.qiPool = s.qi;
+            appState.qiPool = s.jetons;
         }
 
         function qiQueue(op) {
@@ -8494,24 +8504,21 @@
             scheduleQiPush();
         }
 
-        function qiSpend(n) { if (n > 0) qiQueue({ k: 'qi', n: -n }); }
+        function qiSpend(n) { if (n > 0) qiQueue({ k: 'jeton', n: -n }); }
 
-        // Ajoute du Qi ; ce qui dépasse la contenance est perdu
-        function qiGain(n) {
-            const s = qiState();
-            const cap = qiCap();
-            const room = Math.max(0, cap - s.qi);
-            const gained = Math.min(n, room);
-            qiQueue({ k: 'qi', n });
-            return { gained, lost: n - gained };
+        // Points de drain : la jauge se convertit en jetons
+        function qiDrain(n) {
+            const before = qiState();
+            qiQueue({ k: 'drain', n });
+            const after = qiState();
+            return { tokens: after.jetons - before.jetons, jauge: after.jauge, jetons: after.jetons, full: before.jetons >= QI_TOKENS_MAX };
         }
+        function qiGain(n) { return qiDrain(n); }
 
-        function qiNightfall() {
-            if (!confirm(`Tombée de la nuit : le pool perd ${QI_NIGHTFALL_LOSS} Qi.\nUne seule fois par nuit, sur une seule des deux fiches.`)) return;
-            const before = qiAvailable();
-            qiQueue({ k: 'qi', n: -QI_NIGHTFALL_LOSS });
-            showNotification(`🌙 La nuit tombe : −${Math.min(before, QI_NIGHTFALL_LOSS)} Qi`);
-            bridgeEmit('event', { icon: '🌙', text: `la nuit tombe · −${Math.min(before, QI_NIGHTFALL_LOSS)} Qi`, private: false, res: bridgeResources() });
+        function qiDrainText(h, n) {
+            if (h.full && h.tokens === 0) return `☯ Jetons pleins (${QI_TOKENS_MAX}/${QI_TOKENS_MAX}) : ${n} point${n > 1 ? 's' : ''} de jauge perdu${n > 1 ? 's' : ''}`;
+            return `☯ +${n} jauge` + (h.tokens > 0 ? ` · ${h.tokens > 1 ? h.tokens + ' jetons' : '1 jeton'} pour Shu` : '')
+                + (h.jetons >= QI_TOKENS_MAX ? ` (jetons pleins, le reste est perdu)` : ` (${h.jetons}/${QI_TOKENS_MAX} jetons, jauge ${h.jauge}/${QI_GAUGE})`);
         }
 
         function setQiStatus(msg) {
@@ -8531,30 +8538,32 @@
             const cap = qiCap();
             const role = qiRole();
             document.querySelectorAll('#qi-value, #qi-value-perso').forEach(el =>
-                el.innerHTML = `${s.qi}<span class="qi-cap">/${cap}</span>`);
+                el.innerHTML = `${s.jetons}<span class="qi-cap">/${cap} jetons</span>`);
 
-            const cycle = `<div class="qi-cycle-row">
-                <button class="qi-btn" onclick="qiNightfall()" title="Le Qi se dissipe à la nuit tombée">🌙 Tombée de la nuit −${QI_NIGHTFALL_LOSS}</button>
+            const cycle = `<div class="qi-cycle-row" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span style="font-size:0.78rem;font-weight:600;">Jauge de drain ${s.jauge}/${QI_GAUGE}</span>
+                <button class="qi-step" onclick="qiAdjustGauge(-1)" title="Retirer un point de jauge">−</button>
+                <button class="qi-step" onclick="qiAdjustGauge(1)" title="Ajouter un point de jauge">+</button>
             </div>`;
             document.querySelectorAll('#qi-cycle, #qi-cycle-perso').forEach(el => el.innerHTML = cycle);
 
             const note = document.getElementById('qi-note');
             if (note) note.textContent = role === 'yue'
-                ? 'Ton énergie ne sert qu\'au drain (Absorber × Vie) : chaque drain rend ⌈Puissance ÷ 2⌉ Qi, une mort bue +5. Te renforcer et te soigner se paie entièrement en Qi.'
+                ? `Tes sorts se paient en énergie. Un drain (Absorber × Vie) te rend ⌈Puissance ÷ 2⌉ énergie, et sa Puissance remplit la jauge : ${QI_GAUGE} points = 1 jeton pour Shu. Une mort bue : +${QI_DEATH_BONUS} à la jauge. Quand Shu a ses ${QI_TOKENS_MAX} jetons, ce qui est drainé est perdu.`
                 : role === 'shuhui'
-                    ? 'Un soin (Restaurer) se paie en énergie jusqu\'à Magnitude 2 ; chaque point au-delà se paie en Qi. Tes autres sorts se lancent en énergie seule.'
+                    ? `Tes sorts se paient en énergie. Un soin (Restaurer) au-delà de Magnitude ${QI_HEAL_FREE} coûte en plus 1 jeton. Les jetons viennent des drains de Yue (${QI_TOKENS_MAX} au maximum, sans durée).`
                     : 'Commun à Shu et Yue.';
         }
 
         async function qiFetchRemote(token) {
             const res = await fetch(`${qiApi()}?ref=${GH_CFG.branch}&t=${Date.now()}`, { headers: qiHeaders(token), cache: 'no-store' });
-            if (res.status === 404) return { sha: null, data: { qi: 0 } };
+            if (res.status === 404) return { sha: null, data: { jauge: 0, jetons: 0 } };
             if (!res.ok) throw new Error('HTTP ' + res.status);
             const j = await res.json();
             const d = JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g, '')))));
             return {
                 sha: j.sha,
-                data: { qi: Math.min(QI_MAX, Math.max(0, parseInt(d.qi) || 0)) }
+                data: qiApplyOps(d, [])
             };
         }
 
@@ -8608,7 +8617,7 @@
                         method: 'PUT',
                         headers: qiHeaders(token),
                         body: JSON.stringify({
-                            message: `qi ${next.qi} · ${by}`,
+                            message: `qi ${next.jetons} jetons, jauge ${next.jauge} · ${by}`,
                             content, branch: GH_CFG.branch,
                             ...(r.sha ? { sha: r.sha } : {})
                         })
@@ -8641,46 +8650,46 @@
         }
 
         function qiAdjust(delta) {
-            qiQueue({ k: 'qi', n: delta });
+            qiQueue({ k: 'jeton', n: delta });
+        }
+
+        function qiAdjustGauge(delta) {
+            qiQueue({ k: 'jauge', n: delta });
         }
 
         // ── Comment un sort est financé ──
-        // Yue : drain en énergie, tout le reste en Qi. Shu : soin en énergie jusqu'à M2, au-delà en Qi.
+        // Tout en énergie. Shu : un soin au-delà de Magnitude 2 coûte en plus 1 jeton, sinon il est ramené à 2.
         function planMagic({ requested, cap, verbId, targetId }) {
             const role = qiRole();
             const siphon = isSiphonPair(verbId, targetId);
             const heal = role === 'shuhui' && verbId === 'restaurer';
-            const yueQi = role === 'yue' && !siphon;
             const want = Math.max(0, Math.min(requested || 0, cap || 0));
-            const qiLeft = role ? qiAvailable() : 0;
-            let energy = 0, qi = 0;
-            if (yueQi) qi = Math.min(want, qiLeft);
-            else if (heal) {
-                energy = Math.min(want, QI_HEAL_ENERGY_CAP, getReserveLeft());
-                qi = Math.min(Math.max(0, want - QI_HEAL_ENERGY_CAP), qiLeft);
-                if (energy < Math.min(want, QI_HEAL_ENERGY_CAP)) qi = 0;   // sans la base en énergie, pas de supplément
-            } else energy = Math.min(want, getReserveLeft());
-            return { role, siphon, heal, yueQi, want, energy, qi, paid: energy + qi };
+            let energy = Math.min(want, getReserveLeft());
+            let jeton = 0, noToken = false;
+            if (heal && energy > QI_HEAL_FREE) {
+                if (qiAvailable() >= 1) jeton = 1;
+                else { energy = QI_HEAL_FREE; noToken = true; }
+            }
+            return { role, siphon, heal, yueQi: false, want, energy, qi: 0, jeton, noToken, paid: energy };
         }
 
         // Ligne d'aide affichée sous les champs de magie
         function planInfoHtml(plan) {
             if (!plan || !plan.role) return '';
+            const st = qiState();
             let t = '';
-            if (plan.yueQi) t = `☯ Payé en Qi : ${plan.qi}/${plan.want} (pool ${qiAvailable()}/${QI_MAX})`;
-            else if (plan.siphon && plan.role === 'yue') t = `☯ Drain : payé en énergie, rend ⌈Puissance ÷ 2⌉ Qi (pool ${qiAvailable()}/${QI_MAX})`;
-            else if (plan.heal) t = `✚ Soin : ${QI_HEAL_ENERGY_CAP} max en énergie, la suite en Qi`
-                + (plan.want > QI_HEAL_ENERGY_CAP ? ` · ${plan.energy} énergie + ${plan.qi} Qi` : '') + ` (pool ${qiAvailable()}/${QI_MAX})`;
-            else if (plan.role === 'shuhui') t = 'Sort hors soin : énergie seule';
+            if (plan.siphon && plan.role === 'yue') t = `☯ Drain : rend ⌈Puissance ÷ 2⌉ énergie, la Puissance remplit la jauge (${st.jauge}/${QI_GAUGE}, ${st.jetons}/${QI_TOKENS_MAX} jetons)`;
+            else if (plan.heal) t = `✚ Soin : au-delà de Magnitude ${QI_HEAL_FREE}, 1 jeton en plus (${st.jetons}/${QI_TOKENS_MAX})`
+                + (plan.jeton ? ' · ce soin coûte 1 jeton' : '') + (plan.noToken ? ' · aucun jeton : soin ramené à Magnitude ' + QI_HEAL_FREE : '');
             const short = plan.paid < plan.want ? ` · <span style="color:var(--vitality-red)">Magnitude ramenée à ${plan.paid}</span>` : '';
-            return t ? `<br><span style="color:#085041;font-weight:600;">${t}</span>${short}` : '';
+            return t ? `<br><span style="color:#085041;font-weight:600;">${t}</span>${short}` : (short ? '<br>' + short : '');
         }
 
         // Bloc de mise à mort, proposé après un drain de Yue
         function killBlockHtml() {
             return `<div class="qi-kill" id="qi-kill">
                 <div class="qi-kill-title">☠ La cible meurt ?</div>
-                <div class="qi-kill-sub">Yue boit la mort : +${QI_DEATH_BONUS} Qi. Ce qui dépasse ${QI_MAX} est perdu.</div>
+                <div class="qi-kill-sub">Yue boit la mort : +${QI_DEATH_BONUS} à la jauge de drain (1 jeton pour Shu, perdu si elle en a déjà ${QI_TOKENS_MAX}).</div>
                 <div class="qi-kill-row">
                     <button class="qi-btn kill" onclick="drinkDeath()">Boire la mort</button>
                 </div>
@@ -8688,13 +8697,12 @@
         }
 
         function drinkDeath() {
-            const h = qiGain(QI_DEATH_BONUS);
+            const h = qiDrain(QI_DEATH_BONUS);
+            const txt = qiDrainText(h, QI_DEATH_BONUS);
             const block = document.getElementById('qi-kill');
-            if (block) block.innerHTML = `<div class="qi-kill-title">☠ Mort bue : +${h.gained} Qi`
-                + (h.lost ? ` (${h.lost} perdu${h.lost > 1 ? 's' : ''}, pool plein)` : '') + `</div>`;
-            showNotification(`☠ Mort bue : +${h.gained} Qi`);
-            bridgeEmit('event', { icon: '☠', text: `boit la mort · +${h.gained} Qi` + (h.lost ? ` (${h.lost} perdu${h.lost > 1 ? 's' : ''}, pool plein)` : ''),
-                private: isPrivateRoll(), res: bridgeResources() });
+            if (block) block.innerHTML = `<div class="qi-kill-title">☠ Mort bue · ${txt}</div>`;
+            showNotification(`☠ Mort bue · ${txt}`);
+            bridgeEmit('event', { icon: '☠', text: `boit la mort · ${txt}`, private: isPrivateRoll(), res: bridgeResources() });
             if (!isPrivateRoll()) {
                 const name = appState.profile.name || 'Yue';
                 fetch(DISCORD_WEBHOOK_URL, {
@@ -8702,10 +8710,7 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         username: name,
-                        embeds: [{
-                            description: `☠ **${name} boit la mort** · +${h.gained} Qi` + (h.lost ? ` (${h.lost} perdu(s), pool plein)` : ''),
-                            color: 0x501313, author: { name }
-                        }]
+                        embeds: [{ description: `☠ **${name} boit la mort** · ${txt}`, color: 0x501313, author: { name } }]
                     })
                 }).catch(() => { });
             }
@@ -9438,7 +9443,7 @@
         // Ressources affichées sur les jetons : énergie, et Qi partagé pour Shu et Yue
         function bridgeResources() {
             const res = { energie: [getReserveLeft(), getReserveMax()] };
-            if (appState.qiShared) res.qi = [qiAvailable(), QI_MAX];
+            if (appState.qiShared) { const q = qiState(); res.qi = [q.jetons, QI_TOKENS_MAX]; res.jauge = [q.jauge, QI_GAUGE]; }
             return res;
         }
 
@@ -9528,7 +9533,7 @@
                 { id: 'magie', label: 'Magie', title: "Réserve d'énergie magique",
                   get: () => (typeof hasMagic === 'function' && !hasMagic()) ? null : [val('magic-reserve-val'), val('magic-reserve-max')],
                   dec: () => adjustReserve(-1), inc: () => adjustReserve(1), reset: () => resetReserve(), resetTitle: 'Repos : réserve pleine' },
-                { id: 'qi', label: 'Qi', title: 'Qi partagé de Shu et Yue',
+                { id: 'qi', label: 'Jetons', title: 'Jetons de Qi partagés de Shu et Yue',
                   get: () => { const p = $('qi-panel'); return (p && p.style.display !== 'none') ? [val('qi-value')] : null; } },
                 { id: 'foc', label: 'Focalisation', get: () => [val('focalisation-current'), val('focalisation-max')],
                   dec: () => modFocalisation(-1), inc: () => modFocalisation(1), reset: () => refillFocalisation(), resetTitle: 'Nouveau round' }
