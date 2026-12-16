@@ -3778,10 +3778,10 @@
             { id: 'presence', name: 'Charisme', short: 'CHA' },
             { id: 'endurance', name: 'Endurance', short: 'END' },
             { id: 'volonte', name: 'Volonté', short: 'VOL' },
-            { id: 'vivacite', name: 'Vivacité', short: 'VIV' },
+            { id: 'vivacite', name: 'Agilité', short: 'AGI' },
             { id: 'intuition', name: 'Intuition', short: 'ITU' },
             { id: 'precision', name: 'Finesse', short: 'FIN' },
-            { id: 'intelligence', name: 'Intelligence', short: 'INT' }
+            { id: 'intelligence', name: 'Raison', short: 'RAI' }
         ];
 
         // Attribut : niveau 1 à 8, bonus au jet = niveau − 4 (Commun = 0)
@@ -3834,7 +3834,7 @@
         const CLASS_CHARGE = { epsilon: 10, delta: 22, gamma: 34, beta: 46, alpha: 58, omega: 70 };
         // Pas de zone (ft par point de Puissance) selon la classe
         const CLASS_ZONE_STEP = { epsilon: 2.5, delta: 2.5, gamma: 5, beta: 10, alpha: 20, omega: 50 };
-        // Déplacement en pieds selon le niveau de Vivacité
+        // Déplacement en pieds selon le niveau de Agilité
         const VITESSE_TABLE = { 1: 10, 2: 15, 3: 20, 4: 30, 5: 35, 6: 40, 7: 50, 8: 60 };
 
         /* ---------- CLASSIFICATION ACI ---------- */
@@ -3904,18 +3904,18 @@
             ['Autorité', 'presence'],
             ['Combat', 'puissance'],
             ['Conduite', 'vivacite'],
+            ['Discipline', 'volonte'],
             ['Discrétion', 'vivacite'],
-            ['Dressage', 'presence'],
+            ['Dressage', 'intuition'],
             ['Éloquence', 'presence'],
             ['Érudition', 'intelligence'],
             ['Escamotage', 'precision'],
             ['Informatique', 'intelligence'],
             ['Ingénierie', 'intelligence'],
+            ['Investigation', 'intelligence'],
             ['Médecine', 'intelligence'],
-            ['Pilotage', 'precision'],
-            ['Recherche', 'intelligence'],
-            ['Résilience', 'endurance'],
-            ['Sagacité', 'intuition'],
+            ['Perspicacité', 'intuition'],
+            ['Pilotage', 'vivacite'],
             ['Science', 'intelligence'],
             ['Stratégie', 'intelligence'],
             ['Tir', 'precision'],
@@ -3979,6 +3979,54 @@
             buffs: [],
             notes: ''
         };
+
+
+        // ===== ATTRIBUTS AUTORISÉS PAR COMPÉTENCE (refonte décembre 2026) =====
+        // Un jet de compétence ne se fait que sur les attributs associés. Le premier est l'attribut par défaut.
+        // Les compétences personnalisées (hors grille) gardent tous les attributs.
+        const SKILL_ATTRS = {"Athlétisme": ["puissance", "vivacite", "endurance"], "Combat": ["puissance", "vivacite", "precision", "endurance"], "Tir": ["precision", "puissance"], "Discrétion": ["vivacite"], "Escamotage": ["precision"], "Autorité": ["presence", "puissance", "volonte"], "Éloquence": ["presence", "intelligence"], "Tromperie": ["presence"], "Perspicacité": ["intuition"], "Vigilance": ["intuition"], "Investigation": ["intelligence", "intuition", "precision"], "Érudition": ["intelligence"], "Médecine": ["intelligence", "precision"], "Apothicairerie": ["intelligence", "precision"], "Technologie": ["intelligence", "precision"], "Stratégie": ["intelligence"], "Art": ["presence", "precision", "vivacite"], "Dressage": ["intuition", "vivacite", "presence"], "Discipline": ["volonte", "intuition", "intelligence", "presence", "endurance"], "Informatique": ["intelligence", "precision"], "Ingénierie": ["intelligence", "precision"], "Science": ["intelligence"], "Pilotage": ["vivacite", "precision", "intuition"], "Conduite": ["vivacite", "intuition"]};
+        const SKILL_ATTRS_N = {"athletisme": ["puissance", "vivacite", "endurance"], "combat": ["puissance", "vivacite", "precision", "endurance"], "tir": ["precision", "puissance"], "discretion": ["vivacite"], "escamotage": ["precision"], "autorite": ["presence", "puissance", "volonte"], "eloquence": ["presence", "intelligence"], "tromperie": ["presence"], "perspicacite": ["intuition"], "vigilance": ["intuition"], "investigation": ["intelligence", "intuition", "precision"], "erudition": ["intelligence"], "medecine": ["intelligence", "precision"], "apothicairerie": ["intelligence", "precision"], "technologie": ["intelligence", "precision"], "strategie": ["intelligence"], "art": ["presence", "precision", "vivacite"], "dressage": ["intuition", "vivacite", "presence"], "discipline": ["volonte", "intuition", "intelligence", "presence", "endurance"], "informatique": ["intelligence", "precision"], "ingenierie": ["intelligence", "precision"], "science": ["intelligence"], "pilotage": ["vivacite", "precision", "intuition"], "conduite": ["vivacite", "intuition"]};
+        const SKILL_RENAMES = {"Sagacité": "Perspicacité", "Recherche": "Investigation", "Résilience": "Discipline"};
+        function _skN(s) { return (s || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); }
+        const SKILL_RENAMES_N = { sagacite: 'perspicacite', recherche: 'investigation', resilience: 'discipline' };
+        // Attributs autorisés pour une compétence (objet ou nom) ; null = tous
+        function skillAllowedAttrs(skill) {
+            if (!skill) return null;
+            const names = typeof skill === 'string' ? [skill] : [skill.baseName, skill.name];
+            for (const raw of names) {
+                if (!raw) continue;
+                let k = _skN(raw); k = SKILL_RENAMES_N[k] || k;
+                if (SKILL_ATTRS_N[k]) return SKILL_ATTRS_N[k];
+                if (typeof getBaseSkillName === 'function') {
+                    const b = getBaseSkillName(raw);
+                    if (b) { let kb = _skN(b); kb = SKILL_RENAMES_N[kb] || kb; if (SKILL_ATTRS_N[kb]) return SKILL_ATTRS_N[kb]; }
+                }
+            }
+            return null;
+        }
+        function skillAttrAllowed(skill, attr) { const a = skillAllowedAttrs(skill); return !a || a.includes(attr); }
+        function skillFirstAttr(skill) { const a = skillAllowedAttrs(skill); return a ? a[0] : null; }
+        // Anciennes sauvegardes : Sagacité, Recherche et Résilience prennent leur nouveau nom
+        function migrateSkillNames(list) {
+            (list || []).forEach(s => {
+                if (!s) return;
+                if (SKILL_RENAMES[s.name]) s.name = SKILL_RENAMES[s.name];
+                if (SKILL_RENAMES[s.baseName]) s.baseName = SKILL_RENAMES[s.baseName];
+            });
+            return list;
+        }
+        // Restreint un <select> d'attributs à ceux de la compétence, et corrige la valeur si besoin
+        function filterAttrSelect(sel, skill) {
+            if (!sel) return;
+            const allowed = skillAllowedAttrs(skill);
+            [...sel.options].forEach(o => {
+                if (!o.value) return;
+                const ok = !allowed || allowed.includes(o.value);
+                o.disabled = !ok; o.hidden = !ok;
+            });
+            if (allowed && sel.value && !allowed.includes(sel.value)) sel.value = allowed[0];
+            if (allowed && !sel.value) sel.value = allowed[0];
+        }
 
         function initData() {
             appState.skills = DEFAULT_SKILLS.map(([name, attr], i) => ({
@@ -4544,8 +4592,9 @@
         function cycleSkillAttr(id) {
             const sk = appState.skills.find(s => s.id === id);
             if (!sk) return;
-            const i = ATTRIBUTES.findIndex(a => a.id === sk.attr);
-            sk.attr = ATTRIBUTES[(i + 1) % ATTRIBUTES.length].id;
+            const pool = skillAllowedAttrs(sk) || ATTRIBUTES.map(a => a.id);
+            const i = pool.indexOf(sk.attr);
+            sk.attr = pool[(i + 1) % pool.length];
             renderSkills(); renderPassives(); refreshRollUI();
         }
 
@@ -4805,7 +4854,7 @@
             const val = document.getElementById('vitesse-val');
             if (val) val.textContent = base + bonus;
             const det = document.getElementById('vitesse-detail');
-            if (det) det.textContent = `Vivacité ${getAttributeLevel(lv).name} · base ${base}` + (bonus ? ` + ${bonus}` : '');
+            if (det) det.textContent = `Agilité ${getAttributeLevel(lv).name} · base ${base}` + (bonus ? ` + ${bonus}` : '');
             const inp = document.getElementById('vitesse-bonus');
             if (inp) inp.value = bonus;
         }
@@ -5208,6 +5257,10 @@
                 fillSelect(id, ATTRIBUTES, 'id', a => `${a.name}`));
             ['s-skill', 'c-skill'].forEach(id =>
                 fillSelect(id, appState.skills, 'id', s => `${s.name} · ${getSkillLevel(s.level).name}`));
+            [['s-attr', 's-skill'], ['c-sattr', 'c-skill']].forEach(([a, k]) => {
+                const kv = (document.getElementById(k) || {}).value;
+                filterAttrSelect(document.getElementById(a), appState.skills.find(s => s.id === kv) || null);
+            });
             ['p-vector', 'c-vector'].forEach(id =>
                 fillSelect(id, openVectors(), 'id', v => `${v.glyph} ${v.name} · ${getClearance(v.level).name}`,
                     'Aucun vecteur habilité'));
@@ -6175,8 +6228,10 @@
             delete f.ref; delete f.webhook;
             // Dossiers antérieurs : l'appartenance au référentiel se déduit du nom.
             const baseNames = new Set(DEFAULT_SKILLS.map(([n]) => n));
+            migrateSkillNames(appState.skills);
             if (Array.isArray(appState.skills))
                 appState.skills.forEach(sk => {
+                    if (sk && !skillAttrAllowed(sk, sk.attr)) sk.attr = skillFirstAttr(sk);
                     if (sk && typeof sk.custom !== 'boolean') sk.custom = !baseNames.has(sk.name);
                     // Le niveau « Aucune » (0) n'existe plus : Inapte est le plancher
                     if (sk) sk.level = Math.max(1, Math.min(8, parseInt(sk.level) || 1));
@@ -6588,7 +6643,7 @@
             mcRender(); mcSave();
         }
 
-        // ── Concentration : jet de Résilience avec l'attribut de lancement ──
+        // ── Concentration : jet de Discipline avec l'attribut de lancement ──
         function mcConcentration() {
             const loss = Math.max(0, parseInt((document.getElementById('mc-conc-loss') || {}).value) || 0);
             if (!loss) return;
@@ -6597,16 +6652,17 @@
             const dc = mcConcDC(loss);
             const c = mcCfg();
             const lines = [], lost = [];
-            // Résilience si le personnage l'a, avec l'attribut qui a lancé le sort
-            const sk = (appState.skills || []).find(x => /r[ée]silience/i.test((x && (x.baseName || x.name)) || ''));
+            // Discipline si le personnage l'a, avec l'attribut qui a lancé le sort
+            const sk = (appState.skills || []).find(x => /discipline|r[ée]silience/i.test((x && (x.baseName || x.name)) || ''));
             const skB = sk ? skillMod(sk.level) : 0;
             const sg = v => `${v >= 0 ? '+' : '−'} ${Math.abs(v)}`;
             held.forEach(e => {
-                const av = appState.attributes[e.attr] || 4;
+                const ca = skillAttrAllowed('Discipline', e.attr) ? e.attr : 'volonte';
+                const av = appState.attributes[ca] || 4;
                 const f = rollFortune('normal');
                 const tot = f.nat + attrMod(av) + skB;
                 const ok = tot >= dc;
-                lines.push(`${ok ? '✓' : '✕'} ${mcEsc(e.name)} : 2d4 ${f.nat} ${sg(attrMod(av))} (${mcEsc(c.attrName ? c.attrName(e.attr) : e.attr)})${sk ? ` ${sg(skB)} (Résilience)` : ''} = <b>${tot}</b>`);
+                lines.push(`${ok ? '✓' : '✕'} ${mcEsc(e.name)} : 2d4 ${f.nat} ${sg(attrMod(av))} (${mcEsc(c.attrName ? c.attrName(ca) : ca)})${sk ? ` ${sg(skB)} (Discipline)` : ''} = <b>${tot}</b>`);
                 if (!ok) lost.push(e);
             });
             if (lost.length) { const ids = lost.map(e => e.id); mcState().effects = mcState().effects.filter(e => !ids.includes(e.id)); mcFocSync(); }
@@ -6801,7 +6857,7 @@
                 <div class="mc-help" id="mc-rules">
                     <p><b>Garde</b> : utiliser une action pour se concentrer sur sa défense, permet d'utiliser la Puissance du sort sur chacune des confrontations défensives jusqu'au début du prochain tour.</p>
                     <p><b>Buff ou débilitation</b> : applique la moitié de la Puissance, jusqu'au début du prochain tour du personnage pour un buff, mais jusqu'à ce qu'elle soit retirée pour une débilitation.</p>
-                    <p class="mc-tenu">* Version tenue : immobilise un point de focalisation. ⌊P÷2⌋ s'applique en continu tant que le sort est maintenu, sans coût par tour ; la cible ne change pas. Jet de concentration à chaque perte d'Élan (Résilience avec l'attribut de lancement, DC = 2 × Élan perdu).</p>
+                    <p class="mc-tenu">* Version tenue : immobilise un point de focalisation. ⌊P÷2⌋ s'applique en continu tant que le sort est maintenu, sans coût par tour ; la cible ne change pas. Jet de concentration à chaque perte d'Élan (Discipline avec l'attribut de lancement, DC = 2 × Élan perdu).</p>
                     <p><b>Création</b> : Résistance = 5 + Puissance. Laissée, elle arrête toute attaque qui ne la dépasse pas et cède à la première qui la dépasse.</p>
                     <p class="mc-tenu">* Version tenue : immobilise un point de focalisation. Une attaque qui dépasse la Résistance la réduit de l'écart, et cet écart passe ; à 0, la création est brisée. Réappliquer (action, ⌈Magnitude ÷ 2⌉) la remet au maximum.</p>
                     <p><b>Emprise</b> : infligée, malus de ⌊P÷2⌋ sur un PNJ, affliction sur un PJ, jusqu'à dissipation.</p>

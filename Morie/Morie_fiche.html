@@ -4578,7 +4578,7 @@
                         <div class="attr-axis" style="--axis:#BA7517">
                             <div class="attr-axis-head"><svg class="attr-ico" width="15" height="15" viewBox="-20 -20 40 40" aria-hidden="true"><g fill="none" stroke="#BA7517" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 -18L-9 2H0L-4 18L9 -2H0Z"/></g></svg><span>Réagir</span></div>
                             <div class="attribute-item" title="Réagir · corps">
-                                <div class="attribute-name"><svg class="attr-ico" width="22" height="22" viewBox="-32 -32 64 64" aria-hidden="true"><circle r="30" fill="#BA7517"/><g transform="scale(0.85)" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 -18L-9 2H0L-4 18L9 -2H0Z"/></g></svg>Vivacité</div>
+                                <div class="attribute-name"><svg class="attr-ico" width="22" height="22" viewBox="-32 -32 64 64" aria-hidden="true"><circle r="30" fill="#BA7517"/><g transform="scale(0.85)" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 -18L-9 2H0L-4 18L9 -2H0Z"/></g></svg>Agilité</div>
                                 <div class="attribute-value" id="attr-vivacite">5</div>
                                 <div class="attribute-controls">
                                     <button class="attribute-btn" onclick="modifyAttribute('vivacite', -1)">−</button>
@@ -4605,7 +4605,7 @@
                                 </div>
                             </div>
                             <div class="attribute-item" title="Maîtriser · esprit">
-                                <div class="attribute-name"><svg class="attr-ico" width="22" height="22" viewBox="-32 -32 64 64" aria-hidden="true"><circle r="28" fill="none" stroke="#7F77DD" stroke-width="4"/><g transform="scale(0.85)" fill="none" stroke="#7F77DD" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -17L15 0L0 17L-15 0Z"/><circle r="3" fill="#7F77DD" stroke="none"/></g></svg>Intelligence</div>
+                                <div class="attribute-name"><svg class="attr-ico" width="22" height="22" viewBox="-32 -32 64 64" aria-hidden="true"><circle r="28" fill="none" stroke="#7F77DD" stroke-width="4"/><g transform="scale(0.85)" fill="none" stroke="#7F77DD" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -17L15 0L0 17L-15 0Z"/><circle r="3" fill="#7F77DD" stroke="none"/></g></svg>Raison</div>
                                 <div class="attribute-value" id="attr-intelligence">5</div>
                                 <div class="attribute-controls">
                                     <button class="attribute-btn" onclick="modifyAttribute('intelligence', -1)">−</button>
@@ -4742,10 +4742,10 @@
                                 <select id="simple-attr-select" class="form-select" onchange="updateRollButtons()">
                                     <option value="">- Sélectionner -</option>
                                     <option value="puissance">Force</option>
-                                    <option value="vivacite">Vivacité</option>
+                                    <option value="vivacite">Agilité</option>
                                     <option value="precision">Finesse</option>
                                     <option value="endurance">Endurance</option>
-                                    <option value="intelligence">Intelligence</option>
+                                    <option value="intelligence">Raison</option>
                                     <option value="intuition">Intuition</option>
                                     <option value="volonte">Volonté</option>
                                     <option value="presence">Charisme</option>
@@ -4792,10 +4792,10 @@
                                 <select id="hybrid-attr-select" class="form-select" onchange="updateRollButtons()">
                                     <option value="">- Sélectionner -</option>
                                     <option value="puissance">Force</option>
-                                    <option value="vivacite">Vivacité</option>
+                                    <option value="vivacite">Agilité</option>
                                     <option value="precision">Finesse</option>
                                     <option value="endurance">Endurance</option>
-                                    <option value="intelligence">Intelligence</option>
+                                    <option value="intelligence">Raison</option>
                                     <option value="intuition">Intuition</option>
                                     <option value="volonte">Volonté</option>
                                     <option value="presence">Charisme</option>
@@ -5078,32 +5078,85 @@
         const defaultRegularSkills = [
             'Art', 'Athlétisme', 'Autorité', 'Apothicairerie', 'Combat',
             'Discrétion', 'Dressage', 'Éloquence', 'Érudition', 'Escamotage',
-            'Médecine', 'Recherche', 'Résilience', 'Sagacité', 'Stratégie', 'Technologie',
+            'Médecine', 'Investigation', 'Discipline', 'Perspicacité', 'Stratégie', 'Technologie',
             'Tir', 'Tromperie', 'Vigilance'
         ];
 
         // Attributs passifs par défaut par compétence
         const DEFAULT_SKILL_ATTR = {
-            'Art': 'presence',
             'Athlétisme': 'puissance',
-            'Autorité': 'presence',
-            'Apothicairerie': 'intelligence',
             'Combat': 'puissance',
-            'Discrétion': 'vivacite',
-            'Dressage': 'intuition',
-            'Éloquence': 'presence',
-            'Érudition': 'intelligence',
-            'Escamotage': 'precision',
-            'Médecine': 'intelligence',
-            'Recherche': 'intelligence',
-            'Résilience': 'endurance',
-            'Sagacité': 'intuition',
-            'Stratégie': 'intelligence',
-            'Technologie': 'intelligence',
             'Tir': 'precision',
+            'Discrétion': 'vivacite',
+            'Escamotage': 'precision',
+            'Autorité': 'presence',
+            'Éloquence': 'presence',
             'Tromperie': 'presence',
+            'Perspicacité': 'intuition',
             'Vigilance': 'intuition',
+            'Investigation': 'intelligence',
+            'Érudition': 'intelligence',
+            'Médecine': 'intelligence',
+            'Apothicairerie': 'intelligence',
+            'Technologie': 'intelligence',
+            'Stratégie': 'intelligence',
+            'Art': 'presence',
+            'Dressage': 'intuition',
+            'Discipline': 'volonte',
+            'Informatique': 'intelligence',
+            'Ingénierie': 'intelligence',
+            'Science': 'intelligence',
+            'Pilotage': 'vivacite',
+            'Conduite': 'vivacite',
         };
+
+
+        // ===== ATTRIBUTS AUTORISÉS PAR COMPÉTENCE (refonte décembre 2026) =====
+        // Un jet de compétence ne se fait que sur les attributs associés. Le premier est l'attribut par défaut.
+        // Les compétences personnalisées (hors grille) gardent tous les attributs.
+        const SKILL_ATTRS = {"Athlétisme": ["puissance", "vivacite", "endurance"], "Combat": ["puissance", "vivacite", "precision", "endurance"], "Tir": ["precision", "puissance"], "Discrétion": ["vivacite"], "Escamotage": ["precision"], "Autorité": ["presence", "puissance", "volonte"], "Éloquence": ["presence", "intelligence"], "Tromperie": ["presence"], "Perspicacité": ["intuition"], "Vigilance": ["intuition"], "Investigation": ["intelligence", "intuition", "precision"], "Érudition": ["intelligence"], "Médecine": ["intelligence", "precision"], "Apothicairerie": ["intelligence", "precision"], "Technologie": ["intelligence", "precision"], "Stratégie": ["intelligence"], "Art": ["presence", "precision", "vivacite"], "Dressage": ["intuition", "vivacite", "presence"], "Discipline": ["volonte", "intuition", "intelligence", "presence", "endurance"], "Informatique": ["intelligence", "precision"], "Ingénierie": ["intelligence", "precision"], "Science": ["intelligence"], "Pilotage": ["vivacite", "precision", "intuition"], "Conduite": ["vivacite", "intuition"]};
+        const SKILL_ATTRS_N = {"athletisme": ["puissance", "vivacite", "endurance"], "combat": ["puissance", "vivacite", "precision", "endurance"], "tir": ["precision", "puissance"], "discretion": ["vivacite"], "escamotage": ["precision"], "autorite": ["presence", "puissance", "volonte"], "eloquence": ["presence", "intelligence"], "tromperie": ["presence"], "perspicacite": ["intuition"], "vigilance": ["intuition"], "investigation": ["intelligence", "intuition", "precision"], "erudition": ["intelligence"], "medecine": ["intelligence", "precision"], "apothicairerie": ["intelligence", "precision"], "technologie": ["intelligence", "precision"], "strategie": ["intelligence"], "art": ["presence", "precision", "vivacite"], "dressage": ["intuition", "vivacite", "presence"], "discipline": ["volonte", "intuition", "intelligence", "presence", "endurance"], "informatique": ["intelligence", "precision"], "ingenierie": ["intelligence", "precision"], "science": ["intelligence"], "pilotage": ["vivacite", "precision", "intuition"], "conduite": ["vivacite", "intuition"]};
+        const SKILL_RENAMES = {"Sagacité": "Perspicacité", "Recherche": "Investigation", "Résilience": "Discipline"};
+        function _skN(s) { return (s || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); }
+        const SKILL_RENAMES_N = { sagacite: 'perspicacite', recherche: 'investigation', resilience: 'discipline' };
+        // Attributs autorisés pour une compétence (objet ou nom) ; null = tous
+        function skillAllowedAttrs(skill) {
+            if (!skill) return null;
+            const names = typeof skill === 'string' ? [skill] : [skill.baseName, skill.name];
+            for (const raw of names) {
+                if (!raw) continue;
+                let k = _skN(raw); k = SKILL_RENAMES_N[k] || k;
+                if (SKILL_ATTRS_N[k]) return SKILL_ATTRS_N[k];
+                if (typeof getBaseSkillName === 'function') {
+                    const b = getBaseSkillName(raw);
+                    if (b) { let kb = _skN(b); kb = SKILL_RENAMES_N[kb] || kb; if (SKILL_ATTRS_N[kb]) return SKILL_ATTRS_N[kb]; }
+                }
+            }
+            return null;
+        }
+        function skillAttrAllowed(skill, attr) { const a = skillAllowedAttrs(skill); return !a || a.includes(attr); }
+        function skillFirstAttr(skill) { const a = skillAllowedAttrs(skill); return a ? a[0] : null; }
+        // Anciennes sauvegardes : Sagacité, Recherche et Résilience prennent leur nouveau nom
+        function migrateSkillNames(list) {
+            (list || []).forEach(s => {
+                if (!s) return;
+                if (SKILL_RENAMES[s.name]) s.name = SKILL_RENAMES[s.name];
+                if (SKILL_RENAMES[s.baseName]) s.baseName = SKILL_RENAMES[s.baseName];
+            });
+            return list;
+        }
+        // Restreint un <select> d'attributs à ceux de la compétence, et corrige la valeur si besoin
+        function filterAttrSelect(sel, skill) {
+            if (!sel) return;
+            const allowed = skillAllowedAttrs(skill);
+            [...sel.options].forEach(o => {
+                if (!o.value) return;
+                const ok = !allowed || allowed.includes(o.value);
+                o.disabled = !ok; o.hidden = !ok;
+            });
+            if (allowed && sel.value && !allowed.includes(sel.value)) sel.value = allowed[0];
+            if (allowed && !sel.value) sel.value = allowed[0];
+        }
 
         function getDefaultSkillAttr(name) {
             return DEFAULT_SKILL_ATTR[name] || null;
@@ -5152,7 +5205,7 @@
         // ========== ÉLAN & VITESSE · VALEURS DÉRIVÉES ==========
         // Élan = contribution(Endurance) + contribution(Volonté)
         const ELAN_CONTRIB = { 1: 1, 2: 2, 3: 3, 4: 5, 5: 7, 6: 9, 7: 12, 8: 15 };
-        // Vitesse de déplacement basée sur le niveau de Vivacité (en pieds)
+        // Vitesse de déplacement basée sur le niveau de Agilité (en pieds)
         const VITESSE_TABLE = { 1: 10, 2: 15, 3: 20, 4: 30, 5: 35, 6: 40, 7: 50, 8: 60 };
 
         // ========== RÉFÉRENTIEL MAGIQUE : VERBES × CIBLES ==========
@@ -5435,7 +5488,7 @@
                 const niveauName = getAttributeLevel(appState.attributes.vivacite).name;
                 breakdownEl.textContent = bonusFt > 0
                     ? `${base}ft (${niveauName}) + ${bonusFt}ft (Puissance ${bonusPuissance}×5)`
-                    : `Vivacité ${niveauName}`;
+                    : `Agilité ${niveauName}`;
             }
         }
 
@@ -5997,16 +6050,16 @@
             'Combat': ['Bagarre', 'Escrime', 'Arts martiaux', 'Lance'],
             'Discrétion': ['Discrétion', 'Furtivité', 'Infiltration', 'Présence effacée'],
             'Dressage': ['Dressage', 'Équitation', 'Apprivoisement', 'Capture'],
-            'Éloquence': ['Éloquence', 'Diplomatie', 'Séduction', 'Raison'],
+            'Éloquence': ['Éloquence', 'Diplomatie', 'Séduction', 'Rhétorique'],
             'Érudition': ['Érudition', 'Histoire', 'Théologie', 'Droit'],
             'Escamotage': ['Escamotage', 'Larcin', 'Crochetage', 'Prestidigitation'],
             // Ésotérisme ne fait plus partie du référentiel : la magie vient des couples.
             // Les noms alternatifs restent définis pour les sauvegardes qui la portent encore.
             'Ésotérisme': ['Ésotérisme', 'Arcanes', 'Pouvoir', 'Magie'],
             'Médecine': ['Médecine', 'Chirurgie', 'Soins', 'Premiers secours'],
-            'Recherche': ['Recherche', 'Enquête', 'Pistage', 'Investigation'],
-            'Résilience': ['Résilience', 'Sang-froid', 'Bravoure', 'Calme'],
-            'Sagacité': ['Sagacité', 'Empathie', 'Intuition', 'Perspicacité'],
+            'Investigation': ['Investigation', 'Enquête', 'Pistage', 'Fouille'],
+            'Discipline': ['Discipline', 'Sang-froid', 'Concentration', 'Méditation'],
+            'Perspicacité': ['Perspicacité', 'Empathie', 'Psychologie', 'Lecture des gens'],
             'Stratégie': ['Stratégie', 'Tactique', 'Commandement', 'Planification'],
             'Technologie': ['Technologie', 'Ingénierie', 'Mécanique', 'Sabotage'],
             'Tir': ['Tir', 'Archerie', 'Lancer', 'Arme à feu'],
@@ -6129,8 +6182,8 @@
 
         // ========== COMPÉTENCES ==========
         const ATTR_SHORT = {
-            puissance: 'Pui.', vivacite: 'Viv.', precision: 'Pré.', endurance: 'End.',
-            intelligence: 'Int.', intuition: 'Intu.', volonte: 'Vol.', presence: 'Pré.s'
+            puissance: 'For.', vivacite: 'Agi.', precision: 'Fin.', endurance: 'End.',
+            intelligence: 'Rai.', intuition: 'Intu.', volonte: 'Vol.', presence: 'Cha.'
         };
         const ATTR_IDS = ['puissance', 'vivacite', 'precision', 'endurance', 'intelligence', 'intuition', 'volonte', 'presence'];
 
@@ -6145,12 +6198,14 @@
                 const level = getSkillLevel(skill.level);
                 const hasAlts = !!(skill.baseName ? SKILL_ALTERNATIVES[skill.baseName] : getBaseSkillName(skill.name));
                 item.className = 'skill-item';
-                const attrOptions = ATTR_IDS.map(a =>
+                const _allowed = skillAllowedAttrs(skill);
+                if (_allowed && !_allowed.includes(skill.defaultAttr)) skill.defaultAttr = _allowed[0];
+                const attrOptions = ATTR_IDS.filter(a => !_allowed || _allowed.includes(a)).map(a =>
                     `<option value="${a}"${skill.defaultAttr === a ? ' selected' : ''}>${ATTR_SHORT[a]}</option>`
                 ).join('');
                 const attrSelectHtml =
                     `<select class="skill-attr-select" onchange="updateSkillDefaultAttr('${skill.id}', this.value)" title="Attribut passif">
-                        <option value="">-</option>
+                        ${_allowed ? '' : '<option value="">-</option>'}
                         ${attrOptions}
                     </select>`;
                 item.innerHTML = `
@@ -6206,7 +6261,7 @@
         function updateSkillDefaultAttr(id, attrId) {
             const skill = appState.skills.find(s => s.id === id);
             if (!skill) return;
-            skill.defaultAttr = attrId || null;
+            skill.defaultAttr = skillAttrAllowed(skill, attrId) ? (attrId || null) : skillFirstAttr(skill);
             renderPassives();
             scheduleAutosave();
         }
@@ -6396,6 +6451,10 @@
             // Jet simple
             const simpleAttr = document.getElementById('simple-attr-select');
             const simpleSkill = document.getElementById('simple-skill-select');
+            const _sk = id => (appState.skills || []).find(s => s.id === id) || null;
+            if (simpleAttr && simpleSkill) filterAttrSelect(simpleAttr, simpleSkill.value ? _sk(simpleSkill.value) : null);
+            { const ha = document.getElementById('hybrid-attr-select'), hs = document.getElementById('hybrid-skill-select');
+              if (ha && hs) filterAttrSelect(ha, hs.value ? _sk(hs.value) : null); }
             const simpleBtn = document.getElementById('perform-simple-roll-btn');
             if (simpleBtn) {
                 simpleBtn.disabled = !simpleAttr?.value || !simpleSkill?.value;
@@ -7294,8 +7353,8 @@
         // ========== RENDU DE LA PAGE MAGIE ==========
         const ATTR_ORDER = ['puissance', 'vivacite', 'precision', 'endurance', 'intelligence', 'intuition', 'volonte', 'presence'];
         const ATTR_LABEL = {
-            puissance: 'Force', vivacite: 'Vivacité', precision: 'Finesse', endurance: 'Endurance',
-            intelligence: 'Intelligence', intuition: 'Intuition', volonte: 'Volonté', presence: 'Charisme'
+            puissance: 'Force', vivacite: 'Agilité', precision: 'Finesse', endurance: 'Endurance',
+            intelligence: 'Raison', intuition: 'Intuition', volonte: 'Volonté', presence: 'Charisme'
         };
 
         function rankHtml(level) {
@@ -7734,7 +7793,7 @@
             mcRender(); mcSave();
         }
 
-        // ── Concentration : jet de Résilience avec l'attribut de lancement ──
+        // ── Concentration : jet de Discipline avec l'attribut de lancement ──
         function mcConcentration() {
             const loss = Math.max(0, parseInt((document.getElementById('mc-conc-loss') || {}).value) || 0);
             if (!loss) return;
@@ -7744,15 +7803,16 @@
             const c = mcCfg();
             const lines = [], lost = [];
             // Résilience si le personnage l'a, avec l'attribut qui a lancé le sort
-            const sk = (appState.skills || []).find(x => /r[ée]silience/i.test((x && (x.baseName || x.name)) || ''));
+            const sk = (appState.skills || []).find(x => /discipline|r[ée]silience/i.test((x && (x.baseName || x.name)) || ''));
             const skB = sk ? skillMod(sk.level) : 0;
             const sg = v => `${v >= 0 ? '+' : '−'} ${Math.abs(v)}`;
             held.forEach(e => {
-                const av = appState.attributes[e.attr] || 4;
+                const ca = skillAttrAllowed('Discipline', e.attr) ? e.attr : 'volonte';
+                const av = appState.attributes[ca] || 4;
                 const f = rollFortune('normal');
                 const tot = f.nat + attrMod(av) + skB;
                 const ok = tot >= dc;
-                lines.push(`${ok ? '✓' : '✕'} ${mcEsc(e.name)} : 2d4 ${f.nat} ${sg(attrMod(av))} (${mcEsc(c.attrName ? c.attrName(e.attr) : e.attr)})${sk ? ` ${sg(skB)} (Résilience)` : ''} = <b>${tot}</b>`);
+                lines.push(`${ok ? '✓' : '✕'} ${mcEsc(e.name)} : 2d4 ${f.nat} ${sg(attrMod(av))} (${mcEsc(c.attrName ? c.attrName(ca) : ca)})${sk ? ` ${sg(skB)} (Discipline)` : ''} = <b>${tot}</b>`);
                 if (!ok) lost.push(e);
             });
             if (lost.length) { const ids = lost.map(e => e.id); mcState().effects = mcState().effects.filter(e => !ids.includes(e.id)); mcFocSync(); }
@@ -7947,7 +8007,7 @@
                 <div class="mc-help" id="mc-rules">
                     <p><b>Garde</b> : utiliser une action pour se concentrer sur sa défense, permet d'utiliser la Puissance du sort sur chacune des confrontations défensives jusqu'au début du prochain tour.</p>
                     <p><b>Buff ou débilitation</b> : applique la moitié de la Puissance, jusqu'au début du prochain tour du personnage pour un buff, mais jusqu'à ce qu'elle soit retirée pour une débilitation.</p>
-                    <p class="mc-tenu">* Version tenue : immobilise un point de focalisation. ⌊P÷2⌋ s'applique en continu tant que le sort est maintenu, sans coût par tour ; la cible ne change pas. Jet de concentration à chaque perte d'Élan (Résilience avec l'attribut de lancement, DC = 2 × Élan perdu).</p>
+                    <p class="mc-tenu">* Version tenue : immobilise un point de focalisation. ⌊P÷2⌋ s'applique en continu tant que le sort est maintenu, sans coût par tour ; la cible ne change pas. Jet de concentration à chaque perte d'Élan (Discipline avec l'attribut de lancement, DC = 2 × Élan perdu).</p>
                     <p><b>Création</b> : Résistance = 5 + Puissance. Laissée, elle arrête toute attaque qui ne la dépasse pas et cède à la première qui la dépasse.</p>
                     <p class="mc-tenu">* Version tenue : immobilise un point de focalisation. Une attaque qui dépasse la Résistance la réduit de l'écart, et cet écart passe ; à 0, la création est brisée. Réappliquer (action, ⌈Magnitude ÷ 2⌉) la remet au maximum.</p>
                     <p><b>Emprise</b> : infligée, malus de ⌊P÷2⌋ sur un PNJ, affliction sur un PJ, jusqu'à dissipation.</p>
@@ -8989,6 +9049,11 @@
             if (!appState.masteries) appState.masteries = [];
             if (appState.vitesseBonus === undefined) appState.vitesseBonus = 0;
             if (!appState.activeSpells) appState.activeSpells = [];
+            // Compétences renommées (Sagacité, Recherche, Résilience) et attribut passif hors grille
+            migrateSkillNames(appState.skills);
+            (appState.skills || []).forEach(s => {
+                if (s.defaultAttr && !skillAttrAllowed(s, s.defaultAttr)) s.defaultAttr = skillFirstAttr(s);
+            });
             // Assigner un attribut passif par défaut aux compétences qui n'en ont pas
             (appState.skills || []).forEach(s => {
                 if (!s.defaultAttr) {
@@ -9447,7 +9512,7 @@
             return res;
         }
 
-        function capitalize(str) { const _ATTR_DISPLAY = { puissance: 'Force', presence: 'Charisme', precision: 'Finesse', vivacite: 'Vivacité', volonte: 'Volonté' }; if (_ATTR_DISPLAY[str]) return _ATTR_DISPLAY[str];
+        function capitalize(str) { const _ATTR_DISPLAY = { puissance: 'Force', presence: 'Charisme', precision: 'Finesse', vivacite: 'Agilité', volonte: 'Volonté' }; if (_ATTR_DISPLAY[str]) return _ATTR_DISPLAY[str];
             return str.charAt(0).toUpperCase() + str.slice(1);
         }
 

@@ -1468,6 +1468,75 @@
     <div id="toast"></div>
 
     <script>
+        // ===== ATTRIBUTS AUTORISÉS PAR COMPÉTENCE (refonte décembre 2026) =====
+        // Un jet de compétence ne se fait que sur les attributs associés. Le premier est l'attribut par défaut.
+        // Les compétences personnalisées (hors grille) gardent tous les attributs.
+        const SKILL_ATTRS = {"Athlétisme": ["puissance", "vivacite", "endurance"], "Combat": ["puissance", "vivacite", "precision", "endurance"], "Tir": ["precision", "puissance"], "Discrétion": ["vivacite"], "Escamotage": ["precision"], "Autorité": ["presence", "puissance", "volonte"], "Éloquence": ["presence", "intelligence"], "Tromperie": ["presence"], "Perspicacité": ["intuition"], "Vigilance": ["intuition"], "Investigation": ["intelligence", "intuition", "precision"], "Érudition": ["intelligence"], "Médecine": ["intelligence", "precision"], "Apothicairerie": ["intelligence", "precision"], "Technologie": ["intelligence", "precision"], "Stratégie": ["intelligence"], "Art": ["presence", "precision", "vivacite"], "Dressage": ["intuition", "vivacite", "presence"], "Discipline": ["volonte", "intuition", "intelligence", "presence", "endurance"], "Informatique": ["intelligence", "precision"], "Ingénierie": ["intelligence", "precision"], "Science": ["intelligence"], "Pilotage": ["vivacite", "precision", "intuition"], "Conduite": ["vivacite", "intuition"]};
+        const SKILL_ATTRS_N = {"athletisme": ["puissance", "vivacite", "endurance"], "combat": ["puissance", "vivacite", "precision", "endurance"], "tir": ["precision", "puissance"], "discretion": ["vivacite"], "escamotage": ["precision"], "autorite": ["presence", "puissance", "volonte"], "eloquence": ["presence", "intelligence"], "tromperie": ["presence"], "perspicacite": ["intuition"], "vigilance": ["intuition"], "investigation": ["intelligence", "intuition", "precision"], "erudition": ["intelligence"], "medecine": ["intelligence", "precision"], "apothicairerie": ["intelligence", "precision"], "technologie": ["intelligence", "precision"], "strategie": ["intelligence"], "art": ["presence", "precision", "vivacite"], "dressage": ["intuition", "vivacite", "presence"], "discipline": ["volonte", "intuition", "intelligence", "presence", "endurance"], "informatique": ["intelligence", "precision"], "ingenierie": ["intelligence", "precision"], "science": ["intelligence"], "pilotage": ["vivacite", "precision", "intuition"], "conduite": ["vivacite", "intuition"]};
+        const SKILL_RENAMES = {"Sagacité": "Perspicacité", "Recherche": "Investigation", "Résilience": "Discipline"};
+        function _skN(s) { return (s || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); }
+        const SKILL_RENAMES_N = { sagacite: 'perspicacite', recherche: 'investigation', resilience: 'discipline' };
+        // Attributs autorisés pour une compétence (objet ou nom) ; null = tous
+        function skillAllowedAttrs(skill) {
+            if (!skill) return null;
+            const names = typeof skill === 'string' ? [skill] : [skill.baseName, skill.name];
+            for (const raw of names) {
+                if (!raw) continue;
+                let k = _skN(raw); k = SKILL_RENAMES_N[k] || k;
+                if (SKILL_ATTRS_N[k]) return SKILL_ATTRS_N[k];
+                if (typeof getBaseSkillName === 'function') {
+                    const b = getBaseSkillName(raw);
+                    if (b) { let kb = _skN(b); kb = SKILL_RENAMES_N[kb] || kb; if (SKILL_ATTRS_N[kb]) return SKILL_ATTRS_N[kb]; }
+                }
+            }
+            return null;
+        }
+        function skillAttrAllowed(skill, attr) { const a = skillAllowedAttrs(skill); return !a || a.includes(attr); }
+        function skillFirstAttr(skill) { const a = skillAllowedAttrs(skill); return a ? a[0] : null; }
+        // Anciennes sauvegardes : Sagacité, Recherche et Résilience prennent leur nouveau nom
+        function migrateSkillNames(list) {
+            (list || []).forEach(s => {
+                if (!s) return;
+                if (SKILL_RENAMES[s.name]) s.name = SKILL_RENAMES[s.name];
+                if (SKILL_RENAMES[s.baseName]) s.baseName = SKILL_RENAMES[s.baseName];
+            });
+            return list;
+        }
+        // Restreint un <select> d'attributs à ceux de la compétence, et corrige la valeur si besoin
+        function filterAttrSelect(sel, skill) {
+            if (!sel) return;
+            const allowed = skillAllowedAttrs(skill);
+            [...sel.options].forEach(o => {
+                if (!o.value) return;
+                const ok = !allowed || allowed.includes(o.value);
+                o.disabled = !ok; o.hidden = !ok;
+            });
+            if (allowed && sel.value && !allowed.includes(sel.value)) sel.value = allowed[0];
+            if (allowed && !sel.value) sel.value = allowed[0];
+        }
+
+        // Nom de base des compétences renommées sur les fiches (Empathie → Perspicacité, etc.)
+        const MJ_SKILL_BASE = {};
+        function getBaseSkillName(n) { return MJ_SKILL_BASE[_skN(n)] || null; }
+        function mjSkillIn(s) {
+            if (!s) return s;
+            if (SKILL_RENAMES[s.name]) s.name = SKILL_RENAMES[s.name];
+            if (SKILL_RENAMES[s.baseName]) s.baseName = SKILL_RENAMES[s.baseName];
+            if (s.baseName && s.name) MJ_SKILL_BASE[_skN(s.name)] = s.baseName;
+            return s;
+        }
+        function getPassiveAttr(skillName, x) {
+            const r = (typeof _getPassiveAttrRaw === 'function') ? _getPassiveAttrRaw(skillName, x) : null;
+            return skillAttrAllowed(skillName, r) ? r : (skillFirstAttr(skillName) || r);
+        }
+        // Aide aux DC : l'attribut d'un jet de compétence se choisit parmi ceux de la compétence
+        function dchAttrSelHtml(rec) {
+            if (!DCP || DCP.type !== 'skill') return '';
+            const al = skillAllowedAttrs(DCP.name) || Object.keys(DCH_ATTR);
+            if (al.length < 2) return '';
+            return `<label>Attribut <select onchange="dchPopSet('attr', this.value)">${al.map(a => `<option value="${a}"${a === DCP.attr ? ' selected' : ''}>${DCH_ATTR[a] || a}</option>`).join('')}</select></label>`;
+        }
+
         /* ===================================================================
            RÉFÉRENTIELS · copiés à l'identique de la fiche joueur pour que
            toutes les valeurs dérivées (Élan, passifs, vitesse) coïncident.
@@ -1574,7 +1643,7 @@
         const ATTR_ORDER = ['puissance', 'presence', 'endurance', 'volonte', 'vivacite', 'intuition', 'precision', 'intelligence'];
         const ATTR_LABEL = {
             puissance: 'Force', presence: 'Charisme', endurance: 'Endurance', volonte: 'Volonté',
-            vivacite: 'Vivacité', intuition: 'Intuition', precision: 'Finesse', intelligence: 'Intelligence'
+            vivacite: 'Agilité', intuition: 'Intuition', precision: 'Finesse', intelligence: 'Raison'
         };
         // ── Axes des attributs : Imposer / Tenir / Réagir / Maîtriser (corps = disque plein, esprit = cercle) ──
         const ATTR_AXES = [
@@ -1598,17 +1667,11 @@
         // Attribut PAR DÉFAUT du passif de chaque compétence (modifiable par le MJ, cf. override ci-dessous).
         // Sert de point de départ « raisonnable » ; le MJ ajuste librement par compétence.
         const DEFAULT_PASSIVE_ATTR = {
-            'art': 'intuition', 'athletisme': 'endurance', 'autorite': 'presence',
-            'apothicairerie': 'intelligence', 'combat': 'puissance', 'bagarre': 'puissance',
-            'discretion': 'precision', 'dressage': 'presence', 'eloquence': 'presence',
-            'erudition': 'intelligence', 'escamotage': 'precision',
-            'medecine': 'intelligence', 'recherche': 'intelligence', 'resilience': 'volonte',
-            'sagacite': 'intuition', 'strategie': 'intelligence', 'technologie': 'intelligence',
-            'tir': 'precision', 'tromperie': 'presence', 'vigilance': 'intuition'
+            'art': 'presence', 'athletisme': 'puissance', 'autorite': 'presence', 'apothicairerie': 'intelligence', 'combat': 'puissance', 'bagarre': 'puissance', 'discretion': 'vivacite', 'dressage': 'intuition', 'eloquence': 'presence', 'erudition': 'intelligence', 'escamotage': 'precision', 'medecine': 'intelligence', 'recherche': 'intelligence', 'resilience': 'volonte', 'sagacite': 'intuition', 'strategie': 'intelligence', 'technologie': 'intelligence', 'tir': 'precision', 'tromperie': 'presence', 'vigilance': 'intuition', 'perspicacite': 'intuition', 'investigation': 'intelligence', 'discipline': 'volonte'
         };
         // Les 5 compétences historiquement « passives » sur la fiche joueur (mises en avant).
         const CLASSIC_PASSIVES = {
-            'autorite': '😠', 'vigilance': '👁', 'recherche': '🔍', 'sagacite': '❤️', 'erudition': '🧠'
+            'autorite': '😠', 'vigilance': '👁', 'investigation': '🔍', 'perspicacite': '❤️', 'erudition': '🧠'
         };
 
         // Override global de l'attribut de calcul d'un passif, persisté (clé = nom de compétence normalisé)
@@ -1617,7 +1680,7 @@
             try { return JSON.parse(localStorage.getItem(PASSIVE_ATTR_KEY)) || {}; }
             catch (e) { return {}; }
         }
-        function getPassiveAttr(skillName, skillDefaultAttr) {
+        function _getPassiveAttrRaw(skillName, skillDefaultAttr) {
             const k = norm(skillName);
             const ov = loadPassiveOverrides();
             return ov[k] || skillDefaultAttr || DEFAULT_PASSIVE_ATTR[k] || 'intuition';
@@ -1657,8 +1720,8 @@
         const ATTR_DEFS = [
             ['Force', '', "Projeter de la force brute sur le monde matériel : frapper, soulever, briser, plier, contraindre par la masse."],
             ['Charisme', '', "Projeter son aura sur les esprits : marquer, inspirer, charmer, intimider, capter (ou détourner) l'attention."],
-            ['Vivacité', '', "Agir et réagir dans l'instant : réflexes, esquive, dégainer, saisir une fenêtre, devancer."],
-            ['Intelligence', '', "Traiter le monde par l'analyse : comprendre, déduire, planifier, calculer, déchiffrer, concevoir."],
+            ['Agilité', '', "Agir et réagir dans l'instant : réflexes, esquive, dégainer, saisir une fenêtre, devancer."],
+            ['Raison', '', "Traiter le monde par l'analyse : comprendre, déduire, planifier, calculer, déchiffrer, concevoir."],
             ['Finesse', '', "La justesse du geste produit : viser, crocheter, suturer, tenir l'équilibre ou se mouvoir en silence."],
             ['Intuition', '', "La justesse de la perception reçue : sentir les intentions, remarquer le caché, anticiper, flairer."],
             ['Endurance', '', "La résistance de la chair dans la durée : encaisser, persévérer malgré la douleur ou la fatigue, résister au poison, tenir l'effort long."],
@@ -1666,25 +1729,25 @@
         ];
 
         const SKILL_DEFS = [
-            ['Art', "Créer ou exécuter une œuvre esthétique ou expressive, et reconnaître la valeur d'une création."],
-            ['Athlétisme', "Mouvoir et dépenser son corps dans l'effort physique global : courir, sauter, grimper, nager, garder l'équilibre, résister à des impacts."],
-            ['Autorité', "Obtenir l'obéissance ou la soumission par le rapport de force : commander, diriger, intimider."],
-            ['Apothicairerie', "Transformer la matière vivante ou chimique en substances actives : remèdes, poisons, potions, herboristerie."],
-            ['Combat', "Affronter physiquement : corps à corps, armes de mêlée, lutte."],
-            ['Discrétion', "Agir sans être détecté : se cacher, se déplacer en silence, effacer ses traces."],
-            ['Dressage', "La relation au vivant non humain : apprivoiser, dresser, monter et comprendre les animaux."],
-            ['Éloquence', "Agir sur autrui par l'échange sincère : convaincre, négocier, séduire, apaiser."],
-            ['Érudition', "Le savoir constitué que l'on possède ou que l'on retrouve dans les sources : histoire, théorie, lois, cultures."],
-            ['Escamotage', "La dextérité fine sur les objets et les serrures : crocheter, subtiliser, dissimuler."],
-            ['Médecine', "Intervenir sur le corps vivant pour le soigner : diagnostiquer, opérer, stabiliser une blessure."],
-            ['Recherche', "Produire de l'information par l'investigation : enquêter, pister, fouiller, recouper des indices."],
-            ['Résilience', "Continuer de fonctionner sous une pression qui devrait faire céder : peur, douleur, panique, conditions extrêmes."],
-            ['Sagacité', "Lire les êtres, leurs émotions, leurs intentions et leurs mensonges."],
-            ['Stratégie', "Organiser l'action vers un objectif : planifier, anticiper l'adversaire, coordonner."],
-            ['Technologie', "Comprendre, fabriquer et réparer les objets et les systèmes fonctionnels : machines, dispositifs, mécanismes."],
-            ['Tir', "Atteindre une cible à distance : armes à distance ou projectiles."],
-            ['Tromperie', "Agir sur autrui par l'illusion : mentir, bluffer, manipuler, jouer un rôle."],
-            ['Vigilance', "Capter son environnement immédiat et rester en alerte : repérer un détail, un danger, une présence."]
+            ['Art', "Créer ou exécuter une œuvre esthétique ou expressive, et reconnaître la valeur d'une création. Attributs : Charisme · Finesse · Agilité."],
+            ['Athlétisme', "Mouvoir et dépenser son corps dans l'effort physique global : courir, sauter, grimper, nager, garder l'équilibre, résister à des impacts. Attributs : Force · Agilité · Endurance."],
+            ['Autorité', "Obtenir l'obéissance ou la soumission par le rapport de force : commander, diriger, intimider. Attributs : Charisme · Force · Volonté."],
+            ['Apothicairerie', "Transformer la matière vivante ou chimique en substances actives : remèdes, poisons, potions, herboristerie. Attributs : Raison · Finesse."],
+            ['Combat', "Affronter physiquement : corps à corps, armes de mêlée, lutte. Attributs : Force · Agilité · Finesse · Endurance."],
+            ['Discrétion', "Agir sans être détecté : se cacher, se déplacer en silence, effacer ses traces. Attributs : Agilité."],
+            ['Dressage', "La relation au vivant non humain : apprivoiser, dresser, monter et comprendre les animaux. Attributs : Intuition · Agilité · Charisme."],
+            ['Éloquence', "Agir sur autrui par l'échange sincère : convaincre, négocier, séduire, apaiser. Attributs : Charisme · Raison."],
+            ['Érudition', "Le savoir constitué que l'on possède ou que l'on retrouve dans les sources : histoire, théorie, lois, cultures. Attributs : Raison."],
+            ['Escamotage', "La dextérité fine sur les objets et les serrures : crocheter, subtiliser, dissimuler. Attributs : Finesse."],
+            ['Médecine', "Intervenir sur le corps vivant pour le soigner : diagnostiquer, opérer, stabiliser une blessure. Attributs : Raison · Finesse."],
+            ['Investigation', "Relier les traces pour comprendre ce qui s'est passé : fouiller un lieu, recouper des témoignages, éplucher des archives, pister. Attributs : Raison · Intuition · Finesse."],
+            ['Discipline', "La maîtrise de son propre esprit : garder sa concentration, maintenir un sort, rester de sang-froid, méditer, contenir sa peur ou sa colère. Attributs : Volonté · Intuition · Raison · Charisme · Endurance."],
+            ['Perspicacité', "Lire les personnes : sentir les intentions et les émotions, deviner un mensonge ou un malaise, repérer les leviers sur lesquels jouer. Attributs : Intuition."],
+            ['Stratégie', "Organiser l'action vers un objectif : planifier, anticiper l'adversaire, coordonner. Attributs : Raison."],
+            ['Technologie', "Comprendre, fabriquer et réparer les objets et les systèmes fonctionnels : machines, dispositifs, mécanismes. Attributs : Raison · Finesse."],
+            ['Tir', "Atteindre une cible à distance : armes à distance ou projectiles. Attributs : Finesse · Force."],
+            ['Tromperie', "Agir sur autrui par l'illusion : mentir, bluffer, manipuler, jouer un rôle. Attributs : Charisme."],
+            ['Vigilance', "Capter son environnement immédiat et rester en alerte : repérer un détail, un danger, une présence. Attributs : Intuition."]
         ];
 
         /* ===================================================================
@@ -1728,7 +1791,8 @@
             // encore le voit écarté ici, la magie se lisant désormais sur les couples Verbe × Cible.
             const skills = (obj.skills || [])
                 .filter(s => s && s.name && norm(s.name) !== 'esoterisme')
-                .map(s => ({ name: s.name, level: clampSkill(s.level), attr: s.defaultAttr || s.attr || '' }));
+                .map(s => mjSkillIn({ name: s.name, baseName: s.baseName || '', level: clampSkill(s.level), attr: s.defaultAttr || s.attr || '' }))
+                .map(s => { s.defaultAttr = skillAttrAllowed(s, s.attr) ? s.attr : (skillFirstAttr(s) || s.attr); s.attr = s.defaultAttr; return s; });
 
             const wounds = (obj.wounds || []).map(w => ({
                 name: (w.name || '').toString(),
@@ -1915,7 +1979,7 @@
             }
 
             // Compétences · liste unique : niveau + passif (attribut ajustable)
-            const attrOptions = (sel) => ATTR_ORDER.map(a =>
+            const attrOptions = (sel, sk) => ATTR_ORDER.filter(a => skillAttrAllowed(sk, a)).map(a =>
                 `<option value="${a}"${a === sel ? ' selected' : ''}>${ATTR_LABEL[a]}</option>`).join('');
             const skillsSorted = rec.skills.slice().sort((a, b) => {
                 if (b.level !== a.level) return b.level - a.level;
@@ -1932,7 +1996,7 @@
                 skillHtml += `<div class="skill-row">
                     <span class="sr-name" title="${s.name}">${s.name}</span>
                     <span class="sr-lvl" style="color:${lvl.color}" title="Niveau ${s.level}">${lvl.name}<sub>${s.level}</sub></span>
-                    <select class="pl-attr" data-skill-sel="${nk}" onchange="setPassiveAttr('${safeName}', this.value)" title="Attribut du passif">${attrOptions(attrId)}</select>
+                    <select class="pl-attr" data-skill-sel="${nk}" onchange="setPassiveAttr('${safeName}', this.value)" title="Attribut du passif">${attrOptions(attrId, s)}</select>
                     <span class="sr-pass" data-skill-pass="${nk}" style="color:${pColor}" title="Valeur passive">${pass}</span>
                 </div>`;
             });
@@ -2293,7 +2357,7 @@
         function dchLabel(dc) { let n = 'Trivial'; dchScale().forEach(([k, v]) => { if (dc >= v) n = k; }); return n; }
         function dchAttrMod(v) { return Math.min(8, Math.max(1, parseInt(v) || 4)) - 4; }
         function dchSkillMod(v) { return Math.min(8, Math.max(1, parseInt(v) || 1)) - 3; }
-        const DCH_ATTR = { puissance: 'Force', vivacite: 'Vivacité', precision: 'Finesse', endurance: 'Endurance', intelligence: 'Intelligence', intuition: 'Intuition', volonte: 'Volonté', presence: 'Charisme' };
+        const DCH_ATTR = { puissance: 'Force', vivacite: 'Agilité', precision: 'Finesse', endurance: 'Endurance', intelligence: 'Raison', intuition: 'Intuition', volonte: 'Volonté', presence: 'Charisme' };
         // ── Distributions exactes ──
         function dch2d4() { const d = {}; for (let a = 1; a <= 4; a++) for (let b = 1; b <= 4; b++) d[a + b] = (d[a + b] || 0) + 1 / 16; return d; }
         function dchShift(d, k) { const o = {}; for (const v in d) o[+v + k] = d[v]; return o; }
@@ -2446,6 +2510,7 @@
             const P = sp ? dchSpellPower(sp, M, DCP.subl) : null;
             let title = '', base = null, b = 0, parts = '';
             if (DCP.type === 'skill' || DCP.type === 'attr') {
+                if (DCP.type === 'skill' && !skillAttrAllowed(DCP.name, DCP.attr)) DCP.attr = skillFirstAttr(DCP.name);
                 const am = dchAttrMod(rec.attributes[DCP.attr]);
                 const s = DCP.type === 'skill' ? (rec.skills || []).find(x => x.name === DCP.name) : null;
                 const sm = s ? dchSkillMod(s.level) : 0;
@@ -2471,7 +2536,7 @@
             el.innerHTML = `<div class="dch-card" role="dialog">
                 <div class="dch-top"><div><div class="dch-who">${rec.name}</div><div class="dch-what">${title}</div></div><button class="dch-x" onclick="dchClose()" title="Fermer">✕</button></div>
                 ${parts ? `<div class="dch-parts">${parts}</div>` : ''}
-                <div class="dch-ctrl">${spellSel}</div>
+                <div class="dch-ctrl">${dchAttrSelHtml(rec)}${spellSel}</div>
                 <div class="dch-sums">${summary.join('')}</div>
                 ${base ? `<div class="dch-sub">Répartition du jet${withMag ? ' + magie' : ''}</div>${dchDistBars(withMag || base)}` : P ? `<div class="dch-sub">Répartition de la Puissance</div>${dchDistBars(P)}` : ''}
                 <table class="dch-table">${head}${rows}</table>

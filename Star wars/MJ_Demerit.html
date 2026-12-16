@@ -889,7 +889,46 @@
         .dcp-table td { padding: 5px 8px; border-bottom: 1px solid rgba(139,157,195,0.15); }
         .dcp-table td.dcp-v { font-weight: 800; color: #2d8a8a; font-size: 1rem; }
         .dcp-note { font-size: 0.74rem; color: #8b9dc3; margin-top: 6px; line-height: 1.45; }
-    </style>
+    
+        /* ── Aide aux DC : colonnes PNJ et fenêtre des jets ── */
+        .dcp-table th.dch-npc, .dcp-table td.dch-npc { text-align: left; font-size: 0.8em; white-space: normal; min-width: 150px; line-height: 1.35; }
+        .dcp-table td.dch-npc small { opacity: 0.7; }
+        .dcp-table td.dch-danger { opacity: 0.85; min-width: 210px; }
+        .dcp-body { overflow-x: auto; }
+        .skill-row, .lrow, .attr-cell, .vt-pill, .hab-strip, [data-dch-magic] { cursor: pointer; }
+        .skill-row:hover, .lrow:hover, .attr-cell:hover, [data-dch-magic]:hover { background: rgba(160, 175, 210, 0.10); }
+        #dch-pop { position: fixed; inset: 0; z-index: 2000; background: rgba(5, 8, 18, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+        .dch-card { width: min(560px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; border-radius: 14px; padding: 16px 18px;
+            background: #141c30; color: #e8edf7; border: 1px solid rgba(160, 175, 210, 0.3); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5); font-size: 0.88rem; }
+        .dch-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+        .dch-who { font-size: 0.78rem; opacity: 0.7; }
+        .dch-what { font-size: 1.15rem; font-weight: 700; }
+        .dch-x { background: none; border: 1px solid rgba(160, 175, 210, 0.3); color: inherit; border-radius: 8px; width: 32px; height: 32px; cursor: pointer; }
+        .dch-parts { margin: 8px 0; font-size: 0.82rem; opacity: 0.85; }
+        .dch-ctrl { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 8px 0; font-size: 0.82rem; }
+        .dch-ctrl select, .dch-ctrl input[type=number] { font: inherit; padding: 4px 6px; border-radius: 7px; border: 1px solid rgba(160, 175, 210, 0.35); background: rgba(0, 0, 0, 0.25); color: inherit; margin-left: 4px; max-width: 100%; }
+        .dch-ctrl input[type=number] { width: 58px; }
+        .dch-ctrl option { color: #111; }
+        .dch-chk { display: inline-flex; gap: 5px; align-items: center; }
+        .dch-sums { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 10px 0; }
+        .dch-sum { padding: 8px 10px; border-radius: 10px; background: rgba(160, 175, 210, 0.08); border: 1px solid rgba(160, 175, 210, 0.16); }
+        .dch-sum.mag { border-color: rgba(180, 140, 255, 0.35); }
+        .dch-sum span { display: block; font-size: 0.72rem; opacity: 0.7; }
+        .dch-sum b { font-size: 1.3rem; }
+        .dch-sum small { display: block; font-size: 0.72rem; opacity: 0.7; }
+        .dch-sub { font-size: 0.72rem; opacity: 0.7; margin-top: 6px; }
+        .dch-bars { display: flex; align-items: flex-end; gap: 2px; height: 64px; margin: 4px 0 10px; }
+        .dch-bar { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; min-width: 0; }
+        .dch-bar i { display: block; width: 100%; background: rgba(160, 175, 210, 0.45); border-radius: 3px 3px 0 0; }
+        .dch-bar span { font-size: 0.55rem; opacity: 0.6; line-height: 1.4; }
+        .dch-table { border-collapse: collapse; width: 100%; font-size: 0.82rem; }
+        .dch-table th, .dch-table td { padding: 5px 8px; border-bottom: 1px solid rgba(160, 175, 210, 0.14); text-align: center; white-space: nowrap; }
+        .dch-table tr > th:first-child { text-align: left; }
+        .dch-table th small { display: block; font-weight: 400; opacity: 0.65; font-size: 0.7rem; }
+        .dch-p { font-weight: 700; border-radius: 4px; }
+        .dch-dim { opacity: 0.5; }
+        .dch-note { margin: 8px 0 0; font-size: 0.78rem; opacity: 0.8; line-height: 1.5; }
+</style>
 </head>
 
 <body>
@@ -981,6 +1020,75 @@
     <div id="toast"></div>
 
     <script>
+        // ===== ATTRIBUTS AUTORISÉS PAR COMPÉTENCE (refonte décembre 2026) =====
+        // Un jet de compétence ne se fait que sur les attributs associés. Le premier est l'attribut par défaut.
+        // Les compétences personnalisées (hors grille) gardent tous les attributs.
+        const SKILL_ATTRS = {"Athlétisme": ["puissance", "vivacite", "endurance"], "Combat": ["puissance", "vivacite", "precision", "endurance"], "Tir": ["precision", "puissance"], "Discrétion": ["vivacite"], "Escamotage": ["precision"], "Autorité": ["presence", "puissance", "volonte"], "Éloquence": ["presence", "intelligence"], "Tromperie": ["presence"], "Perspicacité": ["intuition"], "Vigilance": ["intuition"], "Investigation": ["intelligence", "intuition", "precision"], "Érudition": ["intelligence"], "Médecine": ["intelligence", "precision"], "Apothicairerie": ["intelligence", "precision"], "Technologie": ["intelligence", "precision"], "Stratégie": ["intelligence"], "Art": ["presence", "precision", "vivacite"], "Dressage": ["intuition", "vivacite", "presence"], "Discipline": ["volonte", "intuition", "intelligence", "presence", "endurance"], "Informatique": ["intelligence", "precision"], "Ingénierie": ["intelligence", "precision"], "Science": ["intelligence"], "Pilotage": ["vivacite", "precision", "intuition"], "Conduite": ["vivacite", "intuition"]};
+        const SKILL_ATTRS_N = {"athletisme": ["puissance", "vivacite", "endurance"], "combat": ["puissance", "vivacite", "precision", "endurance"], "tir": ["precision", "puissance"], "discretion": ["vivacite"], "escamotage": ["precision"], "autorite": ["presence", "puissance", "volonte"], "eloquence": ["presence", "intelligence"], "tromperie": ["presence"], "perspicacite": ["intuition"], "vigilance": ["intuition"], "investigation": ["intelligence", "intuition", "precision"], "erudition": ["intelligence"], "medecine": ["intelligence", "precision"], "apothicairerie": ["intelligence", "precision"], "technologie": ["intelligence", "precision"], "strategie": ["intelligence"], "art": ["presence", "precision", "vivacite"], "dressage": ["intuition", "vivacite", "presence"], "discipline": ["volonte", "intuition", "intelligence", "presence", "endurance"], "informatique": ["intelligence", "precision"], "ingenierie": ["intelligence", "precision"], "science": ["intelligence"], "pilotage": ["vivacite", "precision", "intuition"], "conduite": ["vivacite", "intuition"]};
+        const SKILL_RENAMES = {"Sagacité": "Perspicacité", "Recherche": "Investigation", "Résilience": "Discipline"};
+        function _skN(s) { return (s || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); }
+        const SKILL_RENAMES_N = { sagacite: 'perspicacite', recherche: 'investigation', resilience: 'discipline' };
+        // Attributs autorisés pour une compétence (objet ou nom) ; null = tous
+        function skillAllowedAttrs(skill) {
+            if (!skill) return null;
+            const names = typeof skill === 'string' ? [skill] : [skill.baseName, skill.name];
+            for (const raw of names) {
+                if (!raw) continue;
+                let k = _skN(raw); k = SKILL_RENAMES_N[k] || k;
+                if (SKILL_ATTRS_N[k]) return SKILL_ATTRS_N[k];
+                if (typeof getBaseSkillName === 'function') {
+                    const b = getBaseSkillName(raw);
+                    if (b) { let kb = _skN(b); kb = SKILL_RENAMES_N[kb] || kb; if (SKILL_ATTRS_N[kb]) return SKILL_ATTRS_N[kb]; }
+                }
+            }
+            return null;
+        }
+        function skillAttrAllowed(skill, attr) { const a = skillAllowedAttrs(skill); return !a || a.includes(attr); }
+        function skillFirstAttr(skill) { const a = skillAllowedAttrs(skill); return a ? a[0] : null; }
+        // Anciennes sauvegardes : Sagacité, Recherche et Résilience prennent leur nouveau nom
+        function migrateSkillNames(list) {
+            (list || []).forEach(s => {
+                if (!s) return;
+                if (SKILL_RENAMES[s.name]) s.name = SKILL_RENAMES[s.name];
+                if (SKILL_RENAMES[s.baseName]) s.baseName = SKILL_RENAMES[s.baseName];
+            });
+            return list;
+        }
+        // Restreint un <select> d'attributs à ceux de la compétence, et corrige la valeur si besoin
+        function filterAttrSelect(sel, skill) {
+            if (!sel) return;
+            const allowed = skillAllowedAttrs(skill);
+            [...sel.options].forEach(o => {
+                if (!o.value) return;
+                const ok = !allowed || allowed.includes(o.value);
+                o.disabled = !ok; o.hidden = !ok;
+            });
+            if (allowed && sel.value && !allowed.includes(sel.value)) sel.value = allowed[0];
+            if (allowed && !sel.value) sel.value = allowed[0];
+        }
+
+        // Nom de base des compétences renommées sur les fiches (Empathie → Perspicacité, etc.)
+        const MJ_SKILL_BASE = {};
+        function getBaseSkillName(n) { return MJ_SKILL_BASE[_skN(n)] || null; }
+        function mjSkillIn(s) {
+            if (!s) return s;
+            if (SKILL_RENAMES[s.name]) s.name = SKILL_RENAMES[s.name];
+            if (SKILL_RENAMES[s.baseName]) s.baseName = SKILL_RENAMES[s.baseName];
+            if (s.baseName && s.name) MJ_SKILL_BASE[_skN(s.name)] = s.baseName;
+            return s;
+        }
+        function getPassiveAttr(skillName, x) {
+            const r = (typeof _getPassiveAttrRaw === 'function') ? _getPassiveAttrRaw(skillName, x) : null;
+            return skillAttrAllowed(skillName, r) ? r : (skillFirstAttr(skillName) || r);
+        }
+        // Aide aux DC : l'attribut d'un jet de compétence se choisit parmi ceux de la compétence
+        function dchAttrSelHtml(rec) {
+            if (!DCP || DCP.type !== 'skill') return '';
+            const al = skillAllowedAttrs(DCP.name) || Object.keys(DCH_ATTR);
+            if (al.length < 2) return '';
+            return `<label>Attribut <select onchange="dchPopSet('attr', this.value)">${al.map(a => `<option value="${a}"${a === DCP.attr ? ' selected' : ''}>${DCH_ATTR[a] || a}</option>`).join('')}</select></label>`;
+        }
+
         /* ===================================================================
            RÉFÉRENTIELS : copiés à l'identique de la fiche joueur pour que
            toutes les valeurs dérivées (Élan, passifs, vitesse) coïncident.
@@ -1037,7 +1145,7 @@
         const ATTR_ORDER = ['puissance', 'presence', 'endurance', 'volonte', 'vivacite', 'intuition', 'precision', 'intelligence'];
         const ATTR_LABEL = {
             puissance: 'Force', presence: 'Charisme', endurance: 'Endurance', volonte: 'Volonté',
-            vivacite: 'Vivacité', intuition: 'Intuition', precision: 'Finesse', intelligence: 'Intelligence'
+            vivacite: 'Agilité', intuition: 'Intuition', precision: 'Finesse', intelligence: 'Raison'
         };
         // ── Axes des attributs : Imposer / Tenir / Réagir / Maîtriser (corps = disque plein, esprit = cercle) ──
         const ATTR_AXES = [
@@ -1066,17 +1174,11 @@
         // Attribut PAR DÉFAUT du passif de chaque compétence (modifiable par le MJ, cf. override ci-dessous).
         // Sert de point de départ « raisonnable » ; le MJ ajuste librement par compétence.
         const DEFAULT_PASSIVE_ATTR = {
-            'art': 'intuition', 'athletisme': 'endurance', 'autorite': 'presence',
-            'combat': 'puissance', 'discretion': 'precision', 'dressage': 'presence',
-            'eloquence': 'presence', 'erudition': 'intelligence', 'escamotage': 'precision',
-            'informatique': 'intelligence', 'ingenierie': 'intelligence', 'medecine': 'intelligence',
-            'pilotage': 'vivacite', 'recherche': 'intelligence', 'resilience': 'volonte',
-            'sagacite': 'intuition', 'strategie': 'intelligence', 'tir': 'precision',
-            'tromperie': 'presence', 'vigilance': 'intuition'
+            'art': 'presence', 'athletisme': 'puissance', 'autorite': 'presence', 'combat': 'puissance', 'discretion': 'vivacite', 'dressage': 'intuition', 'eloquence': 'presence', 'erudition': 'intelligence', 'escamotage': 'precision', 'informatique': 'intelligence', 'ingenierie': 'intelligence', 'medecine': 'intelligence', 'pilotage': 'vivacite', 'recherche': 'intelligence', 'resilience': 'volonte', 'sagacite': 'intuition', 'strategie': 'intelligence', 'tir': 'precision', 'tromperie': 'presence', 'vigilance': 'intuition', 'perspicacite': 'intuition', 'investigation': 'intelligence', 'discipline': 'volonte'
         };
         // Les 5 compétences historiquement « passives » sur la fiche joueur (mises en avant).
         const CLASSIC_PASSIVES = {
-            'autorite': '😠', 'vigilance': '👁', 'recherche': '🔍', 'sagacite': '❤️', 'erudition': '🧠'
+            'autorite': '😠', 'vigilance': '👁', 'investigation': '🔍', 'perspicacite': '❤️', 'erudition': '🧠'
         };
 
         // Override global de l'attribut de calcul d'un passif, persisté (clé = nom de compétence normalisé)
@@ -1089,7 +1191,7 @@
         // sur la fiche du personnage, puis valeur par défaut. Ainsi une fiche qui
         // définit ses propres attributs de passif s'affiche sans réglage manuel,
         // tout en laissant le MJ reprendre la main au besoin.
-        function getPassiveAttr(skillName, rec) {
+        function _getPassiveAttrRaw(skillName, rec) {
             const k = norm(skillName);
             const ov = loadPassiveOverrides();
             if (ov[k]) return ov[k];
@@ -1135,33 +1237,33 @@
             ['Charisme', "Projeter son aura sur les esprits : marquer, inspirer, charmer, intimider, capter (ou détourner) l'attention.", 'presence'],
             ['Endurance', "La résistance de la chair dans la durée : encaisser, persévérer malgré la douleur ou la fatigue, résister au poison, tenir l'effort long.", 'endurance'],
             ['Volonté', "La force de l'esprit qui ne cède pas : sang-froid, ne pas plier, imposer sa détermination, résister à la peur et à la manipulation.", 'volonte'],
-            ['Vivacité', "Agir et réagir dans l'instant : réflexes, esquive, dégainer, saisir une fenêtre, devancer.", 'vivacite'],
+            ['Agilité', "Agir et réagir dans l'instant : réflexes, esquive, dégainer, saisir une fenêtre, devancer.", 'vivacite'],
             ['Intuition', "La justesse de la perception reçue : sentir les intentions, remarquer le caché, anticiper, flairer.", 'intuition'],
             ['Finesse', "La justesse du geste produit : viser, crocheter, suturer, tenir l'équilibre ou se mouvoir en silence.", 'precision'],
-            ['Intelligence', "Traiter le monde par l'analyse : comprendre, déduire, planifier, calculer, déchiffrer, concevoir.", 'intelligence']
+            ['Raison', "Traiter le monde par l'analyse : comprendre, déduire, planifier, calculer, déchiffrer, concevoir.", 'intelligence']
         ];
 
         const SKILL_DEFS = [
-            ['Art', "Créer ou exécuter une œuvre esthétique ou expressive, et reconnaître la valeur d'une création."],
-            ['Athlétisme', "Mouvoir et dépenser son corps dans l'effort physique global : courir, sauter, grimper, nager, garder l'équilibre, résister à des impacts."],
-            ['Autorité', "Obtenir l'obéissance ou la soumission par le rapport de force : commander, diriger, intimider."],
-            ['Combat', "Le combat au corps à corps : sabre laser, vibrolame, mains nues. Son niveau ouvre le répertoire des formes de sabre."],
-            ['Discrétion', "Agir sans être détecté : se cacher, se déplacer en silence, effacer ses traces."],
-            ['Dressage', "La relation au vivant non humain : apprivoiser, dresser, monter et comprendre les créatures."],
-            ['Éloquence', "Agir sur autrui par l'échange sincère : convaincre, négocier, séduire, apaiser."],
-            ['Érudition', "Le savoir constitué que l'on possède ou que l'on retrouve dans les sources : histoire, théorie, lois, cultures."],
-            ['Escamotage', "La dextérité fine sur les objets et les serrures : crocheter, subtiliser, dissimuler."],
-            ['Informatique', "Comprendre et détourner les systèmes : slicing, piratage, réseaux, bases de données, programmation de droïdes."],
-            ['Ingénierie', "Comprendre, fabriquer, réparer et modifier les machines : vaisseaux, droïdes, armes, dispositifs."],
-            ['Médecine', "Intervenir sur le corps vivant pour le soigner : diagnostiquer, opérer, stabiliser une blessure."],
-            ['Pilotage', "Conduire et manœuvrer un véhicule : vaisseau, speeder, navette, en vol comme en combat."],
-            ['Recherche', "Produire de l'information par l'investigation : enquêter, pister, fouiller, recouper des indices."],
-            ['Résilience', "Continuer de fonctionner sous une pression qui devrait faire céder : peur, douleur, panique, conditions extrêmes."],
-            ['Sagacité', "Lire les êtres, leurs émotions, leurs intentions et leurs mensonges."],
-            ['Stratégie', "Organiser l'action vers un objectif : planifier, anticiper l'adversaire, coordonner."],
-            ['Tir', "Atteindre une cible à distance : blaster, canon, armes de jet."],
-            ['Tromperie', "Agir sur autrui par l'illusion : mentir, bluffer, manipuler, jouer un rôle."],
-            ['Vigilance', "Capter son environnement immédiat et rester en alerte : repérer un détail, un danger, une présence."]
+            ['Art', "Créer ou exécuter une œuvre esthétique ou expressive, et reconnaître la valeur d'une création. Attributs : Charisme · Finesse · Agilité."],
+            ['Athlétisme', "Mouvoir et dépenser son corps dans l'effort physique global : courir, sauter, grimper, nager, garder l'équilibre, résister à des impacts. Attributs : Force · Agilité · Endurance."],
+            ['Autorité', "Obtenir l'obéissance ou la soumission par le rapport de force : commander, diriger, intimider. Attributs : Charisme · Force · Volonté."],
+            ['Combat', "Le combat au corps à corps : sabre laser, vibrolame, mains nues. Son niveau ouvre le répertoire des formes de sabre. Attributs : Force · Agilité · Finesse · Endurance."],
+            ['Discrétion', "Agir sans être détecté : se cacher, se déplacer en silence, effacer ses traces. Attributs : Agilité."],
+            ['Dressage', "La relation au vivant non humain : apprivoiser, dresser, monter et comprendre les créatures. Attributs : Intuition · Agilité · Charisme."],
+            ['Éloquence', "Agir sur autrui par l'échange sincère : convaincre, négocier, séduire, apaiser. Attributs : Charisme · Raison."],
+            ['Érudition', "Le savoir constitué que l'on possède ou que l'on retrouve dans les sources : histoire, théorie, lois, cultures. Attributs : Raison."],
+            ['Escamotage', "La dextérité fine sur les objets et les serrures : crocheter, subtiliser, dissimuler. Attributs : Finesse."],
+            ['Informatique', "Comprendre et détourner les systèmes : slicing, piratage, réseaux, bases de données, programmation de droïdes. Attributs : Raison · Finesse."],
+            ['Ingénierie', "Comprendre, fabriquer, réparer et modifier les machines : vaisseaux, droïdes, armes, dispositifs. Attributs : Raison · Finesse."],
+            ['Médecine', "Intervenir sur le corps vivant pour le soigner : diagnostiquer, opérer, stabiliser une blessure. Attributs : Raison · Finesse."],
+            ['Pilotage', "Conduire et manœuvrer un véhicule : vaisseau, speeder, navette, en vol comme en combat. Attributs : Agilité · Finesse · Intuition."],
+            ['Investigation', "Relier les traces pour comprendre ce qui s'est passé : fouiller un lieu, recouper des témoignages, éplucher des archives, pister. Attributs : Raison · Intuition · Finesse."],
+            ['Discipline', "La maîtrise de son propre esprit : garder sa concentration, maintenir un sort, rester de sang-froid, méditer, contenir sa peur ou sa colère. Attributs : Volonté · Intuition · Raison · Charisme · Endurance."],
+            ['Perspicacité', "Lire les personnes : sentir les intentions et les émotions, deviner un mensonge ou un malaise, repérer les leviers sur lesquels jouer. Attributs : Intuition."],
+            ['Stratégie', "Organiser l'action vers un objectif : planifier, anticiper l'adversaire, coordonner. Attributs : Raison."],
+            ['Tir', "Atteindre une cible à distance : blaster, canon, armes de jet. Attributs : Finesse · Force."],
+            ['Tromperie', "Agir sur autrui par l'illusion : mentir, bluffer, manipuler, jouer un rôle. Attributs : Charisme."],
+            ['Vigilance', "Capter son environnement immédiat et rester en alerte : repérer un détail, un danger, une présence. Attributs : Intuition."]
         ];
 
         /* ===================================================================
@@ -1276,7 +1378,7 @@
             return v && t ? v + t : 0;
         }
         function migrateSkills(list, legacyScale) {
-            return list.filter(s => s && s.name).map(s => {
+            return list.filter(s => s && s.name).map(s => mjSkillIn({ ...s })).map(s => {
                 let name = s.name.toString();
                 let baseName = s.baseName ? s.baseName.toString() : '';
                 if (baseName === 'Bagarre') baseName = 'Combat';
@@ -1285,7 +1387,7 @@
                 if (legacyScale && level < 3) level = 3;
                 const out = { name, level: clampSkill(level) };
                 if (baseName) out.baseName = baseName;
-                if (s.passiveAttr) out.passiveAttr = s.passiveAttr;
+                if (s.passiveAttr && skillAttrAllowed(out, s.passiveAttr)) out.passiveAttr = s.passiveAttr;
                 return out;
             });
         }
@@ -1387,7 +1489,7 @@
             }
 
             // Compétences : liste unique : niveau + passif (attribut ajustable)
-            const attrOptions = (sel) => ATTR_ORDER.map(a =>
+            const attrOptions = (sel, sk) => ATTR_ORDER.filter(a => skillAttrAllowed(sk, a)).map(a =>
                 `<option value="${a}"${a === sel ? ' selected' : ''}>${ATTR_LABEL[a]}</option>`).join('');
             const skillsSorted = rec.skills.slice().sort((a, b) => {
                 if (b.level !== a.level) return b.level - a.level;
@@ -1405,7 +1507,7 @@
                 skillHtml += `<div class="skill-row">
                     <span class="sr-name" title="${s.name}">${isPow ? '✨ ' : ''}${s.name}</span>
                     <span class="sr-lvl" style="color:${lvl.color}" title="Niveau ${s.level} · bonus ${skillMod(s.level) >= 0 ? '+' : '−'}${Math.abs(skillMod(s.level))}">${lvl.name}<sub>${s.level}</sub></span>
-                    <select class="pl-attr" data-skill-sel="${nk}" onchange="setPassiveAttr('${safeName}', this.value)" title="Attribut du passif">${attrOptions(attrId)}</select>
+                    <select class="pl-attr" data-skill-sel="${nk}" onchange="setPassiveAttr('${safeName}', this.value)" title="Attribut du passif">${attrOptions(attrId, s)}</select>
                     <span class="sr-pass" data-skill-pass="${nk}" style="color:${pColor}" title="Valeur passive">${pass}</span>
                 </div>`;
             });
@@ -1414,7 +1516,7 @@
             // Force : verbes & cibles avec niveaux
             const verbHtml = rec.forceVerbs.length
                 ? rec.forceVerbs.slice().sort((a, b) => b.level - a.level).map(v =>
-                    `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 2px;border-bottom:1px solid rgba(139,157,195,0.08);font-size:0.82rem;">
+                    `<div data-dch-magic="${v.name}" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 2px;border-bottom:1px solid rgba(139,157,195,0.08);font-size:0.82rem;">
                         <span>${v.name} <span style="opacity:.5;font-size:0.85em;">${v.attr || ''}</span></span>
                         <strong style="color:#00a8ff;">Nv ${v.level}</strong>
                     </div>`).join('')
@@ -1634,6 +1736,242 @@
         })();
     
         window.addEventListener('load', () => { const cb = document.getElementById('auto-poll'); if (cb && cb.checked && !pollTimer) toggleAutoPoll(true); });
+
+        var DCH_CFG = {
+            uni: 'demerit', kind: 'attr',
+            dangers: { 3: 'Droïde de service, civil', 5: 'Garde, verrou standard, contrôle de routine', 8: 'Soldat de ligne, slicing courant, astéroïdes épars',
+                11: 'Commando, chasseur de primes, ordinateur militaire', 14: 'Chevalier, pilote d’élite, système de vaisseau capital', 17: 'Maître de la Force, Seigneur Sith, forteresse', 20: 'Légende vivante, nexus de la Force' },
+            roster: () => loadRoster(),
+            skillAttr: (r, s, name) => (typeof getPassiveAttr === 'function' ? getPassiveAttr(name, r) : null) || (s && s.passiveAttr) || 'intelligence',
+            forceVerbs: r => (r.forceVerbs || []).filter(v => v.level > 0).map(v => {
+                // l'attribut du verbe peut être enregistré par son nom (« Charisme ») ou par son identifiant
+                const raw = (v.attr || 'volonte').toString(), k = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+                const MAP = { charisme: 'presence', presence: 'presence', force: 'puissance', puissance: 'puissance', vivacite: 'vivacite', finesse: 'precision', precision: 'precision', endurance: 'endurance', intelligence: 'intelligence', intuition: 'intuition', volonte: 'volonte' };
+                return { name: v.name, level: v.level, attr: MAP[k] || 'volonte' };
+            }),
+            bestTarget: r => (r.forceTargets || []).reduce((m, t) => Math.max(m, t.level || 0), 0)
+        };
+
+        /* ===================================================================
+           AIDE AUX DC : chances des PJ, équivalents de talent, guide de Puissance
+           Module commun aux trois consoles MJ. Chaque console fournit DCH_CFG.
+        =================================================================== */
+        function dchScale() { return [['Très facile', 3], ['Facile', 5], ['Standard', 8], ['Difficile', 11], ['Très difficile', 14], ['Quasi impossible', 17], ['Absurde', 20]]; }
+        function dchLabel(dc) { let n = 'Trivial'; dchScale().forEach(([k, v]) => { if (dc >= v) n = k; }); return n; }
+        function dchAttrMod(v) { return Math.min(8, Math.max(1, parseInt(v) || 4)) - 4; }
+        function dchSkillMod(v) { return Math.min(8, Math.max(1, parseInt(v) || 1)) - 3; }
+        const DCH_ATTR = { puissance: 'Force', vivacite: 'Agilité', precision: 'Finesse', endurance: 'Endurance', intelligence: 'Raison', intuition: 'Intuition', volonte: 'Volonté', presence: 'Charisme' };
+        // ── Distributions exactes ──
+        function dch2d4() { const d = {}; for (let a = 1; a <= 4; a++) for (let b = 1; b <= 4; b++) d[a + b] = (d[a + b] || 0) + 1 / 16; return d; }
+        function dchShift(d, k) { const o = {}; for (const v in d) o[+v + k] = d[v]; return o; }
+        function dchConv(a, b) { const o = {}; for (const x in a) for (const y in b) { const s = +x + +y; o[s] = (o[s] || 0) + a[x] * b[y]; } return o; }
+        function dchFloor0(d) { const o = {}; for (const v in d) { const k = Math.max(0, +v); o[k] = (o[k] || 0) + d[v]; } return o; }
+        function dchStats(d) {
+            let mean = 0, min = Infinity, max = -Infinity;
+            for (const v in d) { if (d[v] < 1e-9) continue; mean += +v * d[v]; min = Math.min(min, +v); max = Math.max(max, +v); }
+            return { mean, min, max };
+        }
+        function dchAtLeast(d, t) { let p = 0; for (const v in d) if (+v >= t) p += d[v]; return p; }
+        // ── Dés de niveau (ACI, Aequor) : [Ruptures, Vides, Succès, Résonances] ──
+        function dchFaces(L) {
+            L = Math.round(L);
+            if (L <= -4) return [7, 4, 1, 0];
+            if (L === -3) return [6, 5, 1, 0];
+            if (L === -2) return [5, 5, 2, 0];
+            if (L === -1) return [4, 6, 2, 0];
+            if (L === 0) return [3, 6, 3, 0];
+            if (L === 1) return [2, 5, 4, 1];
+            L = Math.min(10, L);
+            return L <= 7 ? [1, 7 - L, 4, L] : [1, 0, 11 - L, L];
+        }
+        function dchDie(f) { return { '-1': f[0] / 12, 0: f[1] / 12, 1: f[2] / 12, 2: f[3] / 12 }; }
+        // Sublimé (Demerit) : les Succès deviennent des Résonances
+        function dchDieSubl(f) { return { '-1': f[0] / 12, 0: f[1] / 12, 2: (f[2] + f[3]) / 12 }; }
+        function dchOrder(a, b, n) {
+            const hi = Math.max(a, b), lo = Math.min(a, b), out = [];
+            let h = 0, l = 0, turn = 'h';
+            while (out.length < n) {
+                if (turn === 'h' && h < hi) { out.push(hi); h++; }
+                else if (turn === 'l' && l < lo) { out.push(lo); l++; }
+                else if (h < hi) { out.push(hi); h++; }
+                else if (l < lo) { out.push(lo); l++; }
+                else out.push(Math.max(1, hi));
+                turn = turn === 'h' ? 'l' : 'h';
+            }
+            return out;
+        }
+        // Puissance d'un couple (a, b) à Magnitude M
+        function dchPowerCouple(a, b, M) {
+            let d = { 0: 1 };
+            dchOrder(a, b, M).forEach(L => { d = dchConv(d, dchDie(dchFaces(L))); });
+            return dchFloor0(d);
+        }
+        // Puissance Demerit : M dés de niveau (attribut − 3)
+        function dchPowerAttr(attr, M, subl) {
+            const f = dchFaces((parseInt(attr) || 4) - 3);
+            let d = { 0: 1 };
+            for (let i = 0; i < M; i++) d = dchConv(d, subl ? dchDieSubl(f) : dchDie(f));
+            return dchFloor0(d);
+        }
+        function dchVE(P) { const o = {}; for (const v in P) { const k = +v > 0 ? 5 + +v : 0; o[k] = (o[k] || 0) + P[v]; } return o; }
+        const dchPct = p => (p >= 0.995 && p < 1 ? '>99' : p > 0 && p < 0.005 ? '<1' : Math.round(p * 100)) + ' %';
+        const dchNum = x => (Math.round(x * 10) / 10).toString().replace('.', ',');
+        const dchSign = n => n > 0 ? '+' + n : n < 0 ? '−' + (-n) : '+0';
+        function dchCell(p) {
+            const h = Math.round(120 * Math.min(1, p));
+            return `<td class="dch-p" style="background:hsla(${h},55%,45%,${0.10 + 0.25 * p})">${dchPct(p)}</td>`;
+        }
+
+
+        // ── Ce que le PJ peut lancer : couples (Aequor, ACI) ou verbes (Demerit) ──
+        function dchSpells(rec, filter) {
+            const C = DCH_CFG;
+            if (C.kind === 'attr') {
+                const bt = C.bestTarget(rec);
+                return C.forceVerbs(rec).filter(v => !filter || v.name === filter)
+                    .map(v => ({ id: 'v:' + v.name, label: v.name, sub: `${DCH_ATTR[v.attr] || v.attr} ${rec.attributes[v.attr] || 4} → dés niveau ${(rec.attributes[v.attr] || 4) - 3}`, cap: v.level + bt, attr: rec.attributes[v.attr] || 4 }))
+                    .sort((x, y) => y.cap - x.cap);
+            }
+            const A = C.halfA(rec), B = C.halfB(rec), out = [];
+            A.forEach(a => B.forEach(b => {
+                if (filter && a.name !== filter && b.name !== filter && a.id !== filter && b.id !== filter) return;
+                out.push({ id: `c:${a.name}|${b.name}`, label: `${a.name} × ${b.name}`, sub: `${a.level} + ${b.level}`, cap: a.level + b.level, a: a.level, b: b.level });
+            }));
+            return out.sort((x, y) => y.cap - x.cap || Math.min(y.a, y.b) - Math.min(x.a, x.b));
+        }
+        function dchSpellPower(sp, M, subl) {
+            return sp.attr !== undefined ? dchPowerAttr(sp.attr, M, subl) : dchPowerCouple(sp.a, sp.b, M);
+        }
+
+        // ── Tableau des DC du volet : équivalents de talent et de danger pour les PNJ ──
+        const DCH_TALENT = {
+            3: ["N'importe qui, même maladroit", '−2'], 5: ['Une personne ordinaire', '+0'], 8: ['Un professionnel confirmé', '+3'],
+            11: ['Un expert reconnu', '+6'], 14: ['Une légende de son art', '+9'], 17: ['Hors de portée sans magie ni aide', ''], 20: ['Seule une magie majeure', '']
+        };
+        function dchEnhanceTable() {
+            const t = document.querySelector('#dc-panel .dcp-table');
+            if (!t || t.dataset.dch) return;
+            t.dataset.dch = '1';
+            const DG = DCH_CFG.dangers || {};
+            [...t.querySelectorAll('tr')].forEach((tr, i) => {
+                if (i === 0) {
+                    [['PNJ à sa hauteur', 'Talent qui réussit une fois sur deux (DC = 5 + bonus)'], ["Ordre d'idée", 'Adversaires et obstacles de ce niveau']].forEach(([h, ti]) => {
+                        const th = document.createElement('th'); th.className = 'dch-npc'; th.title = ti; th.textContent = h; tr.appendChild(th);
+                    });
+                    return;
+                }
+                const dc = parseInt((tr.children[1] || {}).textContent);
+                if (!dc) return;
+                const tl = DCH_TALENT[dc] || ['', ''];
+                const a = document.createElement('td'); a.className = 'dch-npc';
+                a.innerHTML = `${tl[0]}${tl[1] ? ` <small>(${tl[1]})</small>` : ''}`;
+                const b = document.createElement('td'); b.className = 'dch-npc dch-danger'; b.textContent = DG[dc] || '';
+                tr.appendChild(a); tr.appendChild(b);
+            });
+            const note = document.createElement('div'); note.className = 'dcp-note';
+            note.innerHTML = 'PNJ à sa hauteur : le talent qui réussit cette DC une fois sur deux. Pour un PNJ qui s\'oppose ou se défend, sa DC vaut environ 5 + son bonus. '
+                + 'Cliquez une compétence, un attribut ou la magie d\'un PJ pour voir ses jets.';
+            t.parentNode.appendChild(note);
+        }
+
+        // ── Fenêtre des jets d'un PJ ──
+        var DCP = null;   // { key, type: 'skill' | 'attr' | 'magic', name, attr, spell, M, subl }
+        function dchRec(key) { try { return (DCH_CFG.roster() || {})[key]; } catch (e) { return null; } }
+        function dchOpen(o) {
+            const rec = dchRec(o.key); if (!rec) return;
+            const spells = dchSpells(rec, o.type === 'magic' ? o.filter : null);
+            const all = dchSpells(rec);
+            const sp = spells[0] || all[0] || null;
+            DCP = Object.assign({ spell: sp ? sp.id : '', M: sp ? sp.cap : 0, subl: false, list: o.type === 'magic' && spells.length ? spells : all }, o);
+            dchPopRender();
+        }
+        function dchClose() { DCP = null; const el = document.getElementById('dch-pop'); if (el) el.remove(); }
+        function dchPopSet(k, v) {
+            if (!DCP) return;
+            if (k === 'spell') { DCP.spell = v; const sp = DCP.list.find(x => x.id === v); if (sp) DCP.M = sp.cap; }
+            else if (k === 'M') DCP.M = Math.max(0, Math.min(30, parseInt(v) || 0));
+            else DCP[k] = v;
+            dchPopRender();
+        }
+        function dchDistBars(d, mark) {
+            const st = dchStats(d), vals = [];
+            for (let v = st.min; v <= st.max; v++) vals.push([v, d[v] || 0]);
+            const mx = Math.max(...vals.map(x => x[1])) || 1;
+            return `<div class="dch-bars">${vals.map(([v, p]) => `<div class="dch-bar${mark !== undefined && v >= mark ? ' ok' : ''}" title="${v} : ${dchPct(p)}"><i style="height:${Math.max(2, Math.round(p / mx * 100))}%"></i><span>${v}</span></div>`).join('')}</div>`;
+        }
+        function dchPopRender() {
+            let el = document.getElementById('dch-pop');
+            if (!DCP) { if (el) el.remove(); return; }
+            const rec = dchRec(DCP.key); if (!rec) return dchClose();
+            if (!el) {
+                el = document.createElement('div'); el.id = 'dch-pop';
+                el.addEventListener('click', e => { if (e.target === el) dchClose(); });
+                document.body.appendChild(el);
+            }
+            const F = dch2d4(), sp = DCP.list.find(x => x.id === DCP.spell) || null;
+            const M = sp ? Math.max(1, DCP.M || sp.cap) : 0;
+            const P = sp ? dchSpellPower(sp, M, DCP.subl) : null;
+            let title = '', base = null, b = 0, parts = '';
+            if (DCP.type === 'skill' || DCP.type === 'attr') {
+                if (DCP.type === 'skill' && !skillAttrAllowed(DCP.name, DCP.attr)) DCP.attr = skillFirstAttr(DCP.name);
+                const am = dchAttrMod(rec.attributes[DCP.attr]);
+                const s = DCP.type === 'skill' ? (rec.skills || []).find(x => x.name === DCP.name) : null;
+                const sm = s ? dchSkillMod(s.level) : 0;
+                b = am + sm;
+                base = dchShift(F, b);
+                title = DCP.type === 'skill' ? DCP.name : `${DCH_ATTR[DCP.attr] || DCP.attr} seul`;
+                parts = `2d4 · ${DCH_ATTR[DCP.attr] || DCP.attr} ${rec.attributes[DCP.attr]} (${dchSign(am)})` + (s ? ` · compétence niveau ${s.level} (${dchSign(sm)})` : ' · sans compétence') + ` = <b>${dchSign(b)}</b>`;
+            } else title = 'Magie';
+            const withMag = base && P ? dchConv(base, P) : null;
+            const ve = P ? dchVE(P) : null;
+            const st = base ? dchStats(base) : null, sm = withMag ? dchStats(withMag) : null, sp2 = P ? dchStats(P) : null;
+            const spellSel = DCP.list.length ? `<label>${DCH_CFG.kind === 'attr' ? 'Verbe' : 'Sort'} <select onchange="dchPopSet('spell', this.value)">${DCP.list.map(x => `<option value="${x.id}"${x.id === DCP.spell ? ' selected' : ''}>${x.label} (${x.sub}, M${x.cap})</option>`).join('')}</select></label>
+                <label>Magnitude <input type="number" min="1" max="30" value="${M}" oninput="dchPopSet('M', this.value)"></label>
+                ${DCH_CFG.kind === 'attr' ? `<label class="dch-chk"><input type="checkbox"${DCP.subl ? ' checked' : ''} onchange="dchPopSet('subl', this.checked)"> Sublimé</label>` : ''}` : '<span class="dch-dim">Pas de magie</span>';
+            const summary = [];
+            if (st) summary.push(`<div class="dch-sum"><span>Jet</span><b>${dchNum(st.mean)}</b><small>${st.min} à ${st.max}</small></div>`);
+            if (sp2) summary.push(`<div class="dch-sum mag"><span>Puissance</span><b>${dchNum(sp2.mean)}</b><small>${sp2.min} à ${sp2.max} · sort à 0 : ${dchPct(P[0] || 0)}</small></div>`);
+            if (sm) summary.push(`<div class="dch-sum mag"><span>Jet + magie</span><b>${dchNum(sm.mean)}</b><small>${sm.min} à ${sm.max}</small></div>`);
+            if (ve && !base) summary.push(`<div class="dch-sum mag"><span>Valeur d'effet</span><b>${dchNum(dchStats(ve).mean)}</b><small>5 + Puissance</small></div>`);
+            const head = `<tr><th>DC</th>${base ? '<th>Jet</th>' : ''}${withMag ? `<th>+ magie<small>M${M}</small></th>` : ''}${ve ? '<th>Magie seule<small>VE ≥ DC</small></th>' : ''}</tr>`;
+            const rows = dchScale().map(([n, dc]) => `<tr><th><b>${dc}</b> ${n}</th>${base ? dchCell(dchAtLeast(base, dc)) : ''}${withMag ? dchCell(dchAtLeast(withMag, dc)) : ''}${ve ? dchCell(dchAtLeast(ve, dc)) : ''}</tr>`).join('');
+            const half = base ? `<p class="dch-note">À sa hauteur (une chance sur deux) : DC <b>${5 + b}</b> sans magie${sm ? `, DC <b>${Math.round(sm.mean)}</b> avec ce sort à M${M}` : ''}.</p>` : '';
+            el.innerHTML = `<div class="dch-card" role="dialog">
+                <div class="dch-top"><div><div class="dch-who">${rec.name}</div><div class="dch-what">${title}</div></div><button class="dch-x" onclick="dchClose()" title="Fermer">✕</button></div>
+                ${parts ? `<div class="dch-parts">${parts}</div>` : ''}
+                <div class="dch-ctrl">${dchAttrSelHtml(rec)}${spellSel}</div>
+                <div class="dch-sums">${summary.join('')}</div>
+                ${base ? `<div class="dch-sub">Répartition du jet${withMag ? ' + magie' : ''}</div>${dchDistBars(withMag || base)}` : P ? `<div class="dch-sub">Répartition de la Puissance</div>${dchDistBars(P)}` : ''}
+                <table class="dch-table">${head}${rows}</table>
+                ${half}
+            </div>`;
+        }
+        // Clics sur les cartes : compétences, attributs, magie
+        document.addEventListener('click', e => {
+            const t = e.target;
+            if (!t || !t.closest || t.closest('select, input, button, a, #dch-pop')) return;
+            const card = t.closest('.pcard, .agent'); if (!card || !card.id) return;
+            const key = card.id.replace(/^(pc|ag)-/, '');
+            const rec = dchRec(key); if (!rec) return;
+            const row = t.closest('.skill-row, .lrow');
+            if (row) {
+                const name = (row.querySelector('.sr-name, .ln') || {}).textContent.replace(/^✨\s*/, '').trim();
+                const sel = row.querySelector('select.pl-attr');
+                const s = (rec.skills || []).find(x => x.name === name);
+                const attr = (sel && sel.value) || DCH_CFG.skillAttr(rec, s, name);
+                return dchOpen({ key, type: 'skill', name, attr });
+            }
+            const cell = t.closest('.attr-cell');
+            if (cell) {
+                const label = ((cell.querySelector('.an') || {}).textContent || '').trim();
+                const attr = Object.keys(DCH_ATTR).find(k => DCH_ATTR[k] === label || (typeof ATTR_LABEL !== 'undefined' && ATTR_LABEL[k] === label));
+                if (attr) return dchOpen({ key, type: 'attr', attr });
+            }
+            const mg = t.closest('[data-dch-magic], .vt-strip, .hab-strip');
+            if (mg) return dchOpen({ key, type: 'magic', filter: (t.closest('[data-dch-magic]') || {}).dataset ? t.closest('[data-dch-magic]').dataset.dchMagic : null });
+        });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && DCP) dchClose(); });
+        window.addEventListener('load', () => { try { dchEnhanceTable(); } catch (e) { console.error(e); } });
 </script>
 </body>
 

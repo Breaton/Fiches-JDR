@@ -1201,35 +1201,35 @@
             { id: 'presence', name: 'Charisme', alt: 'Persuasion · tromperie · intimidation' },
             { id: 'endurance', name: 'Endurance', alt: 'Encaisser · tenir dans la durée' },
             { id: 'volonte', name: 'Volonté', alt: 'Sang-froid · détermination · ne plus céder' },
-            { id: 'vivacite', name: 'Vivacité', alt: 'Réflexes · esquive · initiative' },
+            { id: 'vivacite', name: 'Agilité', alt: 'Réflexes · esquive · initiative' },
             { id: 'intuition', name: 'Intuition', alt: 'Perception · pressentiment · lecture' },
             { id: 'precision', name: 'Finesse', alt: 'Justesse du geste · visée · discrétion' },
-            { id: 'intelligence', name: 'Intelligence', alt: 'Analyse · déduction · planification' }
+            { id: 'intelligence', name: 'Raison', alt: 'Analyse · déduction · planification' }
         ];
 
         const COMPETENCES = [
-            { id: 'art', name: 'Art', attr: 'presence', alt: 'Création · performance · artisanat' },
-            { id: 'athletisme', name: 'Athlétisme', attr: 'puissance', alt: 'Course · escalade · effort global' },
-            { id: 'autorite', name: 'Autorité', attr: 'presence', alt: 'Commandement · intimidation' },
-            { id: 'combat', name: 'Combat', attr: 'puissance', alt: 'Corps à corps · armes de mêlée' },
-            { id: 'conduite', name: 'Conduite', attr: 'vivacite', alt: 'Véhicules terrestres · poursuites' },
-            { id: 'discretion', name: 'Discrétion', attr: 'vivacite', alt: 'Furtivité · infiltration' },
-            { id: 'dressage', name: 'Dressage', attr: 'presence', alt: 'Animaux · apprivoisement' },
-            { id: 'eloquence', name: 'Éloquence', attr: 'presence', alt: 'Négociation · persuasion' },
-            { id: 'erudition', name: 'Érudition', attr: 'intelligence', alt: 'Corpus de savoir · spécialités' },
-            { id: 'escamotage', name: 'Escamotage', attr: 'precision', alt: 'Larcin · crochetage · dextérité' },
-            { id: 'informatique', name: 'Informatique', attr: 'intelligence', alt: 'Réseaux · données · sécurité' },
-            { id: 'ingenierie', name: 'Ingénierie', attr: 'intelligence', alt: 'Machines · construction · sabotage' },
-            { id: 'medecine', name: 'Médecine', attr: 'intelligence', alt: 'Diagnostic · soins · chirurgie' },
-            { id: 'pilotage', name: 'Pilotage', attr: 'precision', alt: 'Aéronefs · drones · engins' },
-            { id: 'recherche', name: 'Recherche', attr: 'intelligence', alt: 'Enquête · pistage · recoupement' },
-            { id: 'resilience', name: 'Résilience', attr: 'endurance', alt: 'Douleur · fatigue · pression' },
-            { id: 'sagacite', name: 'Sagacité', attr: 'intuition', alt: 'Empathie · mensonge · intention' },
-            { id: 'science', name: 'Science', attr: 'intelligence', alt: 'Laboratoire · analyse · théorie' },
-            { id: 'strategie', name: 'Stratégie', attr: 'intelligence', alt: 'Tactique · coordination' },
-            { id: 'tir', name: 'Tir', attr: 'precision', alt: 'Armes à distance · projectiles' },
-            { id: 'tromperie', name: 'Tromperie', attr: 'presence', alt: 'Bluff · comédie · manipulation' },
-            { id: 'vigilance', name: 'Vigilance', attr: 'intuition', alt: 'Alerte · détail · danger' }
+            { id: 'art', name: 'Art', attr: 'presence', attrs: 'Charisme · Finesse · Agilité', alt: 'Création · performance · artisanat' },
+            { id: 'athletisme', name: 'Athlétisme', attr: 'puissance', attrs: 'Force · Agilité · Endurance', alt: 'Course · escalade · effort global' },
+            { id: 'autorite', name: 'Autorité', attr: 'presence', attrs: 'Charisme · Force · Volonté', alt: 'Commandement · intimidation' },
+            { id: 'combat', name: 'Combat', attr: 'puissance', attrs: 'Force · Agilité · Finesse · Endurance', alt: 'Corps à corps · armes de mêlée' },
+            { id: 'conduite', name: 'Conduite', attr: 'vivacite', attrs: 'Agilité · Intuition', alt: 'Véhicules terrestres · poursuites' },
+            { id: 'discretion', name: 'Discrétion', attr: 'vivacite', attrs: 'Agilité', alt: 'Furtivité · infiltration' },
+            { id: 'dressage', name: 'Dressage', attr: 'intuition', attrs: 'Intuition · Agilité · Charisme', alt: 'Animaux · apprivoisement' },
+            { id: 'eloquence', name: 'Éloquence', attr: 'presence', attrs: 'Charisme · Raison', alt: 'Négociation · persuasion' },
+            { id: 'erudition', name: 'Érudition', attr: 'intelligence', attrs: 'Raison', alt: 'Corpus de savoir · spécialités' },
+            { id: 'escamotage', name: 'Escamotage', attr: 'precision', attrs: 'Finesse', alt: 'Larcin · crochetage · dextérité' },
+            { id: 'informatique', name: 'Informatique', attr: 'intelligence', attrs: 'Raison · Finesse', alt: 'Réseaux · données · sécurité' },
+            { id: 'ingenierie', name: 'Ingénierie', attr: 'intelligence', attrs: 'Raison · Finesse', alt: 'Machines · construction · sabotage' },
+            { id: 'medecine', name: 'Médecine', attr: 'intelligence', attrs: 'Raison · Finesse', alt: 'Diagnostic · soins · chirurgie' },
+            { id: 'pilotage', name: 'Pilotage', attr: 'vivacite', attrs: 'Agilité · Finesse · Intuition', alt: 'Aéronefs · drones · engins' },
+            { id: 'recherche', name: 'Investigation', attr: 'intelligence', attrs: 'Raison · Intuition · Finesse', alt: 'Enquête · pistage · recoupement' },
+            { id: 'resilience', name: 'Discipline', attr: 'volonte', attrs: 'Volonté · Intuition · Raison · Charisme · Endurance', alt: 'Sang-froid · concentration · maîtrise de soi' },
+            { id: 'sagacite', name: 'Perspicacité', attr: 'intuition', attrs: 'Intuition', alt: 'Empathie · mensonge · intention' },
+            { id: 'science', name: 'Science', attr: 'intelligence', attrs: 'Raison', alt: 'Laboratoire · analyse · théorie' },
+            { id: 'strategie', name: 'Stratégie', attr: 'intelligence', attrs: 'Raison', alt: 'Tactique · coordination' },
+            { id: 'tir', name: 'Tir', attr: 'precision', attrs: 'Finesse · Force', alt: 'Armes à distance · projectiles' },
+            { id: 'tromperie', name: 'Tromperie', attr: 'presence', attrs: 'Charisme', alt: 'Bluff · comédie · manipulation' },
+            { id: 'vigilance', name: 'Vigilance', attr: 'intuition', attrs: 'Intuition', alt: 'Alerte · détail · danger' }
         ];
 
         const VECTORS = [
@@ -1464,7 +1464,7 @@
                 const v = compValues[c.id], lv = SKILL_LEVELS[v], cost = compCost(v);
                 const up = canRaise(COMPETENCES, compValues, c.id, compTop, config.maxComp, compCost);
                 return `<div class="row">
-                    <div><div class="r-name">${c.name}</div><div class="r-alt">${c.alt}</div></div>
+                    <div><div class="r-name">${c.name}</div><div class="r-alt"><b style="opacity:.85">${c.attrs}</b> · ${c.alt}</div></div>
                     <div class="pips">${pips(v, 8)}</div>
                     <div class="r-lvl" style="color:${lv.color}">${lv.name}</div>
                     <div class="r-cost">${cost < 0 ? `<b class="free">${cost}</b>` : `<b>${cost}</b>`} pts</div>
@@ -1805,6 +1805,8 @@
         }
 
         function loadFicheJSON(data) {
+            const _ren = { 'Sagacité': 'Perspicacité', 'Recherche': 'Investigation', 'Résilience': 'Discipline' };
+            (data.skills || []).forEach(s => { if (s && _ren[s.name]) s.name = _ren[s.name]; if (s && _ren[s.baseName]) s.baseName = _ren[s.baseName]; });
             importedFiche = JSON.parse(JSON.stringify(data));
 
             if (data.file) {

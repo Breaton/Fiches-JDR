@@ -951,32 +951,32 @@
       { id: 'presence', name: 'Charisme', alt: 'Persuader · tromper · intimider' },
       { id: 'endurance', name: 'Endurance', alt: 'Résistance' },
       { id: 'volonte', name: 'Volonté', alt: 'Détermination' },
-      { id: 'vivacite', name: 'Vivacité', alt: 'Vitesse · réflexes' },
+      { id: 'vivacite', name: 'Agilité', alt: 'Vitesse · réflexes' },
       { id: 'intuition', name: 'Intuition', alt: 'Perception' },
       { id: 'precision', name: 'Finesse', alt: 'Contrôle · discrétion' },
-      { id: 'intelligence', name: 'Intelligence', alt: 'Analyse' },
+      { id: 'intelligence', name: 'Raison', alt: 'Analyse' },
     ];
 
     const COMPETENCES = [
-      { id: 'art', name: 'Art', alt: 'Performance · Artisanat · Création' },
-      { id: 'athletisme', name: 'Athlétisme', alt: 'Acrobaties · Survie · Endurance' },
-      { id: 'autorite', name: 'Autorité', alt: 'Intimidation · Leadership · Commandement' },
-      { id: 'apothicairerie', name: 'Apothicairerie', alt: 'Herboristerie · Botanique · Potions' },
-      { id: 'combat', name: 'Combat', alt: 'Bagarre · Arts martiaux · Escrime' },
-      { id: 'discretion', name: 'Discrétion', alt: 'Furtivité · Infiltration · Présence effacée' },
-      { id: 'dressage', name: 'Dressage', alt: 'Équitation · Apprivoisement · Capture' },
-      { id: 'eloquence', name: 'Éloquence', alt: 'Diplomatie · Séduction · Raison' },
-      { id: 'erudition', name: 'Érudition', alt: 'Histoire · Théologie · Droit' },
-      { id: 'escamotage', name: 'Escamotage', alt: 'Larcin · Crochetage · Prestidigitation' },
-      { id: 'medecine', name: 'Médecine', alt: 'Chirurgie · Soins · Premiers secours' },
-      { id: 'recherche', name: 'Recherche', alt: 'Enquête · Pistage · Investigation' },
-      { id: 'resilience', name: 'Résilience', alt: 'Sang-froid · Bravoure · Calme' },
-      { id: 'sagacite', name: 'Sagacité', alt: 'Empathie · Intuition · Perspicacité' },
-      { id: 'strategie', name: 'Stratégie', alt: 'Tactique · Commandement · Planification' },
-      { id: 'technologie', name: 'Technologie', alt: 'Ingénierie · Mécanique · Sabotage' },
-      { id: 'tir', name: 'Tir', alt: 'Archerie · Lancer · Arme à feu' },
-      { id: 'tromperie', name: 'Tromperie', alt: 'Manipulation · Comédie · Bluff' },
-      { id: 'vigilance', name: 'Vigilance', alt: 'Perception · Instinct · Observation' },
+      { id: 'art', name: 'Art', attrs: 'Charisme · Finesse · Agilité', alt: 'Performance · Artisanat · Création' },
+      { id: 'athletisme', name: 'Athlétisme', attrs: 'Force · Agilité · Endurance', alt: 'Acrobaties · Survie · Endurance' },
+      { id: 'autorite', name: 'Autorité', attrs: 'Charisme · Force · Volonté', alt: 'Intimidation · Leadership · Commandement' },
+      { id: 'apothicairerie', name: 'Apothicairerie', attrs: 'Raison · Finesse', alt: 'Herboristerie · Botanique · Potions' },
+      { id: 'combat', name: 'Combat', attrs: 'Force · Agilité · Finesse · Endurance', alt: 'Bagarre · Arts martiaux · Escrime' },
+      { id: 'discretion', name: 'Discrétion', attrs: 'Agilité', alt: 'Furtivité · Infiltration · Présence effacée' },
+      { id: 'dressage', name: 'Dressage', attrs: 'Intuition · Agilité · Charisme', alt: 'Équitation · Apprivoisement · Capture' },
+      { id: 'eloquence', name: 'Éloquence', attrs: 'Charisme · Raison', alt: 'Diplomatie · Séduction · Rhétorique' },
+      { id: 'erudition', name: 'Érudition', attrs: 'Raison', alt: 'Histoire · Théologie · Droit' },
+      { id: 'escamotage', name: 'Escamotage', attrs: 'Finesse', alt: 'Larcin · Crochetage · Prestidigitation' },
+      { id: 'medecine', name: 'Médecine', attrs: 'Raison · Finesse', alt: 'Chirurgie · Soins · Premiers secours' },
+      { id: 'recherche', name: 'Investigation', attrs: 'Raison · Intuition · Finesse', alt: 'Enquête · Pistage · Fouille' },
+      { id: 'resilience', name: 'Discipline', attrs: 'Volonté · Intuition · Raison · Charisme · Endurance', alt: 'Sang-froid · Concentration · Méditation' },
+      { id: 'sagacite', name: 'Perspicacité', attrs: 'Intuition', alt: 'Empathie · Psychologie · Lecture des gens' },
+      { id: 'strategie', name: 'Stratégie', attrs: 'Raison', alt: 'Tactique · Commandement · Planification' },
+      { id: 'technologie', name: 'Technologie', attrs: 'Raison · Finesse', alt: 'Ingénierie · Mécanique · Sabotage' },
+      { id: 'tir', name: 'Tir', attrs: 'Finesse · Force', alt: 'Archerie · Lancer · Arme à feu' },
+      { id: 'tromperie', name: 'Tromperie', attrs: 'Charisme', alt: 'Manipulation · Comédie · Bluff' },
+      { id: 'vigilance', name: 'Vigilance', attrs: 'Intuition', alt: 'Perception · Instinct · Observation' },
     ];
 
     // ---------- RÉFÉRENTIEL MAGIQUE : VERBES × CIBLES ----------
@@ -1287,7 +1287,7 @@
         return `<div class="stat-row">
       <div class="stat-name-wrapper">
         <div class="stat-name">${c.name}</div>
-        <div class="stat-alt">${c.alt}</div>
+        <div class="stat-alt"><b style="opacity:.85">${c.attrs || ''}</b>${c.attrs ? ' · ' : ''}${c.alt}</div>
       </div>
       <div class="dots">${dots}</div>
       <div class="stat-level">${levelLabel}</div>
@@ -1595,8 +1595,8 @@
         apothicairerie: 'Apothicairerie', combat: 'Combat',
         discretion: 'Discrétion', dressage: 'Dressage', eloquence: 'Éloquence',
         erudition: 'Érudition', escamotage: 'Escamotage',
-        medecine: 'Médecine', recherche: 'Recherche', resilience: 'Résilience',
-        sagacite: 'Sagacité', strategie: 'Stratégie', technologie: 'Technologie',
+        medecine: 'Médecine', recherche: 'Investigation', resilience: 'Discipline',
+        sagacite: 'Perspicacité', strategie: 'Stratégie', technologie: 'Technologie',
         tir: 'Tir', tromperie: 'Tromperie', vigilance: 'Vigilance'
       };
 
@@ -1734,13 +1734,16 @@
     }
 
     function loadFicheJSON(data) {
+      // Compétences renommées (décembre 2026) : Sagacité, Recherche, Résilience
+      const _ren = { 'Sagacité': 'Perspicacité', 'Recherche': 'Investigation', 'Résilience': 'Discipline' };
+      (data.skills || []).forEach(s => { if (s && _ren[s.name]) s.name = _ren[s.name]; if (s && _ren[s.baseName]) s.baseName = _ren[s.baseName]; });
       importedFiche = JSON.parse(JSON.stringify(data));   // copie de référence
       const nameToId = Object.fromEntries(COMPETENCES.map(c => [c.name, c.id]));
       // Anciens noms encore présents dans certaines sauvegardes
       const aliases = {
         'Bagarre': 'combat', 'Combat': 'combat',
         'Éloquence': 'eloquence', 'Érudition': 'erudition',
-        'Résilience': 'resilience', 'Sagacité': 'sagacite', 'Stratégie': 'strategie',
+        'Résilience': 'resilience', 'Sagacité': 'sagacite', 'Recherche': 'recherche', 'Stratégie': 'strategie',
         'Athlétisme': 'athletisme', 'Autorité': 'autorite', 'Discrétion': 'discretion',
         'Médecine': 'medecine', 'Apothicairerie': 'apothicairerie',
       };
