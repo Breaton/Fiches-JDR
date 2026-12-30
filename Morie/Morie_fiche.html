@@ -4299,9 +4299,9 @@
         .rl-opt.on { opacity: 1; background: rgba(128, 128, 128, 0.22); box-shadow: inset 0 -2px 0 currentColor; }
         .rl-opt:hover { opacity: 1; }
         .rl-hint { font-size: 0.75rem; opacity: 0.55; margin-left: 10px; }
-        #page-rolls.rl-calm { grid-template-columns: minmax(0, 1fr) !important; }
-        #page-rolls.rl-calm > :last-child { display: none !important; }
-        #page-rolls.rl-calm > .rl-bar, #page-rolls.rl-calm > :nth-child(2) { width: 100%; max-width: 900px; margin-left: auto; margin-right: auto; }
+        /* Page Jets : une seule colonne (plus de panneau Combat) */
+        #page-rolls { grid-template-columns: minmax(0, 1fr) !important; }
+        #page-rolls > .roll-section { width: 100%; max-width: 900px; margin-left: auto; margin-right: auto; }
         @media (max-width: 600px) { .rl-hint { display: none; } }
 
         /* ── Synchro auto ── */
@@ -4682,11 +4682,6 @@
 
         <!-- PAGE 3 : JETS -->
         <div class="page rolls-page" id="page-rolls">
-            <div class="rl-bar" role="group" aria-label="Affichage de la page Jets">
-                <button type="button" class="rl-opt" data-rl="calm" onclick="rlSetMode('calm')">🎲 Jets seuls</button>
-                <button type="button" class="rl-opt" data-rl="combat" onclick="rlSetMode('combat')">⚔ Combat</button>
-                <span class="rl-hint">Combat : affiche le panneau de droite</span>
-            </div>
             <div class="roll-section dual">
                 <div class="roll-header">
                     <div class="roll-icon dual">🎲</div>
@@ -4761,7 +4756,6 @@
                                 <label class="form-label">Bonus / Malus</label>
                                 <input id="simple-bonus" class="bonus-input" type="number" value="0"
                                     oninput="renderRollStats('simple')">
-                                <div class="mc-reuse-row"></div>
                             </div>
                         </div>
                         <button id="perform-simple-roll-btn" class="perform-roll-btn"
@@ -4825,7 +4819,6 @@
                                         style="opacity:.6;font-weight:400"></span></label>
                                 <input id="hybrid-magic-dice" class="bonus-input" type="number" value="1" min="0"
                                     oninput="updateHybridMagicInfo()">
-                                <label class="mc-zone" title="Zone ou plusieurs cibles : coût doublé (×1,5 avec le canal de Force)"><input type="checkbox" id="hybrid-zone"> Zone / plusieurs cibles</label>
                             </div>
                             <div class="form-group">
                                 <label class="form-label"
@@ -4838,147 +4831,14 @@
                                 <label class="form-label">Bonus / Malus</label>
                                 <input id="hybrid-bonus" class="bonus-input" type="number" value="0"
                                     oninput="renderRollStats('hybrid')">
-                                <div class="mc-reuse-row"></div>
                             </div>
                         </div>
-                        <div id="hybrid-magic-info"
-                            style="margin-top:10px; padding:10px; background:rgba(59,166,166,0.08); border-radius:8px; font-size:0.85em; color:var(--slate-blue);">
-                        </div>
-                        <label
-                            style="display:flex; align-items:center; gap:6px; margin-top:8px; font-size:0.85em; font-weight:600; color:#8a6d00; cursor:pointer;">
-                            <input type="checkbox" id="hybrid-emotion" style="width:16px; height:16px; cursor:pointer;" onchange="updateHybridMagicInfo()">
-                            🔥 Moment d'émotion (magie volatile)
-                        </label>
                         <button id="perform-hybrid-roll-btn" class="perform-roll-btn"
                             style="background: linear-gradient(135deg, var(--power-cyan), var(--power-glow)); margin-top: 16px;"
                             onclick="performHybridRoll()" disabled>
                             ✨ Lancer le jet
                         </button>
                         <div id="hybrid-stats" class="roll-stats-host"></div>
-                    </div>
-                    <div class="roll-info" style="margin-top: 16px;">
-                        <div class="roll-info-title">Mécanique de la Magie</div>
-                        <div class="roll-info-content">
-                            <strong>Double jet.</strong> La magie se lance à côté du jet, comme dans les autres univers. Avec une
-                            compétence : 2d4 + attribut + compétence, puis la Puissance s'ajoute au résultat. Sans compétence, la
-                            magie se lance seule et donne la Valeur d'effet.<br>
-                            Un sort est un <strong>Verbe × Cible</strong> : la somme des deux échelons plafonne la Magnitude.
-                            <strong>1 d12 de magie par point de Magnitude</strong>, pris en alternance entre le Verbe et la Cible
-                            (le plus haut d'abord). Chaque dé se lit sur la table de son niveau :<br>
-                            niveau 1 : 2 abîmes (−1), 5 vides (0), 4 succès (+1), 1 Résonance (+2) · à partir du niveau 2, chaque
-                            niveau change un vide en Résonance (1 abîme, 4 succès).<br>
-                            <strong>Moment d'émotion :</strong> la magie n'a plus de demi-mesure. Un résultat positif monte d'un
-                            cran (+1 → +2, +2 → +3), un vide tombe dans l'abîme (0 → −1), un abîme reste −1.<br>
-                            <strong>Puissance</strong> = somme des d12 de magie, plancher 0 · <strong>Valeur d'effet</strong> = 5 + Puissance,
-                            0 si la Puissance est nulle (DC de résistance).<br>
-                            <strong>Avantage :</strong> les 2d4 du jet deviennent 2d6 · <strong>Désavantage :</strong> 3d4, on garde les 2 pires.<br>
-                            <strong>Coût :</strong> 1 point d'énergie par point de Magnitude (les crans bonus sont gratuits).
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-            <!-- COLONNE CONTEXTE -->
-            <div class="rolls-sidebar">
-
-                <!-- Qi partagé -->
-                <div class="ctx-panel qi-panel" id="qi-panel" style="display:none;">
-                    <div class="ctx-panel-title"
-                        style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                        <span>☯ Qi des jumelles</span>
-                        <button class="qi-refresh" onclick="qiPull()" title="Relire depuis GitHub">↻</button>
-                    </div>
-                    <div class="ctx-panel-body">
-                        <div class="qi-pool-row">
-                            <div class="qi-pool-num" id="qi-value">0</div>
-                            <div class="qi-stepper">
-                                <button class="qi-step" onclick="qiStep(-1, 'qi-amount')">−</button>
-                                <input type="number" id="qi-amount" value="1" min="1" class="qi-amount">
-                                <button class="qi-step" onclick="qiStep(1, 'qi-amount')">+</button>
-                            </div>
-                        </div>
-                        <div id="qi-cycle"></div>
-                        <div class="qi-status" id="qi-status"></div>
-                        <div class="qi-note" id="qi-note">Commun à Shu et Yue.</div>
-                    </div>
-                </div>
-
-                <!-- Ressources personnalisées -->
-                <div class="ctx-panel" id="ctx-resources-panel">
-                    <div class="ctx-panel-title">◈ Ressources</div>
-                    <div class="ctx-panel-body">
-                        <div id="ctx-resources-list"></div>
-                    </div>
-                </div>
-
-                <!-- Vitesse de déplacement -->
-                <div class="ctx-panel">
-                    <div class="ctx-panel-title">🏃 Vitesse de déplacement</div>
-                    <div class="ctx-panel-body">
-                        <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:8px;">
-                            <span id="vitesse-total-val"
-                                style="font-family:var(--font-display);font-size:1.9em;font-weight:700;color:#4a90c2;">30</span>
-                            <span style="font-size:0.82em;color:var(--silver-mist);">pieds</span>
-                            <span id="vitesse-breakdown"
-                                style="font-size:0.7em;color:var(--silver-mist);margin-left:auto;text-align:right;"></span>
-                        </div>
-                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                            <label style="font-size:0.75em;color:var(--silver-mist);white-space:nowrap;">✨ Bonus
-                                (Puissance) :</label>
-                            <input type="number" id="vitesse-bonus-input" min="0" value="0"
-                                style="width:52px;padding:3px 6px;border:1px solid var(--moonlight);border-radius:5px;text-align:center;"
-                                onchange="updateVitesseBonus(this.value)">
-                            <button onclick="resetVitesseBonus()" title="Réinitialiser"
-                                style="padding:3px 8px;background:rgba(196,92,92,0.08);border:1px solid rgba(196,92,92,0.25);border-radius:5px;color:var(--vitality-red);font-size:0.75em;cursor:pointer;">↺</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Points de focalisation -->
-                <div class="ctx-panel">
-                    <div class="ctx-panel-title">🎯 Points de focalisation</div>
-                    <div class="ctx-panel-body">
-                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                            <button class="foc-btn" onclick="modFocalisation(-1)">−</button>
-                            <span
-                                style="font-family:var(--font-display);font-size:1.3em;font-weight:700;color:#4a90c2;">
-                                <span id="focalisation-current">1</span> /
-                                <input type="number" id="focalisation-max" min="1" max="9" value="1"
-                                    onchange="setFocalisationMax(this.value)"
-                                    style="width:40px;background:transparent;border:1px solid rgba(74,144,194,0.3);border-radius:4px;color:var(--deep-navy);font-family:var(--font-display);font-size:0.85em;text-align:center;">
-                            </span>
-                            <button class="foc-btn" onclick="modFocalisation(1)">+</button>
-                            <button class="foc-btn" onclick="refillFocalisation()" title="Nouveau round">↻</button>
-                        </div>
-                        <div id="foc-usages-toggle" onclick="toggleFocUsages()"
-                            style="margin-top:8px;cursor:pointer;color:#4a90c2;font-size:0.76em;user-select:none;font-weight:600;">
-                            ▸
-                            Voir les usages du point de focalisation</div>
-                        <div id="foc-usages"
-                            style="display:none;margin-top:6px;padding:8px 10px;background:rgba(74,144,194,0.05);border:1px solid rgba(74,144,194,0.15);border-radius:6px;font-size:0.74em;line-height:1.55;color:var(--slate-blue);">
-                            <div style="margin-bottom:6px;"><strong>🎲 Action tactique</strong> : dépenser un point pour
-                                tenter un geste adapté à la situation par un jet de compétence contre la DC tactique.
-                                Chaque tranche de 3 points d'écart abaisse d'un cran le dé de l'adversaire à sa
-                                prochaine
-                                confrontation.</div>
-                            <div style="margin-bottom:6px;"><strong>🛡 Protéger un allié</strong> : un allié à 5 ft
-                                prend
-                                sa place dans une confrontation défensive, ou tente d'intercepter un sort à distance.
-                            </div>
-                            <div style="margin-bottom:6px;"><strong>⏳ Lancer un sort de durée</strong> : le point reste
-                                immobilisé tant que le sort est actif.</div>
-                            <div><strong>⚔ Riposte</strong> : lors d'une confrontation défensive, attaquer au lieu de se
-                                défendre. Victoire : résolution comme une confrontation offensive. Échec : l'attaque est
-                                subie comme une défense perdue.</div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Magie en combat -->
-                <div class="ctx-panel" id="mc-panel">
-                    <div class="ctx-panel-title">✦ Magie en combat</div>
-                    <div class="ctx-panel-body">
-                        <div class="mc-root" id="mc-root"></div>
                     </div>
                 </div>
 
@@ -6997,16 +6857,18 @@
 
         /* ── Dés de niveau (commun ACI / Aequor) ── */
         const LVL_MAX = 10;
-        // Faces d'un d12 de niveau L : [Ruptures, Vides, Succès, Résonances]
+        // Faces d'un d8 de niveau L : [Ruptures, Vides, Succès, Résonances]
+        // Aequor : plus de Rupture, et toujours au moins un Vide (le 1). Le Vide recule, la Résonance avance.
+        const LVL_DIE = 8;
+        const LVL_D8 = { 1: [5, 3, 0], 2: [3, 5, 0], 3: [3, 4, 1], 4: [2, 4, 2], 5: [2, 3, 3],
+                         6: [1, 4, 3], 7: [1, 3, 4], 8: [1, 2, 5], 9: [1, 1, 6], 10: [1, 0, 7] };
         function lvlFaces(L) {
             L = Math.max(1, Math.min(LVL_MAX, L | 0));
-            if (L === 1) return [2, 5, 4, 1];
-            if (L <= 7) return [1, 7 - L, 4, L];
-            return [1, 0, 11 - L, L];
+            const [v, s, r] = LVL_D8[L];
+            return [0, v, s, r];
         }
-        // Émotion (Aequor) : un niveau au-dessus, mais une Résonance devient une Rupture
-        function lvlFacesEmo(L) { const f = lvlFaces(L + 1); return [f[0] + 1, f[1], f[2], f[3] - 1]; }
-        function lvlYield(L) { const f = lvlFaces(L); return (-f[0] + f[2] + 2 * f[3]) / 12; }
+        function lvlFacesEmo(L) { return lvlFaces(L); }   // l'émotion se lit sur la face (voir rollAbyss)
+        function lvlYield(L) { const f = lvlFaces(L); return (-f[0] + f[2] + 2 * f[3]) / LVL_DIE; }
         function lvlRead(n, f) {
             if (n <= f[0]) return { k: 'one', val: -1 };
             if (n <= f[0] + f[1]) return { k: 'miss', val: 0 };
@@ -7027,13 +6889,15 @@
             }
             return out;
         }
-        function lvlFacesText(L, emo) {
-            const f = emo ? lvlFacesEmo(L) : lvlFaces(L);
-            return `${f[0]} ▼ · ${f[1]} ○ · ${f[2]} ● · ${f[3]} ✦`;
+        // Seuils du d8 : « ○ 1–3 · ● 4–7 · ✦ 8 »
+        function lvlFacesText(L) {
+            const f = lvlFaces(L), rg = (a, b) => a > b ? '' : a === b ? String(a) : `${a}–${b}`;
+            const v = f[1], s = f[2];
+            return [['○', rg(1, v)], ['●', rg(v + 1, v + s)], ['✦', rg(v + s + 1, LVL_DIE)]].filter(x => x[1]).map(x => `${x[0]} ${x[1]}`).join(' · ');
         }
 
-        // ── Dés de magie : pool de d12, lu comme dans ACI et Demerit ──
-        const AEQ_DIE = 12, AEQ_BANDS = { abyss: 4, vide: 10, succes: 16 }, AEQ_EMO_READ = -1;
+        // ── Dés de magie : pool de d8 de niveau ──
+        const AEQ_DIE = 8, AEQ_BANDS = { abyss: 4, vide: 10, succes: 16 }, AEQ_EMO_READ = -1;
         var _aeqAttr = 4;   // (ancien canal, inutilisé)
         var _aeqPair = { v: 1, t: 1 };   // niveaux du verbe et de la cible du sort en cours
         function aeqLevel(v) { return Math.min(8, Math.max(1, parseInt(v) || 4)); }
@@ -7045,7 +6909,7 @@
             return { k: 'res', v: 2 };
         }
         function abyssLabel(M) {
-            if ((M || 0) > 0) return `${M}d12`;
+            if ((M || 0) > 0) return `${M}d8`;
             const sh = abyssShape(M);
             return sh.tiers.map(t => 'd' + ABYSS_TIERS[t].size).join(' + ') + (sh.surcharge ? ` + ${sh.surcharge}` : '');
         }
@@ -7066,7 +6930,7 @@
                     // Émotion : le positif monte d'un cran, le vide devient un abîme, l'abîme reste un abîme
                     if (emo) v = v > 0 ? v + 1 : v < 0 ? v : -1;
                     const k = v <= -1 ? 'abyss' : v === 0 ? 'vide' : v === 1 ? 'hit' : 'res';
-                    return { pool: true, size: 12, n, v, base, k, L: o.L, src: o.src, extra: !!o.extra, kept: true, mark: v < 0 ? 'abîme' : null };
+                    return { pool: true, size: LVL_DIE, n, v, base, k, L: o.L, src: o.src, extra: !!o.extra, kept: true, mark: v < 0 ? 'abîme' : null };
                 });
                 const nat = dice.reduce((t, d) => t + d.v, 0);
                 return { dice, nat, surcharge: 0, emoFlat: emo ? ABYSS_EMOTION_FLAT : 0, M, mode: 'normal', emotion: emo, lvl,
@@ -7103,7 +6967,7 @@
                 const [cls, t] = AEQ_FACE_STYLE[d.k];
                 const vtxt = d.v > 0 ? '+' + d.v : d.v < 0 ? '−' + (-d.v) : '0';
                 const emo = r.emotion && d.v !== d.base ? ` · émotion : ${d.base > 0 ? '+' + d.base : d.base < 0 ? '−' + (-d.base) : '0'} → ${vtxt}` : '';
-                return `<span class="eq-die ab-die ${cls}" title="d12 de ${d.src === 0 ? 'verbe' : 'cible'} niveau ${d.L} : face ${d.n}, ${t.split(',')[0]} ${vtxt}${emo}">${fmtSigned(d.v)}<sub>${d.n}</sub></span>`;
+                return `<span class="eq-die ab-die ${cls}" title="d8 de ${d.src === 0 ? 'verbe' : 'cible'} niveau ${d.L} : face ${d.n}, ${t.split(',')[0]} ${vtxt}${emo}">${fmtSigned(d.v)}<sub>${d.n}</sub></span>`;
             }).join('');
             return r.dice.map(d => {
                 const m = d.mark ? ABYSS_MARK[d.mark] : null;
@@ -7155,7 +7019,7 @@
             const qiNotes = [];
             if (plan && plan.jeton && paid > 0) { qiSpend(plan.jeton); qiNotes.push(`☯ −1 jeton (${qiAvailable()}/${QI_TOKENS_MAX})`); }
             if (M <= 0) return { r, M: 0, P: 0, plan, qiNotes };
-            const P = Math.max(0, r.nat + r.emoFlat);   // somme des d12 de magie (+1 en émotion), plancher 0
+            const P = Math.max(0, r.nat + r.emoFlat);   // somme des d8 de magie, plancher 0
             // Drain de Yue : une part de la vie prise lui revient en énergie, le reste remplit la jauge de Shu
             if (plan && plan.role === 'yue' && plan.siphon) {
                 const back = Math.min(Math.ceil(P / 2), appState.magic.reserveUsed || 0);
@@ -7255,10 +7119,11 @@
         }
 
         function updateHybridMagicInfo() {
-            const infoEl = document.getElementById('hybrid-magic-info');
-            if (!infoEl) return;
             const pair = selectedPair();
             const cap = pair.cap;
+            { const capEl0 = document.getElementById('hybrid-mag-cap'); if (capEl0) capEl0.textContent = cap > 0 ? `(max ${cap})` : ''; }
+            const infoEl = document.getElementById('hybrid-magic-info');
+            if (!infoEl) return;
             const requested = Math.max(0, parseInt(document.getElementById('hybrid-magic-dice')?.value) || 0);
             const bonusD = Math.max(0, parseInt(document.getElementById('hybrid-bonus-dice')?.value) || 0);
             const left = getReserveLeft();
@@ -7283,7 +7148,7 @@
                     : 'Magnitude 0 : 2d4, sans magie'}
                 ${emo && M > 0 ? `<br><span style="color:#8a6d00;font-weight:600;">🔥 Émotion : positif +1 cran, vide → abîme (−1)</span>` : ''}
                 ${planInfoHtml(plan)}
-                <br><span style="font-size:0.92em;color:var(--silver-mist);">▼ abîme −1 · ○ vide 0 · ● succès +1 · ✦ Résonance +2</span>
+                <br><span style="font-size:0.92em;color:var(--silver-mist);">○ vide 0 · ● succès +1 · ✦ Résonance +2${emo ? ' · ▼ abîme −1 (vide en émotion)' : ''}</span>
                 ${requested > cap ? `<br><span style="color:var(--vitality-red)">⚠ Magnitude max ${cap} pour ce couple</span>` : ''}
                 ${!plan && Math.min(requested, cap) > left ? `<br><span style="color:var(--vitality-red)">⚠ Réserve insuffisante (${left} restants)</span>` : ''}
                 ${bonusD > 0 ? `<br><span style="color:var(--ombre-purple);font-weight:600;">+${bonusD} cran${bonusD > 1 ? 's' : ''} bonus, sans coût d'énergie</span>` : ''}
@@ -8078,6 +7943,7 @@
         }
         // Remplacent l'ancien suivi des sorts de durée
         function sustainButtonsHtml() {
+            return '';   // la Magie en combat est retirée de la fiche
             const D = window._aeqLast;
             if (!D || !D.magic) return '';
             const h = mcOfferHtml({ name: `${D.verbName} × ${D.targetName}`, P: D.P, M: D.M, cap: Math.max(D.cap || 0, D.M || 0), attr: getCanal(), total: D.hasSkill ? D.total : null, fuel: D.fuel, armorGot: D.armorGot });
@@ -8198,7 +8064,7 @@
             }
             if (!hasSkill && Math.min(requested, cap) + bonusDice <= 0) { showNotification('⚠ Choisis une Magnitude, ou une compétence'); return; }
 
-            _aeqPair = { v: verbLevel(pair.verbId), t: targetLevel(pair.targetId) };   // les d12 se lisent sur le niveau du verbe et de la cible
+            _aeqPair = { v: verbLevel(pair.verbId), t: targetLevel(pair.targetId) };   // les d8 se lisent sur le niveau du verbe et de la cible
             const out = castAbyss({ requested, bonusDice, emotion, mode: (Math.min(requested, cap) + bonusDice > 0) ? 'normal' : mode, cap, verbId: pair.verbId, targetId: pair.targetId });
             // Zone ou plusieurs cibles : le surcoût se paie dans la même ressource que le sort
             {
@@ -8324,8 +8190,8 @@
                     <div class="magnitude-label">✨ Puissance du sort : <strong>${data.P}</strong> · Valeur d'effet <strong>${data.effect}</strong>${rm.abyss ? ` · <span style="color:#b8382e;">${rm.abyss} dé${rm.abyss > 1 ? 's' : ''} dans l'abîme</span>` : ''}${rm.res ? ` · <span style="color:#a07a1c;">${rm.res} Résonance${rm.res > 1 ? 's' : ''}</span>` : ''}</div>
                     ${data.sk ? `<div class="aeq-magic-dice">Dés de magie ${rm.label} : ${abyssDiceHtml(rm)}${rm.emoFlat ? ` <span class="eq-op">+</span>${rm.emoFlat} émotion` : ''} → Puissance <strong>${data.P}</strong></div>` : ''}
                     <div style="font-size:0.76em;color:var(--silver-mist);margin-bottom:8px;">${data.hasSkill
-                        ? `Double jet : la Puissance s'ajoute au jet de compétence (2d4 + attribut + compétence). Puissance = somme des d12 de magie (abîme −1, 0, +1, Résonance +2) · Valeur d'effet = 5 + Puissance (0 si la Puissance est nulle), DC de résistance.`
-                        : `Puissance = somme des d12 de magie (abîme −1, 0, +1, Résonance +2) · Valeur d'effet = 5 + Puissance (0 si la Puissance est nulle) : DC de résistance, gravité, portée, durée, zone.`}</div>
+                        ? `Double jet : la Puissance s'ajoute au jet de compétence (2d4 + attribut + compétence). Puissance = somme des d8 de magie (vide 0, succès +1, Résonance +2) · Valeur d'effet = 5 + Puissance (0 si la Puissance est nulle), DC de résistance.`
+                        : `Puissance = somme des d8 de magie (vide 0, succès +1, Résonance +2) · Valeur d'effet = 5 + Puissance (0 si la Puissance est nulle) : DC de résistance, gravité, portée, durée, zone.`}</div>
                     ${powerDetailHtml(data.P)}
                     ${qiResultHtml(data.out)}
                     <div class="magnitude-status">${(rm.energyPaid ?? data.paid) || !rm.qiPaid ? `⚡ ${rm.energyPaid ?? data.paid} énergie dépensée${(rm.energyPaid ?? data.paid) > 1 ? 's' : ''}` : '☯ Payé en Qi'}${data.M > data.paid ? ` · ${data.M - data.paid} Magnitude gratuite${rm.emoBonus ? ' (dont ' + rm.emoBonus + ' d\'émotion)' : ''}` : ''}</div>
@@ -9599,9 +9465,7 @@
                   get: () => (typeof hasMagic === 'function' && !hasMagic()) ? null : [val('magic-reserve-val'), val('magic-reserve-max')],
                   dec: () => adjustReserve(-1), inc: () => adjustReserve(1), reset: () => resetReserve(), resetTitle: 'Repos : réserve pleine' },
                 { id: 'qi', label: 'Jetons', title: 'Jetons de Qi partagés de Shu et Yue',
-                  get: () => { const p = $('qi-panel'); return (p && p.style.display !== 'none') ? [val('qi-value')] : null; } },
-                { id: 'foc', label: 'Focalisation', get: () => [val('focalisation-current'), val('focalisation-max')],
-                  dec: () => modFocalisation(-1), inc: () => modFocalisation(1), reset: () => refillFocalisation(), resetTitle: 'Nouveau round' }
+                  get: () => appState.qiShared ? [val('qi-value-perso')] : null },
             ],
             syncExtra: () => {
                 const h = document.querySelector('.header h1'), n = ($('character-name') || {}).value || '';
